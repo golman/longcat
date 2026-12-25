@@ -108,6 +108,7 @@ import {
 } from './audio.js';
 import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from './render.js';
 import { overlayTemplate, syncModePicker } from './overlay.js';
+import { helpHTML } from './help.js';
 
 /* ---------- DOM ---------- */
 
@@ -138,6 +139,7 @@ const recEaten = document.getElementById('recEaten');
 const achList = document.getElementById('achList');
 const achCount = document.getElementById('achCount');
 const historyList = document.getElementById('historyList');
+const helpGroups = document.getElementById('helpGroups');
 const speedBars = [...document.querySelectorAll('#speedBars i')];
 const speedText = document.getElementById('speedText');
 const dpadButtons = [...document.querySelectorAll('.dpad-btn')];
@@ -169,6 +171,10 @@ function updateAchievementsUI() {
     item.classList.toggle('is-open', game.achState.unlocked.includes(item.dataset.ach));
   });
   achCount.textContent = `${game.achState.unlocked.length} / ${ACHIEVEMENTS.length}`;
+}
+
+function renderHelp() {
+  if (helpGroups) helpGroups.innerHTML = helpHTML();
 }
 
 function renderHistory() {
@@ -1017,6 +1023,7 @@ applyMusicUI();
 applyVibrateUI();
 renderAchievements();
 renderHistory();
+renderHelp();
 resetRound();
 updateUI();
 showOverlay('ready');
