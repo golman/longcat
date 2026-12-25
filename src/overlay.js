@@ -72,6 +72,16 @@ export function overlayTemplate(g, type, data = {}) {
     </div>`;
 
   if (type === 'ready') {
+    if (g.savedRun) {
+      return `
+        <div class="overlay-kicker">${PAW_SVG}Забег ждёт</div>
+        <h2 class="overlay-title" id="overlayTitle">Кот не доиграл</h2>
+        <p class="overlay-text">Незавершённый забег: «${MODES[g.savedRun.mode].name}», ${g.savedRun.score} очков. Продолжи с того же места или начни новый.</p>
+        <button class="btn btn--primary" type="button" data-action="continue">Продолжить</button>
+        ${modePickerHTML(g)}
+        <button class="btn btn--ghost" type="button" data-action="start">Новая игра</button>
+        <p class="overlay-hint">Enter — продолжить</p>`;
+    }
     return `
       <div class="overlay-kicker">${PAW_SVG}Мяу! Пора перекусить</div>
       <h2 class="overlay-title" id="overlayTitle">Кот голоден</h2>

@@ -48,11 +48,14 @@ import {
   nextStreak,
   pickDailyTask,
   queueDirection,
+  sanitizeSavedRun,
+  snapshotRun,
   speedLevel,
   stepInterval,
   takeQueuedTurn,
 } from './rules.js';
 import {
+  clearSavedRun,
   loadAch,
   loadBests,
   loadCharacter,
@@ -62,6 +65,7 @@ import {
   loadMode,
   loadMusic,
   loadRecords,
+  loadSavedRun,
   loadSound,
   loadStreak,
   loadVibration,
@@ -74,6 +78,7 @@ import {
   saveMode,
   saveMusic,
   saveRecords,
+  saveSavedRun,
   saveSound,
   saveStreak,
   saveVibration,
@@ -468,6 +473,8 @@ function updateUI() {
 function startNewRun() {
   clearTimeout(game.overlayTimer);
   clearTimeout(game.shakeTimer);
+  game.savedRun = null;
+  clearSavedRun();
   resetRound();
   hideOverlay();
   game.state = 'running';
@@ -475,6 +482,66 @@ function startNewRun() {
   game.lastTime = performance.now();
   updateUI();
   soundStart();
+  startMusic();
+}
+
+/** Сохраняет идущий или поставленный на паузу забег в localStorage. */
+function persistRun() {
+  if (game.state !== 'running' && game.state !== 'paused') return;
+  game.savedRun = snapshotRun(game);
+  saveSavedRun(game.savedRun);
+}
+
+/** Продолжает сохранённый забег с того же места. */
+function continueRun() {
+  const saved = game.savedRun;
+  if (!saved || (game.state !== 'ready' && game.state !== 'over')) return;
+  game.mode = saved.mode;
+  game.field = saved.field;
+  saveMode(game.mode);
+  saveField(game.field);
+  applyFieldSpec(FIELDS[game.field]);
+  setupCanvas();
+  game.best = game.bests[game.mode];
+  game.segments = saved.segments.map((s) => ({ x: s.x, y: s.y }));
+  game.direction = { x: saved.direction.x, y: saved.direction.y };
+  game.turnQueue = saved.turnQueue.map((d) => ({ x: d.x, y: d.y }));
+  game.food = saved.food ? { x: saved.food.x, y: saved.food.y } : null;
+  game.obstacles = saved.obstacles.map((o) => ({ x: o.x, y: o.y, kind: o.kind, seed: o.seed }));
+  game.goldenFish = saved.goldenFish ? { x: saved.goldenFish.x, y: saved.goldenFish.y } : null;
+  game.specialFood = saved.specialFood
+    ? { x: saved.specialFood.x, y: saved.specialFood.y, kind: saved.specialFood.kind }
+    : null;
+  game.specialRemaining = saved.specialRemaining;
+  game.specialStreak = saved.specialStreak;
+  game.slowRemaining = saved.slowRemaining;
+  game.goldenRemaining = saved.goldenRemaining;
+  game.goldenStreak = saved.goldenStreak;
+  game.score = saved.score;
+  game.eaten = saved.eaten;
+  game.bestAtStart = saved.bestAtStart;
+  game.interval = saved.interval;
+  game.timeRemaining = saved.timeRemaining;
+  game.timerText = '';
+  game.runTime = saved.runTime;
+  game.goldenEaten = saved.goldenEaten;
+  game.specialEaten = saved.specialEaten;
+  game.goldenCombo = saved.goldenCombo;
+  game.fishCombo = saved.fishCombo;
+  game.acc = 0;
+  game.frozenAlpha = 0;
+  game.particles = [];
+  game.floaters = [];
+  game.eatFlash = 0;
+  game.hitFlash = 0;
+  game.swipeStart = null;
+  canvasWrap.classList.remove('is-shaking');
+  game.state = 'running';
+  pauseBtn.hidden = false;
+  game.lastTime = performance.now();
+  hideOverlay();
+  updateUI();
+  soundResume();
   startMusic();
 }
 
@@ -494,6 +561,7 @@ function pauseGame() {
   game.state = 'paused';
   pauseBtn.hidden = true;
   stopMusic();
+  persistRun();
   showOverlay('paused');
   soundPause();
 }
@@ -524,6 +592,9 @@ function endRun(reason) {
   }
 
   updateUI();
+  // Забег окончен — продолжать нечего.
+  game.savedRun = null;
+  clearSavedRun();
   const isRecord = game.score > 0 && game.score > game.bestAtStart;
   game.history = addRunToHistory(
     game.history,
@@ -684,6 +755,7 @@ function tick() {
   game.direction = turn.direction;
 
   updateUI();
+  persistRun();
 }
 
 function inputDir(dir) {
@@ -751,6 +823,8 @@ overlayContent.addEventListener('click', (event) => {
     startNewRun();
   } else if (action === 'resume') {
     resumeGame();
+  } else if (action === 'continue') {
+    continueRun();
   }
 });
 
@@ -888,6 +962,8 @@ window.addEventListener('keydown', (event) => {
       if (code === 'Space') pauseGame();
     } else if (game.state === 'paused') {
       resumeGame();
+    } else if (game.state === 'ready' && game.savedRun) {
+      continueRun();
     } else {
       startNewRun();
     }
@@ -988,6 +1064,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.state === 'running') pauseGame();
 });
 
+// Последний шанс сохранить забег перед закрытием или перезагрузкой вкладки.
+window.addEventListener('pagehide', persistRun);
+
 /* ---------- Boot ---------- */
 
 setRunningCheck(() => game.state === 'running');
@@ -1006,6 +1085,8 @@ setVibrationOn(loadVibration());
 game.records = loadRecords();
 game.history = loadHistory();
 game.achState = loadAch();
+game.savedRun = sanitizeSavedRun(loadSavedRun());
+if (!game.savedRun) clearSavedRun();
 
 const today = todayKey();
 game.dailyTask = pickDailyTask(today);

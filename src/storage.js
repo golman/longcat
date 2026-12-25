@@ -16,6 +16,7 @@ const STREAK_KEY = 'longcat-snake-streak';
 const HISTORY_KEY = 'longcat-snake-history';
 const RECORDS_KEY = 'longcat-snake-records';
 const ACH_KEY = 'longcat-snake-achievements';
+const RUN_KEY = 'longcat-snake-run';
 
 function loadNumber(key, fallback) {
   try {
@@ -217,6 +218,30 @@ export function loadRecords() {
 export function saveRecords(records) {
   try {
     localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadSavedRun() {
+  try {
+    return JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function saveSavedRun(run) {
+  try {
+    localStorage.setItem(RUN_KEY, JSON.stringify(run));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function clearSavedRun() {
+  try {
+    localStorage.removeItem(RUN_KEY);
   } catch {
     /* ignore */
   }

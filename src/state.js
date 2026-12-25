@@ -51,6 +51,7 @@ export const game = {
 
   // Ход игры
   state: 'ready',
+  savedRun: null,
   score: 0,
   eaten: 0,
   bestAtStart: 0,

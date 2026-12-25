@@ -6,12 +6,16 @@
 import {
   BASE_INTERVAL,
   DAILY_TASKS,
+  FIELDS,
   GOLD_POINTS,
   HISTORY_LIMIT,
   MIN_INTERVAL,
+  MODES,
+  OBSTACLE_TYPES,
   POINTS,
-  SLOW_FACTOR,
   SPECIAL_POINTS,
+  SPECIAL_TYPES,
+  SLOW_FACTOR,
   SPEED_STEP,
 } from './config.js';
 
@@ -252,6 +256,116 @@ export function addRunToHistory(history, run, dateKey, limit = HISTORY_LIMIT) {
   };
   const max = Math.max(1, Math.floor(Number(limit) || HISTORY_LIMIT));
   return [entry, ...list].slice(0, max);
+}
+
+/* ---------- Незавершённый забег ---------- */
+
+/** Снимок незавершённого забега для localStorage. */
+export function snapshotRun(g) {
+  return {
+    mode: g.mode,
+    field: g.field,
+    segments: g.segments.map((s) => ({ x: s.x, y: s.y })),
+    direction: { x: g.direction.x, y: g.direction.y },
+    turnQueue: g.turnQueue.map((d) => ({ x: d.x, y: d.y })),
+    food: g.food ? { x: g.food.x, y: g.food.y } : null,
+    obstacles: g.obstacles.map((o) => ({ x: o.x, y: o.y, kind: o.kind, seed: o.seed })),
+    goldenFish: g.goldenFish ? { x: g.goldenFish.x, y: g.goldenFish.y } : null,
+    specialFood: g.specialFood ? { x: g.specialFood.x, y: g.specialFood.y, kind: g.specialFood.kind } : null,
+    specialRemaining: g.specialRemaining,
+    specialStreak: g.specialStreak,
+    slowRemaining: g.slowRemaining,
+    goldenRemaining: g.goldenRemaining,
+    goldenStreak: g.goldenStreak,
+    score: g.score,
+    eaten: g.eaten,
+    bestAtStart: g.bestAtStart,
+    interval: g.interval,
+    timeRemaining: g.timeRemaining,
+    runTime: g.runTime,
+    goldenEaten: g.goldenEaten,
+    specialEaten: g.specialEaten,
+    goldenCombo: g.goldenCombo,
+    fishCombo: g.fishCombo,
+  };
+}
+
+function cleanNumber(value, fallback = 0, max = Infinity) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(0, num));
+}
+
+function isCell(point) {
+  return Boolean(point) && Number.isInteger(point.x) && Number.isInteger(point.y) && point.x >= 0 && point.y >= 0;
+}
+
+function isUnitDir(dir) {
+  return Boolean(dir) && Math.abs(dir.x) + Math.abs(dir.y) === 1 && Number.isInteger(dir.x) && Number.isInteger(dir.y);
+}
+
+/**
+ * Проверяет и чистит сохранённый забег.
+ * Возвращает готовый к игре объект или null, если сохранение битое.
+ */
+export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {}) {
+  if (!saved || typeof saved !== 'object') return null;
+  if (!modes[saved.mode] || !fields[saved.field]) return null;
+
+  const { cols, rows } = fields[saved.field];
+  const inBoard = (p) => isCell(p) && p.x < cols && p.y < rows;
+
+  if (!Array.isArray(saved.segments) || saved.segments.length === 0) return null;
+  if (!saved.segments.every(inBoard)) return null;
+  if (!isUnitDir(saved.direction)) return null;
+
+  const segments = saved.segments.map((s) => ({ x: s.x, y: s.y }));
+  const direction = { x: saved.direction.x, y: saved.direction.y };
+  const turnQueue = Array.isArray(saved.turnQueue)
+    ? saved.turnQueue.filter(isUnitDir).slice(0, 2).map((d) => ({ x: d.x, y: d.y }))
+    : [];
+
+  const food = inBoard(saved.food) ? { x: saved.food.x, y: saved.food.y } : null;
+  const goldenFish = inBoard(saved.goldenFish) ? { x: saved.goldenFish.x, y: saved.goldenFish.y } : null;
+  const specialFood =
+    inBoard(saved.specialFood) && SPECIAL_TYPES.includes(saved.specialFood.kind)
+      ? { x: saved.specialFood.x, y: saved.specialFood.y, kind: saved.specialFood.kind }
+      : null;
+  const obstacles = Array.isArray(saved.obstacles)
+    ? saved.obstacles
+        .filter((o) => inBoard(o) && OBSTACLE_TYPES.includes(o.kind))
+        .map((o) => ({ x: o.x, y: o.y, kind: o.kind, seed: cleanNumber(o.seed, 0, 1) }))
+    : [];
+
+  const timeMax = modes[saved.mode].time || 0;
+  const interval = Math.min(BASE_INTERVAL, Math.max(MIN_INTERVAL, cleanNumber(saved.interval, BASE_INTERVAL)));
+
+  return {
+    mode: saved.mode,
+    field: saved.field,
+    segments,
+    direction,
+    turnQueue,
+    food,
+    obstacles,
+    goldenFish,
+    specialFood,
+    specialRemaining: cleanNumber(saved.specialRemaining),
+    specialStreak: cleanNumber(saved.specialStreak),
+    slowRemaining: cleanNumber(saved.slowRemaining),
+    goldenRemaining: cleanNumber(saved.goldenRemaining),
+    goldenStreak: cleanNumber(saved.goldenStreak),
+    score: Math.floor(cleanNumber(saved.score)),
+    eaten: Math.floor(cleanNumber(saved.eaten)),
+    bestAtStart: Math.floor(cleanNumber(saved.bestAtStart)),
+    interval,
+    timeRemaining: timeMax > 0 ? Math.min(timeMax, cleanNumber(saved.timeRemaining)) : 0,
+    runTime: cleanNumber(saved.runTime),
+    goldenEaten: Math.floor(cleanNumber(saved.goldenEaten)),
+    specialEaten: Math.floor(cleanNumber(saved.specialEaten)),
+    goldenCombo: Math.floor(cleanNumber(saved.goldenCombo)),
+    fishCombo: Math.floor(cleanNumber(saved.fishCombo)),
+  };
 }
 
 /** Дата вида YYYY-MM-DD → ДД.ММ.ГГГГ для показа. */

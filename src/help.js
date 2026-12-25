@@ -16,6 +16,7 @@ export const HELP_ICONS = {
   achievements: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3h5l1 9h-5l-1-9ZM22 3h-5l-1 9h5l1-9Z" fill="#e9553c" stroke="#20261f" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="21" r="8" fill="#ffd45e" stroke="#20261f" stroke-width="1.8"/><path d="m16 16 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5L16 16Z" fill="#fff3a6" stroke="#20261f" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
   keys: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="19" rx="4" fill="#fffaf0" stroke="#20261f" stroke-width="1.8"/><path d="M10 13h3M14.5 13h3M19 13h3M10 19h12" stroke="#20261f" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   swipe: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h5M4 11l2.5-2.5M4 11l2.5 2.5M28 21h-5M28 21l-2.5-2.5M28 21l-2.5 2.5" fill="none" stroke="#20261f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="21" r="4" fill="#f3b2ad" stroke="#20261f" stroke-width="1.8"/><path d="M16 17V9M13 12l3-3 3 3" fill="none" stroke="#20261f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  save: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="3.5" fill="#b79be0" stroke="#20261f" stroke-width="1.8"/><rect x="10" y="5" width="12" height="8" rx="1.5" fill="#fffaf0" stroke="#20261f" stroke-width="1.6"/><rect x="10" y="17" width="12" height="10" rx="1.5" fill="#fffaf0" stroke="#20261f" stroke-width="1.6"/><path d="M18 15v7M14.5 18.5 18 22l3.5-3.5" fill="none" stroke="#20261f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   media: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12v8h5l6 5V7l-6 5H5Z" fill="#b79be0" stroke="#20261f" stroke-width="1.8" stroke-linejoin="round"/><path d="M21 12a6 6 0 0 1 0 8M24 9a10 10 0 0 1 0 14" fill="none" stroke="#20261f" stroke-width="1.8" stroke-linecap="round"/></svg>`,
 };
 
@@ -115,6 +116,11 @@ export const HELP_GROUPS = [
         icon: 'achievements',
         title: 'Достижения',
         text: '8 наград за разные подвиги. Открытые награды горят ярко, а закрытые ждут своего часа.',
+      },
+      {
+        icon: 'save',
+        title: 'Незавершённый забег',
+        text: 'Если закрыть или обновить страницу, забег сохранится. После загрузки на старте будет кнопка <strong>«Продолжить»</strong>.',
       },
     ],
   },
