@@ -1,0 +1,130 @@
+/* ============================================================
+   Longcat Snake — шаблоны окон (старт, пауза, итоги)
+   ============================================================ */
+
+import { CHARACTERS, FIELDS, MODES } from './config.js';
+
+const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.3" ry="4.4"/><ellipse cx="5.1" cy="10.2" rx="2.2" ry="2.9" transform="rotate(-22 5.1 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.2" ry="3" transform="rotate(-7 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.2" ry="3" transform="rotate(7 14.7 5.9)"/><ellipse cx="18.9" cy="10.2" rx="2.2" ry="2.9" transform="rotate(22 18.9 10.2)"/></svg>`;
+
+export function modePickerHTML(g) {
+  const charPills = Object.entries(CHARACTERS)
+    .map(
+      ([key, c]) =>
+        `<button class="mode-btn${key === g.character ? ' is-active' : ''}" type="button" data-character="${key}" aria-pressed="${key === g.character}">${c.name}</button>`,
+    )
+    .join('');
+  const pills = Object.entries(MODES)
+    .map(
+      ([key, m]) =>
+        `<button class="mode-btn${key === g.mode ? ' is-active' : ''}" type="button" data-mode="${key}" aria-pressed="${key === g.mode}">${m.name}</button>`,
+    )
+    .join('');
+  const fieldPills = Object.entries(FIELDS)
+    .map(
+      ([key, f]) =>
+        `<button class="mode-btn${key === g.field ? ' is-active' : ''}" type="button" data-field="${key}" aria-pressed="${key === g.field}">${f.name}</button>`,
+    )
+    .join('');
+  return `
+    <div class="mode-picker">
+      <span class="picker-label">Режим</span>
+      <div class="mode-row" role="group" aria-label="Режим игры">${pills}</div>
+      <p class="mode-hint">${MODES[g.mode].hint}</p>
+      <span class="picker-label picker-label--field">Поле</span>
+      <div class="mode-row" role="group" aria-label="Размер поля">${fieldPills}</div>
+      <p class="mode-hint field-hint">${FIELDS[g.field].hint}</p>
+      <span class="picker-label picker-label--char">Персонаж</span>
+      <div class="mode-row" role="group" aria-label="Персонаж">${charPills}</div>
+      <p class="mode-hint char-hint">${CHARACTERS[g.character].hint}</p>
+    </div>`;
+}
+
+export function syncModePicker(root, g) {
+  root.querySelectorAll('[data-mode]').forEach((btn) => {
+    const on = btn.dataset.mode === g.mode;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  root.querySelectorAll('[data-field]').forEach((btn) => {
+    const on = btn.dataset.field === g.field;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  const hint = root.querySelector('.mode-hint:not(.field-hint)');
+  if (hint) hint.textContent = MODES[g.mode].hint;
+  const fieldHint = root.querySelector('.field-hint');
+  if (fieldHint) fieldHint.textContent = FIELDS[g.field].hint;
+  root.querySelectorAll('[data-character]').forEach((btn) => {
+    const on = btn.dataset.character === g.character;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  const charHint = root.querySelector('.char-hint');
+  if (charHint) charHint.textContent = CHARACTERS[g.character].hint;
+}
+
+export function overlayTemplate(g, type, data = {}) {
+  const chips = `
+    <div class="result-row">
+      <div class="result-chip"><span>Счёт</span><strong>${g.score}</strong></div>
+      <div class="result-chip"><span>Длина</span><strong>${g.segments.length}</strong></div>
+      <div class="result-chip"><span>Рыбок</span><strong>${g.eaten}</strong></div>
+    </div>`;
+
+  if (type === 'ready') {
+    return `
+      <div class="overlay-kicker">${PAW_SVG}Мяу! Пора перекусить</div>
+      <h2 class="overlay-title" id="overlayTitle">Кот голоден</h2>
+      <p class="overlay-text">Собирай рыбок и лакомства, обходи коробки и подушки и не запутайся в собственном хвосте.</p>
+      ${modePickerHTML(g)}
+      <button class="btn btn--primary" type="button" data-action="start">Играть <span aria-hidden="true">→</span></button>
+      <p class="overlay-hint">или нажми Enter</p>`;
+  }
+
+  if (type === 'paused') {
+    return `
+      <div class="overlay-kicker">Перерыв</div>
+      <h2 class="overlay-title" id="overlayTitle">Кот отдыхает</h2>
+      <p class="overlay-text">Длинный кот решил прилечь. Рыбки подождут.</p>
+      <div class="overlay-actions">
+        <button class="btn btn--primary" type="button" data-action="resume">Продолжить</button>
+        <button class="btn btn--ghost" type="button" data-action="restart">Начать заново</button>
+      </div>
+      <p class="overlay-hint">Пробел — продолжить</p>`;
+  }
+
+  if (type === 'won') {
+    return `
+      <div class="overlay-kicker">${PAW_SVG}Идеально!</div>
+      <h2 class="overlay-title" id="overlayTitle">Кот занял весь стол!</h2>
+      <p class="overlay-text">Весь стол в коте. Дальше расти уже некуда — только любоваться.</p>
+      ${chips}
+      ${modePickerHTML(g)}
+      <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+      <p class="overlay-hint">Enter — сыграть снова</p>`;
+  }
+
+  const recordText = data.isRecord
+    ? 'Новый рекорд! Длинный кот гордится тобой.'
+    : 'Ничего страшного — длинный кот всегда готов к новому забегу.';
+
+  if (type === 'time') {
+    return `
+      <div class="overlay-kicker">Забег на время</div>
+      <h2 class="overlay-title" id="overlayTitle">Время вышло!</h2>
+      <p class="overlay-text">${recordText}</p>
+      ${chips}
+      ${modePickerHTML(g)}
+      <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+      <p class="overlay-hint">Enter — сыграть снова</p>`;
+  }
+
+  return `
+    <div class="overlay-kicker">Забег окончен</div>
+    <h2 class="overlay-title" id="overlayTitle">Кот запутался!</h2>
+    <p class="overlay-text">${recordText}</p>
+    ${chips}
+    ${modePickerHTML(g)}
+    <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+    <p class="overlay-hint">Enter — сыграть снова</p>`;
+}

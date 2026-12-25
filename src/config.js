@@ -1,0 +1,153 @@
+/* ============================================================
+   Longcat Snake — константы и справочные данные игры
+   ============================================================ */
+
+export const CELL = 30;
+export const BASE_INTERVAL = 155;
+export const MIN_INTERVAL = 78;
+export const SPEED_STEP = 4;
+export const POINTS = 10;
+export const GOLD_POINTS = 50;
+export const GOLD_LIFETIME = 6500;
+export const GOLD_MIN_EATEN = 3;
+export const GOLD_CHANCE = 0.35;
+export const GOLD_GUARANTEE = 6;
+export const OBSTACLE_TYPES = ['box', 'pillow', 'bowl', 'yarn'];
+export const SPECIAL_LIFETIME = 8000;
+export const SPECIAL_MIN_EATEN = 2;
+export const SPECIAL_CHANCE = 0.3;
+export const SPECIAL_GUARANTEE = 5;
+export const SPECIAL_TYPES = ['mouse', 'milk', 'catnip'];
+export const SPECIAL_POINTS = { mouse: 25, milk: 15, catnip: 15 };
+export const SLOW_FACTOR = 1.35;
+export const SLOW_TIME = 6000;
+export const TAU = Math.PI * 2;
+
+export const ACHIEVEMENTS = [
+  { id: 'first', name: 'Первая рыбка', desc: 'Съешь первую рыбку.' },
+  { id: 'golden', name: 'Золотая рыбка', desc: 'Съешь золотую рыбку.' },
+  { id: 'gourmet', name: 'Гурман', desc: 'Попробуй все три лакомства за всё время.' },
+  { id: 'length15', name: 'Длинный кот', desc: 'Вырасти до 15 клеток.' },
+  { id: 'relax50', name: 'Без спешки', desc: 'Набери 50 очков в режиме «Без спешки».' },
+  { id: 'sprint100', name: 'Спринтер', desc: 'Набери 100 очков в режиме «На время».' },
+  { id: 'daily', name: 'Планы на день', desc: 'Выполни задачу дня.' },
+  { id: 'record', name: 'Рекордсмен', desc: 'Побей свой рекорд.' },
+];
+
+export const DAILY_TASKS = [
+  { type: 'score', target: 60, text: 'Набери 60 очков за один забег.' },
+  { type: 'eaten', target: 6, text: 'Съешь 6 вкусняшек за один забег.' },
+  { type: 'length', target: 9, text: 'Вырасти до 9 клеток за один забег.' },
+  { type: 'golden', target: 1, text: 'Съешь золотую рыбку за забег.' },
+  { type: 'special', target: 2, text: 'Съешь 2 лакомства за один забег.' },
+  { type: 'time', target: 30, text: 'Продержись 30 секунд в одном забеге.' },
+];
+
+export const CHARACTERS = {
+  cat: {
+    name: 'Кот',
+    hint: 'Тот самый длинный кот.',
+    body: '#fffaf0',
+    inner: '#f3b2ad',
+    nose: '#ee8d87',
+    tailTip: '#f3b2ad',
+    ears: 'cat',
+    patch: false,
+  },
+  dog: {
+    name: 'Такса',
+    hint: 'Длинная такса с висячими ушами.',
+    body: '#e3b778',
+    inner: '#b9834a',
+    nose: '#20261f',
+    tailTip: '#b9834a',
+    ears: 'floppy',
+    patch: false,
+  },
+  panda: {
+    name: 'Панда',
+    hint: 'Панда с чёрными ушами и пятнами.',
+    body: '#fffaf0',
+    inner: '#20261f',
+    nose: '#20261f',
+    tailTip: '#20261f',
+    ears: 'round',
+    patch: true,
+  },
+};
+
+export const FIELDS = {
+  small: {
+    name: 'Маленькое',
+    hint: 'Поле 14 × 14 и 5 вещей. Тесно, зато быстро.',
+    cols: 14,
+    rows: 14,
+    obstacles: 5,
+  },
+  normal: {
+    name: 'Обычное',
+    hint: 'Поле 20 × 20 и 8 вещей. Золотая середина.',
+    cols: 20,
+    rows: 20,
+    obstacles: 8,
+  },
+  large: {
+    name: 'Большое',
+    hint: 'Поле 26 × 26 и 12 вещей. Много простора.',
+    cols: 26,
+    rows: 26,
+    obstacles: 12,
+  },
+};
+
+export const MODES = {
+  classic: {
+    name: 'Классика',
+    hint: 'Скорость растёт с каждой рыбкой. Рекорд сохраняется.',
+    speedUp: true,
+    time: 0,
+  },
+  relax: {
+    name: 'Без спешки',
+    hint: 'Скорость не растёт — можно спокойно думать.',
+    speedUp: false,
+    time: 0,
+  },
+  timed: {
+    name: 'На время',
+    hint: '45 секунд на охоту. Успей набрать больше очков!',
+    speedUp: true,
+    time: 45000,
+  },
+};
+
+export const COLORS = {
+  ink: '#20261f',
+  inkSoft: '#5b6057',
+  cream: '#fffaf0',
+  mustard: '#f4b63f',
+  tomato: '#e9553c',
+  pink: '#f3b2ad',
+  board: '#163f35',
+  boardLight: 'rgba(255, 248, 232, 0.032)',
+};
+
+export const DIRS = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+
+export const KEY_DIRS = {
+  ArrowUp: DIRS.up,
+  KeyW: DIRS.up,
+  ArrowDown: DIRS.down,
+  KeyS: DIRS.down,
+  ArrowLeft: DIRS.left,
+  KeyA: DIRS.left,
+  ArrowRight: DIRS.right,
+  KeyD: DIRS.right,
+};
+
+export const SPEED_WORDS = ['спокойная', 'бодрая', 'шустрая', 'кошачья', 'ураган'];

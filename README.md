@@ -48,6 +48,7 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # сборка в dist/
 npm run preview  # показ собранной версии
+npm test         # тесты правил игры
 ```
 
 ## Публикация
@@ -60,8 +61,16 @@ npm run preview  # показ собранной версии
 
 ```
 index.html              разметка страницы и правила
-src/main.js             логика игры, отрисовка, звук
+src/main.js             запуск игры, игровой цикл и управление
+src/config.js           константы, режимы, поля, персонажи, достижения
+src/state.js            состояние игры
+src/rules.js            правила: столкновения, комбо, задача дня, скорость
+src/storage.js          сохранение прогресса в localStorage
+src/audio.js            звук, музыка и вибрация
+src/render.js           отрисовка поля, кота, предметов и эффектов
+src/overlay.js          шаблоны окон: старт, пауза, итоги
 src/style.css           стили
+tests/                  тесты правил игры (node --test)
 public/favicon.svg      иконка
 docs/screenshots/       скриншоты для README
 .github/workflows/      сборка и деплой на GitHub Pages

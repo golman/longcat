@@ -1,0 +1,237 @@
+/* ============================================================
+   Longcat Snake — звук, музыка и вибрация (Web Audio API)
+   ============================================================ */
+
+const MUSIC_STEP = 0.24;
+const MUSIC_MELODY = [
+  523.25, 0, 659.25, 0, 783.99, 0, 659.25, 587.33, 523.25, 0, 440, 0, 523.25, 0, 0, 0,
+  440, 0, 523.25, 0, 659.25, 0, 587.33, 523.25, 392, 0, 440, 0, 523.25, 0, 0, 0,
+];
+const MUSIC_BASS = [130.81, 0, 98, 0, 110, 0, 82.41, 0, 87.31, 0, 98, 0, 130.81, 0, 98, 0];
+
+let audioCtx = null;
+let musicGain = null;
+let musicTimer = null;
+let musicStep = 0;
+let musicNextTime = 0;
+
+let soundOn = true;
+let musicOn = true;
+let vibrationOn = true;
+
+// Основной цикл сообщает модулю, идёт ли сейчас забег.
+let runningCheck = () => false;
+
+export function setRunningCheck(fn) {
+  runningCheck = fn;
+}
+
+export function isSoundOn() {
+  return soundOn;
+}
+
+export function setSoundOn(value) {
+  soundOn = value;
+}
+
+export function isMusicOn() {
+  return musicOn;
+}
+
+export function setMusicOn(value) {
+  musicOn = value;
+}
+
+export function isVibrationOn() {
+  return vibrationOn;
+}
+
+export function setVibrationOn(value) {
+  vibrationOn = value;
+}
+
+export function vibrate(pattern) {
+  if (!vibrationOn) return;
+  if (typeof navigator.vibrate !== 'function') return;
+  try {
+    navigator.vibrate(pattern);
+  } catch {
+    /* vibration is a nice extra, ignore errors */
+  }
+}
+
+function musicNote(freq, start, duration, type, volume) {
+  if (!audioCtx || !musicGain) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.connect(gain);
+  gain.connect(musicGain);
+  osc.start(start);
+  osc.stop(start + duration + 0.03);
+}
+
+export function startMusic() {
+  if (!musicOn || !soundOn || musicTimer) return;
+  const context = getAudioCtx();
+  if (!context) return;
+  if (!musicGain) {
+    musicGain = context.createGain();
+    musicGain.gain.value = 0.5;
+    musicGain.connect(context.destination);
+  }
+  musicNextTime = Math.max(musicNextTime, context.currentTime + 0.06);
+  musicTimer = setInterval(() => {
+    if (!runningCheck() || !musicOn || !soundOn) {
+      stopMusic();
+      return;
+    }
+    const now = context.currentTime;
+    while (musicNextTime < now + 0.3) {
+      const i = musicStep % MUSIC_MELODY.length;
+      const melody = MUSIC_MELODY[i];
+      if (melody) musicNote(melody, musicNextTime, MUSIC_STEP * 0.9, 'triangle', 0.05);
+      if (i % 2 === 0) {
+        const bass = MUSIC_BASS[Math.floor(i / 2) % MUSIC_BASS.length];
+        if (bass) musicNote(bass, musicNextTime, MUSIC_STEP * 1.8, 'sine', 0.07);
+      }
+      musicNextTime += MUSIC_STEP;
+      musicStep += 1;
+    }
+  }, 60);
+}
+
+export function stopMusic() {
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}
+
+export function getAudioCtx() {
+  if (!soundOn) return null;
+  if (!audioCtx) {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    try {
+      audioCtx = new AudioCtor();
+    } catch {
+      return null;
+    }
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+export function tone(freq, delay, duration, { type = 'triangle', volume = 0.05, endFreq = freq } = {}) {
+  const context = getAudioCtx();
+  if (!context) return;
+  const start = context.currentTime + delay;
+  const osc = context.createOscillator();
+  const gain = context.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  if (endFreq !== freq) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFreq), start + duration);
+  }
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.connect(gain);
+  gain.connect(context.destination);
+  osc.start(start);
+  osc.stop(start + duration + 0.03);
+}
+
+export function soundStart() {
+  tone(440, 0, 0.09, { volume: 0.045 });
+  tone(587, 0.08, 0.09, { volume: 0.045 });
+  tone(784, 0.16, 0.14, { volume: 0.05 });
+}
+
+export function soundEat() {
+  vibrate(12);
+  tone(680, 0, 0.07, { endFreq: 900, volume: 0.06 });
+  tone(1020, 0.065, 0.11, { endFreq: 1280, volume: 0.045, type: 'sine' });
+}
+
+export function soundGoldenAppear() {
+  tone(1047, 0, 0.1, { type: 'sine', volume: 0.035 });
+  tone(1319, 0.09, 0.12, { type: 'sine', volume: 0.035 });
+  tone(1568, 0.18, 0.2, { type: 'sine', volume: 0.03 });
+}
+
+export function soundGolden() {
+  vibrate(32);
+  [784, 988, 1175, 1568].forEach((freq, index) => {
+    tone(freq, index * 0.055, 0.12, { volume: 0.05 });
+  });
+  tone(2093, 0.26, 0.3, { type: 'sine', volume: 0.035 });
+}
+
+export function soundSpecialAppear() {
+  tone(880, 0, 0.09, { type: 'sine', volume: 0.03 });
+  tone(1108, 0.08, 0.12, { type: 'sine', volume: 0.03 });
+}
+
+export function soundSpecial(kind) {
+  vibrate(18);
+  if (kind === 'mouse') {
+    tone(1320, 0, 0.05, { endFreq: 1760, volume: 0.05 });
+    tone(1560, 0.06, 0.07, { endFreq: 1980, volume: 0.045, type: 'sine' });
+  } else if (kind === 'milk') {
+    tone(520, 0, 0.12, { endFreq: 430, volume: 0.05, type: 'sine' });
+    tone(390, 0.11, 0.16, { endFreq: 330, volume: 0.045, type: 'sine' });
+  } else {
+    tone(988, 0, 0.09, { volume: 0.04 });
+    tone(1175, 0.07, 0.09, { volume: 0.04 });
+    tone(1480, 0.14, 0.14, { type: 'sine', volume: 0.04 });
+  }
+}
+
+export function soundPause() {
+  tone(440, 0, 0.1, { endFreq: 330, volume: 0.04, type: 'sine' });
+}
+
+export function soundResume() {
+  tone(520, 0, 0.09, { endFreq: 660, volume: 0.04, type: 'sine' });
+}
+
+export function soundCrash() {
+  vibrate(70);
+  tone(300, 0, 0.16, { endFreq: 190, volume: 0.055 });
+  tone(240, 0.12, 0.24, { endFreq: 110, volume: 0.045, type: 'sine' });
+}
+
+export function soundAchievement() {
+  tone(880, 0, 0.08, { volume: 0.04 });
+  tone(1175, 0.07, 0.1, { volume: 0.04 });
+  tone(1568, 0.16, 0.22, { type: 'sine', volume: 0.04 });
+}
+
+export function soundDaily() {
+  tone(784, 0, 0.09, { volume: 0.045 });
+  tone(988, 0.08, 0.09, { volume: 0.045 });
+  tone(1319, 0.16, 0.12, { volume: 0.05 });
+  tone(1568, 0.27, 0.24, { type: 'sine', volume: 0.04 });
+}
+
+export function soundTimeUp() {
+  tone(660, 0, 0.12, { volume: 0.045 });
+  tone(520, 0.12, 0.14, { volume: 0.045 });
+  tone(392, 0.26, 0.26, { volume: 0.05 });
+}
+
+export function soundWin() {
+  vibrate([30, 40, 70]);
+  [523, 659, 784, 1047].forEach((freq, index) => {
+    tone(freq, index * 0.11, 0.18, { volume: 0.05 });
+  });
+  tone(1319, 0.45, 0.35, { volume: 0.04, type: 'sine' });
+}

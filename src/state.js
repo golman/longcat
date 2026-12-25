@@ -1,0 +1,76 @@
+import { BASE_INTERVAL, CELL, DAILY_TASKS, DIRS, FIELDS } from './config.js';
+
+/**
+ * Единое изменяемое состояние игры.
+ * Его читают и меняют основной цикл, отрисовка и окна.
+ */
+export const game = {
+  // Поле
+  cols: FIELDS.normal.cols,
+  rows: FIELDS.normal.rows,
+  size: FIELDS.normal.cols * CELL,
+  obstacleCount: FIELDS.normal.obstacles,
+
+  // Настройки игрока
+  mode: 'classic',
+  field: 'normal',
+  character: 'cat',
+
+  // Рекорды и прогресс
+  bests: {},
+  best: 0,
+  records: { longest: 4, mostEaten: 0 },
+  achState: { unlocked: [], tasted: [] },
+  dailyTask: DAILY_TASKS[0],
+  dailyDone: false,
+
+  // Таймеры и счётчики
+  timeRemaining: 0,
+  timerText: '',
+  goldenCombo: 0,
+  goldenEaten: 0,
+  specialEaten: 0,
+  runTime: 0,
+
+  // Змейка и предметы
+  segments: [],
+  direction: { ...DIRS.right },
+  turnQueue: [],
+  food: null,
+  obstacles: [],
+  specialFood: null,
+  specialRemaining: 0,
+  specialStreak: 0,
+  slowRemaining: 0,
+  goldenFish: null,
+  goldenRemaining: 0,
+  goldenStreak: 0,
+
+  // Ход игры
+  state: 'ready',
+  score: 0,
+  eaten: 0,
+  bestAtStart: 0,
+  interval: BASE_INTERVAL,
+  acc: 0,
+  lastTime: 0,
+  frozenAlpha: 0,
+
+  // Эффекты и служебное
+  particles: [],
+  floaters: [],
+  eatFlash: 0,
+  hitFlash: 0,
+  overlayTimer: null,
+  shakeTimer: null,
+  swipeStart: null,
+  dpr: 1,
+};
+
+/** Применяет размер поля и число вещей из выбранного размера. */
+export function applyFieldSpec(spec) {
+  game.cols = spec.cols;
+  game.rows = spec.rows;
+  game.size = spec.cols * CELL;
+  game.obstacleCount = spec.obstacles;
+}

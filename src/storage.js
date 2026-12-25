@@ -1,0 +1,216 @@
+/* ============================================================
+   Longcat Snake — сохранение настроек и прогресса в localStorage
+   ============================================================ */
+
+import { ACHIEVEMENTS, CHARACTERS, FIELDS, MODES, SPECIAL_TYPES } from './config.js';
+
+const BEST_KEY = 'longcat-snake-best';
+const MODE_KEY = 'longcat-snake-mode';
+const SOUND_KEY = 'longcat-snake-sound';
+const FIELD_KEY = 'longcat-snake-field';
+const CHAR_KEY = 'longcat-snake-character';
+const MUSIC_KEY = 'longcat-snake-music';
+const VIB_KEY = 'longcat-snake-vibration';
+const DAILY_KEY = 'longcat-snake-daily';
+const RECORDS_KEY = 'longcat-snake-records';
+const ACH_KEY = 'longcat-snake-achievements';
+
+function loadNumber(key, fallback) {
+  try {
+    const value = Number(localStorage.getItem(key));
+    return Number.isFinite(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function bestKey(forMode) {
+  return forMode === 'classic' ? BEST_KEY : `${BEST_KEY}-${forMode}`;
+}
+
+export function saveBest(forMode, value) {
+  try {
+    localStorage.setItem(bestKey(forMode), String(value));
+  } catch {
+    /* storage can be unavailable in private mode */
+  }
+}
+
+export function loadBests() {
+  const out = {};
+  for (const key of Object.keys(MODES)) {
+    out[key] = Math.max(0, Math.floor(loadNumber(bestKey(key), 0)));
+  }
+  return out;
+}
+
+export function loadMode() {
+  try {
+    const saved = localStorage.getItem(MODE_KEY);
+    return saved && MODES[saved] ? saved : 'classic';
+  } catch {
+    return 'classic';
+  }
+}
+
+export function saveMode(mode) {
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadField() {
+  try {
+    const saved = localStorage.getItem(FIELD_KEY);
+    return saved && FIELDS[saved] ? saved : 'normal';
+  } catch {
+    return 'normal';
+  }
+}
+
+export function saveField(field) {
+  try {
+    localStorage.setItem(FIELD_KEY, field);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadCharacter() {
+  try {
+    const saved = localStorage.getItem(CHAR_KEY);
+    return saved && CHARACTERS[saved] ? saved : 'cat';
+  } catch {
+    return 'cat';
+  }
+}
+
+export function saveCharacter(character) {
+  try {
+    localStorage.setItem(CHAR_KEY, character);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function loadDailyDone(dateKey) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+    return Boolean(saved && saved.date === dateKey && saved.done);
+  } catch {
+    return false;
+  }
+}
+
+export function saveDailyDone(dateKey, done) {
+  try {
+    localStorage.setItem(DAILY_KEY, JSON.stringify({ date: dateKey, done: Boolean(done) }));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadAch() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ACH_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      return {
+        unlocked: Array.isArray(saved.unlocked)
+          ? saved.unlocked.filter((id) => ACHIEVEMENTS.some((a) => a.id === id))
+          : [],
+        tasted: Array.isArray(saved.tasted)
+          ? saved.tasted.filter((kind) => SPECIAL_TYPES.includes(kind))
+          : [],
+      };
+    }
+  } catch {
+    /* ignore */
+  }
+  return { unlocked: [], tasted: [] };
+}
+
+export function saveAch(achState) {
+  try {
+    localStorage.setItem(ACH_KEY, JSON.stringify(achState));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadRecords() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECORDS_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      return {
+        longest: Math.max(4, Math.floor(Number(saved.longest) || 0)),
+        mostEaten: Math.max(0, Math.floor(Number(saved.mostEaten) || 0)),
+      };
+    }
+  } catch {
+    /* ignore */
+  }
+  return { longest: 4, mostEaten: 0 };
+}
+
+export function saveRecords(records) {
+  try {
+    localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadSound() {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+export function saveSound(on) {
+  try {
+    localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadMusic() {
+  try {
+    return localStorage.getItem(MUSIC_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+export function saveMusic(on) {
+  try {
+    localStorage.setItem(MUSIC_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadVibration() {
+  try {
+    return localStorage.getItem(VIB_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+export function saveVibration(on) {
+  try {
+    localStorage.setItem(VIB_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
+  }
+}
