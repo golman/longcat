@@ -22,6 +22,7 @@ export const SPECIAL_POINTS = { mouse: 25, milk: 15, catnip: 15 };
 export const SLOW_FACTOR = 1.35;
 export const SLOW_TIME = 6000;
 export const TAU = Math.PI * 2;
+export const HISTORY_LIMIT = 7;
 
 export const ACHIEVEMENTS = [
   { id: 'first', name: 'Первая рыбка', desc: 'Съешь первую рыбку.' },

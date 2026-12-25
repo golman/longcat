@@ -20,6 +20,7 @@ export const game = {
   bests: {},
   best: 0,
   records: { longest: 4, mostEaten: 0 },
+  history: [],
   achState: { unlocked: [], tasted: [] },
   dailyTask: DAILY_TASKS[0],
   dailyDone: false,

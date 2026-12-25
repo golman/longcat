@@ -31,6 +31,7 @@ import {
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';
 import {
+  addRunToHistory,
   collisionReason,
   comboAfterFish,
   comboAfterFishMiss,
@@ -41,6 +42,7 @@ import {
   daysWord,
   eatReward,
   eatsAt,
+  formatRunDate,
   intervalAfterEat,
   isDailyComplete,
   nextStreak,
@@ -56,6 +58,7 @@ import {
   loadCharacter,
   loadDailyDone,
   loadField,
+  loadHistory,
   loadMode,
   loadMusic,
   loadRecords,
@@ -67,6 +70,7 @@ import {
   saveCharacter,
   saveDailyDone,
   saveField,
+  saveHistory,
   saveMode,
   saveMusic,
   saveRecords,
@@ -133,6 +137,7 @@ const recLongest = document.getElementById('recLongest');
 const recEaten = document.getElementById('recEaten');
 const achList = document.getElementById('achList');
 const achCount = document.getElementById('achCount');
+const historyList = document.getElementById('historyList');
 const speedBars = [...document.querySelectorAll('#speedBars i')];
 const speedText = document.getElementById('speedText');
 const dpadButtons = [...document.querySelectorAll('.dpad-btn')];
@@ -164,6 +169,20 @@ function updateAchievementsUI() {
     item.classList.toggle('is-open', game.achState.unlocked.includes(item.dataset.ach));
   });
   achCount.textContent = `${game.achState.unlocked.length} / ${ACHIEVEMENTS.length}`;
+}
+
+function renderHistory() {
+  if (!historyList) return;
+  if (game.history.length === 0) {
+    historyList.innerHTML = '<li class="history-empty">Пока нет завершённых забегов.</li>';
+    return;
+  }
+  historyList.innerHTML = game.history
+    .map((run) => {
+      const modeName = MODES[run.mode] ? MODES[run.mode].name : run.mode;
+      return `<li class="history-item"><span class="history-mode">${modeName}</span><strong class="history-score">${run.score}</strong><span class="history-meta">длина ${run.length} · рыбок ${run.eaten} · ${formatRunDate(run.date)}</span></li>`;
+    })
+    .join('');
 }
 
 function unlock(id) {
@@ -500,6 +519,13 @@ function endRun(reason) {
 
   updateUI();
   const isRecord = game.score > 0 && game.score > game.bestAtStart;
+  game.history = addRunToHistory(
+    game.history,
+    { mode: game.mode, score: game.score, length: game.segments.length, eaten: game.eaten },
+    todayKey(),
+  );
+  saveHistory(game.history);
+  renderHistory();
   showOverlay(game.state, 280, { isRecord });
 }
 
@@ -972,6 +998,7 @@ setSoundOn(loadSound());
 setMusicOn(loadMusic());
 setVibrationOn(loadVibration());
 game.records = loadRecords();
+game.history = loadHistory();
 game.achState = loadAch();
 
 const today = todayKey();
@@ -989,6 +1016,7 @@ applySoundUI();
 applyMusicUI();
 applyVibrateUI();
 renderAchievements();
+renderHistory();
 resetRound();
 updateUI();
 showOverlay('ready');

@@ -2,7 +2,7 @@
    Longcat Snake — сохранение настроек и прогресса в localStorage
    ============================================================ */
 
-import { ACHIEVEMENTS, CHARACTERS, FIELDS, MODES, SPECIAL_TYPES } from './config.js';
+import { ACHIEVEMENTS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODES, SPECIAL_TYPES } from './config.js';
 
 const BEST_KEY = 'longcat-snake-best';
 const MODE_KEY = 'longcat-snake-mode';
@@ -13,6 +13,7 @@ const MUSIC_KEY = 'longcat-snake-music';
 const VIB_KEY = 'longcat-snake-vibration';
 const DAILY_KEY = 'longcat-snake-daily';
 const STREAK_KEY = 'longcat-snake-streak';
+const HISTORY_KEY = 'longcat-snake-history';
 const RECORDS_KEY = 'longcat-snake-records';
 const ACH_KEY = 'longcat-snake-achievements';
 
@@ -137,6 +138,35 @@ export function loadStreak() {
 export function saveStreak(value) {
   try {
     localStorage.setItem(STREAK_KEY, JSON.stringify(value));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null');
+    if (Array.isArray(saved)) {
+      return saved
+        .filter((item) => item && typeof item === 'object' && MODES[item.mode])
+        .map((item) => ({
+          mode: item.mode,
+          score: Math.max(0, Math.floor(Number(item.score) || 0)),
+          length: Math.max(0, Math.floor(Number(item.length) || 0)),
+          eaten: Math.max(0, Math.floor(Number(item.eaten) || 0)),
+          date: typeof item.date === 'string' ? item.date : '',
+        }))
+        .slice(0, HISTORY_LIMIT);
+    }
+  } catch {
+    /* ignore */
+  }
+  return [];
+}
+
+export function saveHistory(history) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   } catch {
     /* ignore */
   }

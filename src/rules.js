@@ -7,6 +7,7 @@ import {
   BASE_INTERVAL,
   DAILY_TASKS,
   GOLD_POINTS,
+  HISTORY_LIMIT,
   MIN_INTERVAL,
   POINTS,
   SLOW_FACTOR,
@@ -235,4 +236,28 @@ export function daysWord(count) {
   if (mod10 === 1 && mod100 !== 11) return 'день';
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
   return 'дней';
+}
+
+/* ---------- История забегов ---------- */
+
+/** Добавляет забег в историю: новый сверху, хранятся последние HISTORY_LIMIT штук. */
+export function addRunToHistory(history, run, dateKey, limit = HISTORY_LIMIT) {
+  const list = Array.isArray(history) ? history : [];
+  const entry = {
+    mode: run && typeof run.mode === 'string' && run.mode ? run.mode : 'classic',
+    score: Math.max(0, Math.floor(Number(run && run.score) || 0)),
+    length: Math.max(0, Math.floor(Number(run && run.length) || 0)),
+    eaten: Math.max(0, Math.floor(Number(run && run.eaten) || 0)),
+    date: typeof dateKey === 'string' ? dateKey : '',
+  };
+  const max = Math.max(1, Math.floor(Number(limit) || HISTORY_LIMIT));
+  return [entry, ...list].slice(0, max);
+}
+
+/** Дата вида YYYY-MM-DD → ДД.ММ.ГГГГ для показа. */
+export function formatRunDate(dateKey) {
+  if (typeof dateKey !== 'string') return '';
+  const parts = dateKey.split('-');
+  if (parts.length !== 3) return dateKey;
+  return `${parts[2]}.${parts[1]}.${parts[0]}`;
 }
