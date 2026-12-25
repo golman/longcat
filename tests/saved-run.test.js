@@ -117,7 +117,7 @@ test('мусор в полях и числах чистится', () => {
 test('время в режиме «На время» не выходит за рамки', () => {
   const timed = sampleGame({ mode: 'timed', timeRemaining: 20000 });
   assert.equal(sanitizeSavedRun(timed).timeRemaining, 20000);
-  assert.equal(sanitizeSavedRun(sampleGame({ mode: 'timed', timeRemaining: 999999 })).timeRemaining, 45000);
+  assert.equal(sanitizeSavedRun(sampleGame({ mode: 'timed', timeRemaining: 999999 })).timeRemaining, 58000);
   // В «Классике» таймера нет.
   assert.equal(sanitizeSavedRun(sampleGame({ mode: 'classic', timeRemaining: 5000 })).timeRemaining, 0);
 });

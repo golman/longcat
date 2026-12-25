@@ -37,9 +37,9 @@ export const ACHIEVEMENTS = [
 
 export const DAILY_TASKS = [
   { type: 'score', target: 60, text: 'Набери 60 очков за один забег.' },
-  { type: 'eaten', target: 6, text: 'Съешь 6 вкусняшек за один забег.' },
+  { type: 'eaten', target: 6, text: 'Съешь 6 рыбок и лакомств за один забег.' },
   { type: 'length', target: 9, text: 'Вырасти до 9 клеток за один забег.' },
-  { type: 'golden', target: 1, text: 'Съешь золотую рыбку за забег.' },
+  { type: 'golden', target: 1, text: 'Съешь золотую рыбку за один забег.' },
   { type: 'special', target: 2, text: 'Съешь 2 лакомства за один забег.' },
   { type: 'time', target: 30, text: 'Продержись 30 секунд в одном забеге.' },
 ];
@@ -86,21 +86,21 @@ export const CHARACTERS = {
 export const FIELDS = {
   small: {
     name: 'Маленькое',
-    hint: 'Поле 14 × 14 и 5 вещей. Тесно, зато быстро.',
+    hint: 'Поле 14\u00A0×\u00A014 и 5 вещей. Тесно, зато быстро.',
     cols: 14,
     rows: 14,
     obstacles: 5,
   },
   normal: {
     name: 'Обычное',
-    hint: 'Поле 20 × 20 и 8 вещей. Золотая середина.',
+    hint: 'Поле 20\u00A0×\u00A020 и 8 вещей. Золотая середина.',
     cols: 20,
     rows: 20,
     obstacles: 8,
   },
   large: {
     name: 'Большое',
-    hint: 'Поле 26 × 26 и 12 вещей. Много простора.',
+    hint: 'Поле 26\u00A0×\u00A026 и 12 вещей. Много простора.',
     cols: 26,
     rows: 26,
     obstacles: 12,
@@ -122,9 +122,9 @@ export const MODES = {
   },
   timed: {
     name: 'На время',
-    hint: '45 секунд на охоту. Успей набрать больше очков!',
+    hint: '58 секунд на охоту. Успей набрать больше очков!',
     speedUp: true,
-    time: 45000,
+    time: 58000,
   },
 };
 
@@ -157,4 +157,4 @@ export const KEY_DIRS = {
   KeyD: DIRS.right,
 };
 
-export const SPEED_WORDS = ['спокойная', 'бодрая', 'шустрая', 'кошачья', 'ураган'];
+export const SPEED_WORDS = ['спокойная', 'бодрая', 'шустрая', 'кошачья', 'ураганная'];

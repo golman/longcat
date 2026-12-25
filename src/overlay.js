@@ -85,7 +85,7 @@ export function overlayTemplate(g, type, data = {}) {
     return `
       <div class="overlay-kicker">${PAW_SVG}Мяу! Пора перекусить</div>
       <h2 class="overlay-title" id="overlayTitle">Кот голоден</h2>
-      <p class="overlay-text">Собирай рыбок и лакомства, обходи коробки и подушки и не запутайся в собственном хвосте.</p>
+      <p class="overlay-text">Собирай рыбок и лакомства, обходи коробки, подушки, миски и клубки — и не запутайся в собственном хвосте.</p>
       ${modePickerHTML(g)}
       <button class="btn btn--primary" type="button" data-action="start">Играть <span aria-hidden="true">→</span></button>
       <p class="overlay-hint">или нажми Enter</p>`;
@@ -100,14 +100,14 @@ export function overlayTemplate(g, type, data = {}) {
         <button class="btn btn--primary" type="button" data-action="resume">Продолжить</button>
         <button class="btn btn--ghost" type="button" data-action="restart">Начать заново</button>
       </div>
-      <p class="overlay-hint">Пробел — продолжить</p>`;
+      <p class="overlay-hint">Пробел или P — продолжить</p>`;
   }
 
   if (type === 'won') {
     return `
       <div class="overlay-kicker">${PAW_SVG}Идеально!</div>
-      <h2 class="overlay-title" id="overlayTitle">Кот занял весь стол!</h2>
-      <p class="overlay-text">Весь стол в коте. Дальше расти уже некуда — только любоваться.</p>
+      <h2 class="overlay-title" id="overlayTitle">Кот занял всё поле!</h2>
+      <p class="overlay-text">Всё поле в коте. Дальше расти уже некуда — только любоваться.</p>
       ${chips}
       ${modePickerHTML(g)}
       <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>

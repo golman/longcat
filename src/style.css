@@ -390,13 +390,17 @@ button {
   position: absolute;
   inset: 0;
   z-index: 3;
-  display: grid;
-  place-items: center;
+  display: flex;
   padding: clamp(16px, 4vw, 34px);
   background: rgba(11, 35, 29, 0.72);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
   color: var(--paper-light);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 250, 240, 0.35) transparent;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0s linear 0.2s;
@@ -415,6 +419,8 @@ button {
 .overlay-card {
   width: 100%;
   max-width: 400px;
+  margin: auto;
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
