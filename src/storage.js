@@ -12,6 +12,7 @@ const CHAR_KEY = 'longcat-snake-character';
 const MUSIC_KEY = 'longcat-snake-music';
 const VIB_KEY = 'longcat-snake-vibration';
 const DAILY_KEY = 'longcat-snake-daily';
+const STREAK_KEY = 'longcat-snake-streak';
 const RECORDS_KEY = 'longcat-snake-records';
 const ACH_KEY = 'longcat-snake-achievements';
 
@@ -112,6 +113,30 @@ export function loadDailyDone(dateKey) {
 export function saveDailyDone(dateKey, done) {
   try {
     localStorage.setItem(DAILY_KEY, JSON.stringify({ date: dateKey, done: Boolean(done) }));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadStreak() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STREAK_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      const date = typeof saved.lastDoneDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.lastDoneDate)
+        ? saved.lastDoneDate
+        : null;
+      const streak = Math.max(0, Math.floor(Number(saved.streak) || 0));
+      return { lastDoneDate: date, streak: date ? streak : 0 };
+    }
+  } catch {
+    /* ignore */
+  }
+  return { lastDoneDate: null, streak: 0 };
+}
+
+export function saveStreak(value) {
+  try {
+    localStorage.setItem(STREAK_KEY, JSON.stringify(value));
   } catch {
     /* ignore */
   }

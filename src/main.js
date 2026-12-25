@@ -36,11 +36,14 @@ import {
   comboAfterFishMiss,
   comboAfterGolden,
   comboAfterGoldenMiss,
+  currentStreak,
   dailyValueFor,
+  daysWord,
   eatReward,
   eatsAt,
   intervalAfterEat,
   isDailyComplete,
+  nextStreak,
   pickDailyTask,
   queueDirection,
   speedLevel,
@@ -57,6 +60,7 @@ import {
   loadMusic,
   loadRecords,
   loadSound,
+  loadStreak,
   loadVibration,
   saveAch,
   saveBest,
@@ -67,6 +71,7 @@ import {
   saveMusic,
   saveRecords,
   saveSound,
+  saveStreak,
   saveVibration,
   todayKey,
 } from './storage.js';
@@ -120,6 +125,7 @@ const dailyCard = document.getElementById('dailyCard');
 const dailyStatus = document.getElementById('dailyStatus');
 const dailyText = document.getElementById('dailyText');
 const dailyProgress = document.getElementById('dailyProgress');
+const dailyStreak = document.getElementById('dailyStreak');
 const recClassic = document.getElementById('recClassic');
 const recRelax = document.getElementById('recRelax');
 const recTimed = document.getElementById('recTimed');
@@ -392,12 +398,17 @@ function updateDailyUI() {
   dailyStatus.textContent = game.dailyDone ? 'Готово!' : 'В процессе';
   dailyProgress.textContent = game.dailyDone ? 'Засчитано сегодня' : `${value} / ${game.dailyTask.target}`;
   dailyCard.classList.toggle('is-done', game.dailyDone);
+  const streak = currentStreak(game.streak, todayKey());
+  dailyStreak.textContent = `Серия: ${streak} ${daysWord(streak)}`;
+  dailyStreak.classList.toggle('is-active', streak > 0);
 }
 
 function completeDaily() {
   if (game.dailyDone) return;
   game.dailyDone = true;
   saveDailyDone(todayKey(), game.dailyDone);
+  game.streak = nextStreak(game.streak, todayKey());
+  saveStreak(game.streak);
   const head = game.segments[0];
   game.floaters.push({
     x: (head.x + 0.5) * CELL,
@@ -966,6 +977,12 @@ game.achState = loadAch();
 const today = todayKey();
 game.dailyTask = pickDailyTask(today);
 game.dailyDone = loadDailyDone(today);
+game.streak = loadStreak();
+if (game.dailyDone) {
+  // Совместимость: задача дня могла быть выполнена до появления серии.
+  game.streak = nextStreak(game.streak, today);
+  saveStreak(game.streak);
+}
 
 overlay.inert = true;
 applySoundUI();

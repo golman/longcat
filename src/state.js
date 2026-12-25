@@ -23,6 +23,7 @@ export const game = {
   achState: { unlocked: [], tasted: [] },
   dailyTask: DAILY_TASKS[0],
   dailyDone: false,
+  streak: { lastDoneDate: null, streak: 0 },
 
   // Таймеры и счётчики
   timeRemaining: 0,

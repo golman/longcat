@@ -839,6 +839,22 @@ button {
   color: var(--green);
 }
 
+.daily-streak {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.daily-streak.is-active {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(31, 39, 34, 0.3);
+  background: rgba(244, 182, 63, 0.25);
+  color: var(--ink);
+}
+
 /* ---------- Info ---------- */
 
 .info-block h2 {
