@@ -3,7 +3,7 @@
    ============================================================ */
 
 import { CELL, CHARACTERS, COLORS, GOLD_LIFETIME, SPECIAL_LIFETIME, TAU } from './config.js';
-import { stepInterval } from './rules.js';
+import { legAnchors, stepInterval } from './rules.js';
 import { game } from './state.js';
 
 let ctx = null;
@@ -722,62 +722,108 @@ function drawTail(pts, t, who) {
   ctx.fill();
 }
 
-function drawPaws(pts, t, who) {
-  const maxIndex = pts.length - 2;
-  if (maxIndex < 2) return;
-
-  const indices = [2];
-  if (maxIndex > 2) {
-    const diff = maxIndex - 2;
-    if (diff > 7) {
-      const extra = Math.ceil(diff / 5) - 1;
-      for (let k = 1; k <= extra; k++) {
-        indices.push(Math.round(2 + (diff * k) / (extra + 1)));
+/** Точки на пути с шагом spacing: от startPad после головы до endPad до хвоста. */
+function pathSamples(pts, spacing, startPad, endPad) {
+  const segs = [];
+  let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len > 0.01) segs.push({ a, b, len, start: total });
+    total += len;
+  }
+  const samples = [];
+  if (segs.length === 0) return samples;
+  for (let d = startPad; d <= total - endPad; d += spacing) {
+    let seg = segs[segs.length - 1];
+    for (const s of segs) {
+      if (d <= s.start + s.len) {
+        seg = s;
+        break;
       }
     }
-    indices.push(maxIndex);
+    const k = Math.max(0, Math.min(1, (d - seg.start) / seg.len));
+    const tx = (seg.b.x - seg.a.x) / seg.len;
+    const ty = (seg.b.y - seg.a.y) / seg.len;
+    samples.push({
+      x: seg.a.x + (seg.b.x - seg.a.x) * k,
+      y: seg.a.y + (seg.b.y - seg.a.y) * k,
+      nx: -ty,
+      ny: tx,
+    });
   }
+  return samples;
+}
 
-  const wiggle = Math.sin(t * 4.2) * 0.6;
-
-  for (const index of indices) {
-    const p = pts[index];
-    const prev = pts[index - 1];
-    let dx = prev.x - p.x;
-    let dy = prev.y - p.y;
-    const len = Math.hypot(dx, dy);
-    if (len < 0.01) continue;
-    dx /= len;
-    dy /= len;
-    const nx = -dy;
-    const ny = dx;
-
-    for (const side of [-1, 1]) {
-      const ax = p.x + nx * side * CELL * 0.22;
-      const ay = p.y + ny * side * CELL * 0.22;
-      const bx = p.x + nx * side * (CELL * 0.31 + 5.2 + wiggle);
-      const by = p.y + ny * side * (CELL * 0.31 + 5.2 + wiggle);
-
-      ctx.lineCap = 'round';
+/** Узор на спине: полоски у кота, пятна у таксы, чёрные полосы у панды. */
+function drawBodyPattern(pts, who) {
+  if (!who.stripe || !who.pattern) return;
+  const spacing = who.pattern === 'bands' ? CELL * 0.95 : who.pattern === 'spots' ? CELL * 0.95 : CELL * 0.72;
+  const samples = pathSamples(pts, spacing, CELL * 0.95, CELL * 0.4);
+  ctx.lineCap = 'round';
+  if (who.pattern === 'spots') {
+    ctx.fillStyle = who.stripe;
+    samples.forEach((s, i) => {
+      const off = i % 2 ? 2.6 : -2.6;
       ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.lineTo(bx, by);
-      ctx.strokeStyle = COLORS.ink;
-      ctx.lineWidth = 8.5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.lineTo(bx, by);
-      ctx.strokeStyle = who.body;
-      ctx.lineWidth = 4.8;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(bx, by, 1.9, 0, TAU);
-      ctx.fillStyle = who.tailTip;
+      ctx.ellipse(
+        s.x + s.nx * off,
+        s.y + s.ny * off,
+        CELL * 0.13,
+        CELL * 0.105,
+        Math.atan2(s.ny, s.nx),
+        0,
+        TAU,
+      );
       ctx.fill();
-    }
+    });
+    return;
+  }
+  const half = who.pattern === 'bands' ? 7.2 : 6.4;
+  ctx.strokeStyle = who.stripe;
+  ctx.lineWidth = who.pattern === 'bands' ? CELL * 0.22 : 4.2;
+  for (const s of samples) {
+    ctx.beginPath();
+    ctx.moveTo(s.x - s.nx * half, s.y - s.ny * half);
+    ctx.lineTo(s.x + s.nx * half, s.y + s.ny * half);
+    ctx.stroke();
+  }
+}
+
+/** Всегда четыре лапы рядом с головой: пара передних и пара задних. */
+function drawLegs(pts, t, who) {
+  const anchors = legAnchors(pts);
+  ctx.lineCap = 'round';
+  for (const leg of anchors) {
+    // Диагональная походка: лапы по очереди чуть вытягиваются и шагают.
+    const phase = (leg.front ? 0 : Math.PI) + (leg.side < 0 ? Math.PI : 0);
+    const step = Math.sin(t * 6.4 + phase);
+    const swing = Math.cos(t * 6.4 + phase);
+    const reach = CELL * (leg.front ? 0.6 : 0.62) + step * 1.3;
+    const sx = leg.x + leg.nx * 4;
+    const sy = leg.y + leg.ny * 4;
+    const ex = leg.x + leg.nx * reach - leg.tx * (2 + swing * 1.7);
+    const ey = leg.y + leg.ny * reach - leg.ty * (2 + swing * 1.7);
+
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 9.6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.strokeStyle = who.body;
+    ctx.lineWidth = 5.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(ex, ey, 2.2, 0, TAU);
+    ctx.fillStyle = who.tailTip;
+    ctx.fill();
   }
 }
 
@@ -942,6 +988,9 @@ function drawCat(alpha, t) {
   ctx.stroke();
   ctx.restore();
 
+  // Лапы рисуем первыми, чтобы тело закрыло их основания.
+  drawLegs(pts, t, who);
+
   // Tail first, so the body covers its base.
   drawTail(pts, t, who);
 
@@ -956,7 +1005,7 @@ function drawCat(alpha, t) {
   ctx.lineWidth = bodyFill;
   ctx.stroke();
 
-  drawPaws(pts, t, who);
+  drawBodyPattern(pts, who);
   drawHead(pts[0], game.direction, t, who, game.eatFlash);
 }
 
