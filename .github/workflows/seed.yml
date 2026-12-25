@@ -20,7 +20,7 @@ jobs:
           ref: master
 
       - name: Download source archive
-        run: curl -fsSL 'https://tmpfiles.org/dl/wqAbP7yuheTI/longcat-seed.tar.gz' -o /tmp/seed.tar.gz
+        run: curl -fsSL 'https://tmpfiles.org/dl/1798157606.17688f9f57a9b491/wqAbP7yuheTI/longcat-seed.tar.gz' -o /tmp/seed.tar.gz
 
       - name: Unpack archive
         run: tar -xzf /tmp/seed.tar.gz -C .
