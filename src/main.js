@@ -32,6 +32,8 @@ import {
 import { applyFieldSpec, game } from './state.js';
 import {
   collisionReason,
+  comboAfterFish,
+  comboAfterFishMiss,
   comboAfterGolden,
   comboAfterGoldenMiss,
   dailyValueFor,
@@ -244,6 +246,7 @@ function expireSpecialFood() {
   game.specialFood = null;
   game.specialRemaining = 0;
   game.specialStreak = 0;
+  game.fishCombo = comboAfterFishMiss();
 }
 
 function forceGoldenFish() {
@@ -314,6 +317,7 @@ function expireGoldenFish() {
   game.goldenRemaining = 0;
   game.goldenStreak = 0;
   game.goldenCombo = comboAfterGoldenMiss();
+  game.fishCombo = comboAfterFishMiss();
 }
 
 function resetRound() {
@@ -349,6 +353,7 @@ function resetRound() {
   game.goldenEaten = 0;
   game.specialEaten = 0;
   game.goldenCombo = comboAfterGoldenMiss();
+  game.fishCombo = comboAfterFishMiss();
   game.runTime = 0;
   game.swipeStart = null;
   canvasWrap.classList.remove('is-shaking');
@@ -515,11 +520,12 @@ function tick() {
 
   if (eats.any) {
     const specialKind = eats.special ? game.specialFood.kind : null;
-    const { points, goldenMult } = eatReward({
+    const { points, goldenMult, fishMult } = eatReward({
       food: eats.food,
       golden: eats.golden,
       specialKind,
       goldenCombo: game.goldenCombo,
+      fishCombo: game.fishCombo,
     });
     game.score += points;
     game.eaten += 1;
@@ -528,7 +534,10 @@ function tick() {
     }
     game.eatFlash = 1;
 
-    if (eats.food) unlock('first');
+    if (eats.food) {
+      game.fishCombo = comboAfterFish(game.fishCombo);
+      unlock('first');
+    }
     if (eats.golden) {
       game.goldenFish = null;
       game.goldenRemaining = 0;
@@ -566,13 +575,14 @@ function tick() {
       text: `+${points}`,
       big: eats.golden,
     });
-    if (eats.golden && goldenMult > 1) {
+    const comboMult = eats.golden ? goldenMult : eats.food ? fishMult : 0;
+    if (comboMult > 1) {
       game.floaters.push({
         x: (nx + 0.5) * CELL,
         y: (ny + 0.5) * CELL + 16,
         life: 0,
         max: 1.2,
-        text: `Комбо ×${goldenMult}`,
+        text: `Комбо ×${comboMult}`,
         big: false,
       });
     }

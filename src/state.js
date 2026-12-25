@@ -28,6 +28,7 @@ export const game = {
   timeRemaining: 0,
   timerText: '',
   goldenCombo: 0,
+  fishCombo: 0,
   goldenEaten: 0,
   specialEaten: 0,
   runTime: 0,
