@@ -54,6 +54,72 @@ export function collisionReason({ segments, direction, cols, rows, obstacles = [
   return null;
 }
 
+/* ---------- Спавн предметов и вещей ---------- */
+
+/** Свободные клетки поля: без кота, вещей, рыбок и лакомств. */
+export function freeCells({ cols, rows, segments = [], obstacles = [], food = null, goldenFish = null, specialFood = null } = {}) {
+  const occupied = new Set();
+  const mark = (p) => {
+    if (p) occupied.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  obstacles.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  const cells = [];
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (!occupied.has(y * cols + x)) cells.push({ x, y });
+    }
+  }
+  return cells;
+}
+
+/** Случайная свободная клетка или null, если поле заполнено. */
+export function pickFreeCell(state, random = Math.random) {
+  const cells = freeCells(state);
+  if (cells.length === 0) return null;
+  const index = Math.min(cells.length - 1, Math.max(0, Math.floor(random() * cells.length)));
+  return { ...cells[index] };
+}
+
+/**
+ * Размещает вещи на поле: не на стартовой строке и с зазором в одну клетку.
+ * kinds задаёт вид вещи по порядку, дальше вид выбирается случайно.
+ */
+export function placeObstacles({ cols, rows, count, kinds = [], random = Math.random }) {
+  const taken = new Set();
+  const startY = Math.floor(rows / 2);
+  // Стартовая строка свободна: коту всегда есть куда идти.
+  for (let x = 0; x < cols; x++) taken.add(startY * cols + x);
+  const obstacles = [];
+  let guard = 0;
+  while (obstacles.length < count && guard < 600) {
+    guard += 1;
+    const x = Math.floor(random() * cols);
+    const y = Math.floor(random() * rows);
+    let clear = true;
+    for (let dy = -1; dy <= 1 && clear; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const cx = x + dx;
+        const cy = y + dy;
+        if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) continue;
+        if (taken.has(cy * cols + cx)) {
+          clear = false;
+          break;
+        }
+      }
+    }
+    if (!clear) continue;
+    taken.add(y * cols + x);
+    const kind =
+      obstacles.length < kinds.length ? kinds[obstacles.length] : kinds[Math.floor(random() * kinds.length)];
+    obstacles.push({ x, y, kind, seed: random() });
+  }
+  return obstacles;
+}
+
 /* ---------- Буфер поворотов ---------- */
 
 /** Добавляет направление в буфер поворотов. Возвращает новый буфер. */

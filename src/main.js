@@ -47,6 +47,8 @@ import {
   isDailyComplete,
   nextStreak,
   pickDailyTask,
+  pickFreeCell,
+  placeObstacles,
   queueDirection,
   sanitizeSavedRun,
   snapshotRun,
@@ -220,46 +222,39 @@ function unlock(id) {
 /* ---------- Game logic ---------- */
 
 function spawnFood() {
-  const occupied = new Set(game.segments.map((s) => s.y * game.cols + s.x));
-  for (const o of game.obstacles) occupied.add(o.y * game.cols + o.x);
-  if (game.goldenFish) occupied.add(game.goldenFish.y * game.cols + game.goldenFish.x);
-  if (game.specialFood) occupied.add(game.specialFood.y * game.cols + game.specialFood.x);
-  const free = [];
-  for (let i = 0; i < game.cols * game.rows; i++) {
-    if (!occupied.has(i)) free.push(i);
-  }
-  if (free.length === 0) return null;
-  const cell = free[Math.floor(Math.random() * free.length)];
-  return { x: cell % game.cols, y: Math.floor(cell / game.cols) };
+  return pickFreeCell({
+    cols: game.cols,
+    rows: game.rows,
+    segments: game.segments,
+    obstacles: game.obstacles,
+    goldenFish: game.goldenFish,
+    specialFood: game.specialFood,
+  });
 }
 
 function spawnGoldenFish() {
-  const occupied = new Set(game.segments.map((s) => s.y * game.cols + s.x));
-  for (const o of game.obstacles) occupied.add(o.y * game.cols + o.x);
-  if (game.food) occupied.add(game.food.y * game.cols + game.food.x);
-  if (game.specialFood) occupied.add(game.specialFood.y * game.cols + game.specialFood.x);
-  const free = [];
-  for (let i = 0; i < game.cols * game.rows; i++) {
-    if (!occupied.has(i)) free.push(i);
-  }
-  if (free.length === 0) return null;
-  const cell = free[Math.floor(Math.random() * free.length)];
-  return { x: cell % game.cols, y: Math.floor(cell / game.cols) };
+  return pickFreeCell({
+    cols: game.cols,
+    rows: game.rows,
+    segments: game.segments,
+    obstacles: game.obstacles,
+    food: game.food,
+    specialFood: game.specialFood,
+  });
 }
 
 function spawnSpecialFood() {
-  const occupied = new Set(game.segments.map((s) => s.y * game.cols + s.x));
-  for (const o of game.obstacles) occupied.add(o.y * game.cols + o.x);
-  if (game.food) occupied.add(game.food.y * game.cols + game.food.x);
-  if (game.goldenFish) occupied.add(game.goldenFish.y * game.cols + game.goldenFish.x);
-  const free = [];
-  for (let i = 0; i < game.cols * game.rows; i++) {
-    if (!occupied.has(i)) free.push(i);
-  }
-  if (free.length === 0) return null;
-  const cell = free[Math.floor(Math.random() * free.length)];
+  const cell = pickFreeCell({
+    cols: game.cols,
+    rows: game.rows,
+    segments: game.segments,
+    obstacles: game.obstacles,
+    food: game.food,
+    goldenFish: game.goldenFish,
+  });
+  if (!cell) return null;
   const kind = SPECIAL_TYPES[Math.floor(Math.random() * SPECIAL_TYPES.length)];
-  return { x: cell % game.cols, y: Math.floor(cell / game.cols), kind };
+  return { ...cell, kind };
 }
 
 function maybeSpawnSpecialFood() {
@@ -299,37 +294,12 @@ function forceGoldenFish() {
 }
 
 function spawnObstacles() {
-  game.obstacles = [];
-  const taken = new Set();
-  // Keep the starting row clear so the cat always has room to move.
-  const startY = Math.floor(game.rows / 2);
-  for (let x = 0; x < game.cols; x++) taken.add(startY * game.cols + x);
-  const kinds = [...OBSTACLE_TYPES];
-  let guard = 0;
-  while (game.obstacles.length < game.obstacleCount && guard < 600) {
-    guard += 1;
-    const x = Math.floor(Math.random() * game.cols);
-    const y = Math.floor(Math.random() * game.rows);
-    // Leave a one-cell gap around each thing to keep paths open.
-    let clear = true;
-    for (let dy = -1; dy <= 1 && clear; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const cx = x + dx;
-        const cy = y + dy;
-        if (cx < 0 || cx >= game.cols || cy < 0 || cy >= game.rows) continue;
-        if (taken.has(cy * game.cols + cx)) {
-          clear = false;
-          break;
-        }
-      }
-    }
-    if (!clear) continue;
-    taken.add(y * game.cols + x);
-    const kind = game.obstacles.length < kinds.length
-      ? kinds[game.obstacles.length]
-      : kinds[Math.floor(Math.random() * kinds.length)];
-    game.obstacles.push({ x, y, kind, seed: Math.random() });
-  }
+  game.obstacles = placeObstacles({
+    cols: game.cols,
+    rows: game.rows,
+    count: game.obstacleCount,
+    kinds: [...OBSTACLE_TYPES],
+  });
 }
 
 function maybeSpawnGoldenFish() {
