@@ -112,7 +112,7 @@ export function overlayTemplate(g, type, data = {}) {
     return `
       <div class="overlay-kicker">${PAW_SVG}Мяу! Пора перекусить</div>
       <h2 class="overlay-title" id="overlayTitle">Кот голоден</h2>
-      <p class="overlay-text">Собирай рыбок и лакомства, обходи коробки, подушки, миски и клубки — и не запутайся в собственном хвосте. Вещи появляются по ходу забега, а на каждом уровне ждёт новая цель.</p>
+      <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
       ${modePickerHTML(g)}
       <button class="btn btn--primary" type="button" data-action="start">Играть <span aria-hidden="true">→</span></button>
       <p class="overlay-hint">или нажми Enter</p>`;
