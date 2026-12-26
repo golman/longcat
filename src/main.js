@@ -1227,6 +1227,32 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
+  if (code === 'KeyM') {
+    event.preventDefault();
+    const next = !isSoundOn();
+    setSoundOn(next);
+    saveSound(next);
+    setMusicOn(next);
+    saveMusic(next);
+    applySoundUI();
+    applyMusicUI();
+    if (next) {
+      getAudioCtx();
+      if (game.state === 'running') startMusic();
+    } else {
+      stopMusic();
+    }
+    return;
+  }
+
+  if (code === 'KeyR') {
+    if (game.state === 'paused' || game.state === 'over') {
+      event.preventDefault();
+      startNewRun();
+    }
+    return;
+  }
+
   if (dir) {
     event.preventDefault();
     if (game.state === 'running') inputDir(dir);
