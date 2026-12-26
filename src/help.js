@@ -18,6 +18,8 @@ export const HELP_ICONS = {
   swipe: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h5M4 11l2.5-2.5M4 11l2.5 2.5M28 21h-5M28 21l-2.5-2.5M28 21l-2.5 2.5" fill="none" stroke="#20261f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="21" r="4" fill="#f3b2ad" stroke="#20261f" stroke-width="1.8"/><path d="M16 17V9M13 12l3-3 3 3" fill="none" stroke="#20261f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   save: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="3.5" fill="#b79be0" stroke="#20261f" stroke-width="1.8"/><rect x="10" y="5" width="12" height="8" rx="1.5" fill="#fffaf0" stroke="#20261f" stroke-width="1.6"/><rect x="10" y="17" width="12" height="10" rx="1.5" fill="#fffaf0" stroke="#20261f" stroke-width="1.6"/><path d="M18 15v7M14.5 18.5 18 22l3.5-3.5" fill="none" stroke="#20261f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   media: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12v8h5l6 5V7l-6 5H5Z" fill="#b79be0" stroke="#20261f" stroke-width="1.8" stroke-linejoin="round"/><path d="M21 12a6 6 0 0 1 0 8M24 9a10 10 0 0 1 0 14" fill="none" stroke="#20261f" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  levels: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h7v-6h7v-6h7V8h3v18H4Z" fill="#f4b63f" stroke="#20261f" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 6h6l-2 3 2 3h-6V6Z" fill="#e9553c" stroke="#20261f" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+  mover: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="11" fill="#7f76c4" stroke="#20261f" stroke-width="1.8"/><path d="M16 6V4" stroke="#20261f" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="3.5" r="1.7" fill="#f4b63f" stroke="#20261f" stroke-width="1.2"/><circle cx="12.5" cy="16" r="2" fill="#fffaf0"/><circle cx="19.5" cy="16" r="2" fill="#fffaf0"/><circle cx="12.9" cy="16" r="0.9" fill="#20261f"/><circle cx="19.9" cy="16" r="0.9" fill="#20261f"/></svg>`,
 };
 
 export const HELP_GROUPS = [
@@ -34,7 +36,12 @@ export const HELP_GROUPS = [
       {
         icon: 'wall',
         title: 'Не врезайся',
-        text: 'Стена, свой хвост, <strong>коробки, подушки, миски и клубки</strong> заканчивают забег.',
+        text: 'Стена, свой хвост, <strong>коробки, подушки, миски и клубки</strong>, закрытые ворота лабиринта и робот-пылесос заканчивают забег.',
+      },
+      {
+        icon: 'wall',
+        title: 'Вещи появляются по ходу',
+        text: 'Вещи не лежат на поле сразу. Каждые две съеденные рыбки добавляют новую вещь, но не больше предела: 5, 8 или 12 штук — зависит от размера поля.',
       },
       {
         icon: 'speed',
@@ -89,6 +96,28 @@ export const HELP_GROUPS = [
         icon: 'characters',
         title: 'Персонажи',
         text: 'Играй за длинного кота, таксу или панду. Все они в одном милом стиле. Коту можно включить бантик в настройках — у него будет своя расцветка. У кота и таксы узор на спине каждый забег новый, а панда раскрашена как настоящая: чёрные плечи, лапы, зад и большие пятна на белой спине. На правила это не влияет, только на настроение.',
+      },
+    ],
+  },
+  {
+    id: 'levels',
+    title: 'Уровни и лабиринт',
+    icon: 'levels',
+    items: [
+      {
+        icon: 'levels',
+        title: 'Уровни и цели',
+        text: 'В каждом забеге идут уровни. На каждом уровне новая цель: съесть рыбок, поймать золотых, вырасти на несколько клеток или пройти лабиринт. Цель считается только с начала уровня, поэтому её нельзя выполнить заранее. За пройденный уровень <strong>+25 очков</strong>, и сразу начинается следующий.',
+      },
+      {
+        icon: 'wall',
+        title: 'Лабиринт из коробок',
+        text: 'Поперёк поля встаёт стена из коробок с двумя проходами. Один проход открыт, второй закрыт воротами. Съешь рыбку — ворота откроются. Пройди сквозь открытые ворота, и стена исчезнет.',
+      },
+      {
+        icon: 'mover',
+        title: 'Робот-пылесос',
+        text: 'Через несколько рыбок на поле выезжает робот-пылесос и катается по клеткам. Он не въезжает в кота, но в него нельзя врезаться — забег кончится, как от вещи.',
       },
     ],
   },

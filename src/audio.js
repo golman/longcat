@@ -209,6 +209,13 @@ export function soundCrash() {
   tone(240, 0.12, 0.24, { endFreq: 110, volume: 0.045, type: 'sine' });
 }
 
+export function soundLevelUp() {
+  vibrate(24);
+  [523, 659, 784, 1047].forEach((freq, index) => {
+    tone(freq, index * 0.07, 0.14, { volume: 0.05 });
+  });
+}
+
 export function soundAchievement() {
   tone(880, 0, 0.08, { volume: 0.04 });
   tone(1175, 0.07, 0.1, { volume: 0.04 });

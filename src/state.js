@@ -36,8 +36,17 @@ export const game = {
   specialEaten: 0,
   runTime: 0,
 
+  // Уровни и лабиринт
+  level: 1,
+  levelFish: 0,
+  levelGolden: 0,
+  levelSpecial: 0,
+  maze: null,
+  mazePassed: false,
+
   // Змейка и предметы
   segments: [],
+  movers: [],
   direction: { ...DIRS.right },
   turnQueue: [],
   food: null,

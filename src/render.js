@@ -2,7 +2,7 @@
    Longcat Snake — отрисовка поля, кота, предметов и эффектов
    ============================================================ */
 
-import { CELL, COLORS, GOLD_LIFETIME, SPECIAL_LIFETIME, TAU } from './config.js';
+import { CELL, COLORS, GATE_KIND, GOLD_LIFETIME, SPECIAL_LIFETIME, TAU } from './config.js';
 import {
   characterColors,
   hasBow,
@@ -636,15 +636,121 @@ function drawYarn(cx, cy, seed) {
   ctx.restore();
 }
 
+/** Закрытые ворота лабиринта: дверца с замком, пока кот не съел рыбку. */
+function drawGate(cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
+  ctx.beginPath();
+  ctx.ellipse(0, 11.5, 12.5, 3.4, 0, 0, TAU);
+  ctx.fill();
+
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#f4b63f';
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2.2;
+  roundRectPath(-12, -13, 24, 24, 4);
+  ctx.fill();
+  ctx.stroke();
+
+  // Planks.
+  ctx.strokeStyle = 'rgba(32, 38, 31, 0.4)';
+  ctx.lineWidth = 1.4;
+  for (const px of [-4, 4]) {
+    ctx.beginPath();
+    ctx.moveTo(px, -11);
+    ctx.lineTo(px, 9);
+    ctx.stroke();
+  }
+
+  // Lock.
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, -1.5, 3.4, Math.PI, 0);
+  ctx.stroke();
+  ctx.fillStyle = COLORS.cream;
+  roundRectPath(-5, -2, 10, 9.5, 2.2);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 1.7;
+  ctx.stroke();
+  ctx.fillStyle = COLORS.ink;
+  ctx.beginPath();
+  ctx.arc(0, 2.1, 1.4, 0, TAU);
+  ctx.fill();
+  ctx.fillRect(-0.7, 2.4, 1.4, 2.6);
+  ctx.restore();
+}
+
+/** Робот-пылесос: круглый, с глазами, ездит по клеткам и плавно переезжает. */
+function drawMover(m, t) {
+  const k = Math.max(0, Math.min(1, m.acc / m.stepMs));
+  const cx = (m.px + (m.x - m.px) * k + 0.5) * CELL;
+  const cy = (m.py + (m.y - m.py) * k + 0.5) * CELL + Math.sin(t * 7 + m.seed * 10) * 0.6;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
+  ctx.beginPath();
+  ctx.ellipse(0, 10.5, 11.5, 3.4, 0, 0, TAU);
+  ctx.fill();
+
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, TAU);
+  ctx.fillStyle = '#7f76c4';
+  ctx.fill();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Rim.
+  ctx.beginPath();
+  ctx.arc(0, 0, 8.6, 0, TAU);
+  ctx.strokeStyle = 'rgba(255, 250, 240, 0.45)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // Warning light on top.
+  ctx.fillStyle = '#f4b63f';
+  ctx.beginPath();
+  ctx.arc(0, -8.2, 2.4, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+
+  // Face turns toward the direction of travel.
+  ctx.rotate(Math.atan2(m.dy, m.dx));
+  ctx.fillStyle = COLORS.cream;
+  for (const ey of [-3.3, 3.3]) {
+    ctx.beginPath();
+    ctx.arc(3.6, ey, 2.3, 0, TAU);
+    ctx.fill();
+  }
+  ctx.fillStyle = COLORS.ink;
+  for (const ey of [-3.3, 3.3]) {
+    ctx.beginPath();
+    ctx.arc(4.4, ey, 1.1, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawObstacles(t) {
   for (const o of game.obstacles) {
     const cx = (o.x + 0.5) * CELL;
     const cy = (o.y + 0.5) * CELL;
     if (o.kind === 'box') drawBox(cx, cy);
+    else if (o.kind === GATE_KIND) drawGate(cx, cy);
     else if (o.kind === 'pillow') drawPillow(cx, cy + Math.sin(t * 1.8 + o.seed * 6) * 0.5, o.seed);
     else if (o.kind === 'bowl') drawBowl(cx, cy);
     else drawYarn(cx, cy, o.seed);
   }
+  for (const m of game.movers) drawMover(m, t);
 }
 
 /**

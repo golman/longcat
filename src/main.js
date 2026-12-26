@@ -14,13 +14,14 @@ import {
   CHARACTERS,
   DIRS,
   FIELDS,
+  GATE_KIND,
   GOLD_CHANCE,
   GOLD_GUARANTEE,
   GOLD_LIFETIME,
   GOLD_MIN_EATEN,
   KEY_DIRS,
+  LEVEL_BONUS,
   MODES,
-  OBSTACLE_TYPES,
   SLOW_TIME,
   SPECIAL_CHANCE,
   SPECIAL_GUARANTEE,
@@ -45,15 +46,26 @@ import {
   formatRunDate,
   intervalAfterEat,
   isDailyComplete,
+  isLevelComplete,
+  levelGoal,
+  levelProgress,
+  moverCountTarget,
   nextStreak,
+  obstacleTarget,
+  openGate,
+  passedGate,
   pickDailyTask,
   pickFreeCell,
-  placeObstacles,
+  placeMaze,
   queueDirection,
+  removeMazeWalls,
   sanitizeSavedRun,
   snapshotRun,
+  spawnMover,
+  spawnObstacle,
   speedLevel,
   stepInterval,
+  stepMover,
   takeQueuedTurn,
 } from './rules.js';
 import {
@@ -103,6 +115,7 @@ import {
   soundEat,
   soundGolden,
   soundGoldenAppear,
+  soundLevelUp,
   soundPause,
   soundResume,
   soundSpecial,
@@ -140,6 +153,11 @@ const dailyStatus = document.getElementById('dailyStatus');
 const dailyText = document.getElementById('dailyText');
 const dailyProgress = document.getElementById('dailyProgress');
 const dailyStreak = document.getElementById('dailyStreak');
+const levelCard = document.getElementById('levelCard');
+const levelTitle = document.getElementById('levelTitle');
+const levelStatus = document.getElementById('levelStatus');
+const levelText = document.getElementById('levelText');
+const levelProgressEl = document.getElementById('levelProgress');
 const recClassic = document.getElementById('recClassic');
 const recRelax = document.getElementById('recRelax');
 const recTimed = document.getElementById('recTimed');
@@ -229,6 +247,7 @@ function spawnFood() {
     rows: game.rows,
     segments: game.segments,
     obstacles: game.obstacles,
+    movers: game.movers,
     goldenFish: game.goldenFish,
     specialFood: game.specialFood,
   });
@@ -240,6 +259,7 @@ function spawnGoldenFish() {
     rows: game.rows,
     segments: game.segments,
     obstacles: game.obstacles,
+    movers: game.movers,
     food: game.food,
     specialFood: game.specialFood,
   });
@@ -251,6 +271,7 @@ function spawnSpecialFood() {
     rows: game.rows,
     segments: game.segments,
     obstacles: game.obstacles,
+    movers: game.movers,
     food: game.food,
     goldenFish: game.goldenFish,
   });
@@ -295,13 +316,163 @@ function forceGoldenFish() {
   soundGoldenAppear();
 }
 
-function spawnObstacles() {
-  game.obstacles = placeObstacles({
+function currentGoal() {
+  return levelGoal(game.level);
+}
+
+function levelState() {
+  return {
+    levelFish: game.levelFish,
+    levelGolden: game.levelGolden,
+    levelSpecial: game.levelSpecial,
+    mazePassed: game.mazePassed,
+  };
+}
+
+/** Начало уровня: для цели «лабиринт» ставит стену из коробок с воротами. */
+function beginLevel() {
+  const goal = currentGoal();
+  if (goal.type !== 'maze') {
+    game.maze = null;
+    game.mazePassed = false;
+    return;
+  }
+  const layout = placeMaze({
     cols: game.cols,
     rows: game.rows,
-    count: game.obstacleCount,
-    kinds: [...OBSTACLE_TYPES],
+    segments: game.segments,
+    obstacles: game.obstacles,
+    movers: game.movers,
+    food: game.food,
+    goldenFish: game.goldenFish,
+    specialFood: game.specialFood,
   });
+  if (!layout) {
+    // Если стена не помещается, уровень засчитывается без лабиринта.
+    game.maze = null;
+    game.mazePassed = true;
+    return;
+  }
+  for (const box of layout.obstacles) game.obstacles.push(box);
+  game.obstacles.push({ x: layout.gate.x, y: layout.gate.y, kind: GATE_KIND, seed: Math.random() });
+  game.maze = { gate: { ...layout.gate }, passage: { ...layout.passage }, opened: false };
+  game.mazePassed = false;
+}
+
+function bumpBest() {
+  if (game.score <= game.best) return;
+  game.best = game.score;
+  game.bests[game.mode] = game.best;
+  saveBest(game.mode, game.best);
+  bestEl.classList.remove('bump');
+  void bestEl.offsetWidth;
+  bestEl.classList.add('bump');
+}
+
+/** Уровень пройден: бонус, новый уровень и новая цель. */
+function completeLevel() {
+  const passed = game.level;
+  if (game.maze) {
+    spawnFadeSparkles(game.maze.gate.x, game.maze.gate.y);
+    game.obstacles = removeMazeWalls(game.obstacles).filter((o) => o.kind !== GATE_KIND);
+    game.maze = null;
+  }
+  game.score += LEVEL_BONUS;
+  game.level = passed + 1;
+  game.levelFish = 0;
+  game.levelGolden = 0;
+  game.levelSpecial = 0;
+  game.mazePassed = false;
+  const head = game.segments[0];
+  game.floaters.push({
+    x: (head.x + 0.5) * CELL,
+    y: (head.y + 0.5) * CELL - 44,
+    life: 0,
+    max: 1.8,
+    text: `Уровень ${passed}!`,
+    big: true,
+  });
+  game.floaters.push({
+    x: (head.x + 0.5) * CELL,
+    y: (head.y + 0.5) * CELL - 20,
+    life: 0,
+    max: 1.5,
+    text: `+${LEVEL_BONUS}`,
+    big: false,
+  });
+  soundLevelUp();
+  bumpBest();
+  beginLevel();
+}
+
+function checkLevel() {
+  if (game.state !== 'running') return;
+  const goal = currentGoal();
+  if (isLevelComplete(goal, levelProgress(goal, levelState()))) completeLevel();
+}
+
+/** Ворота лабиринта открываются после первой съеденной рыбки. */
+function openMazeGate() {
+  if (!game.maze || game.maze.opened) return;
+  game.obstacles = openGate(game.obstacles, game.maze.gate);
+  game.maze.opened = true;
+  spawnFadeSparkles(game.maze.gate.x, game.maze.gate.y);
+  game.floaters.push({
+    x: (game.maze.gate.x + 0.5) * CELL,
+    y: (game.maze.gate.y + 0.5) * CELL - 30,
+    life: 0,
+    max: 1.4,
+    text: 'Ворота открыты!',
+    big: false,
+  });
+  tone(740, 0, 0.09, { volume: 0.045 });
+  tone(988, 0.08, 0.14, { volume: 0.045 });
+}
+
+/** Новые вещи и пылесосы появляются по ходу забега, до предела поля. */
+function growWorld() {
+  const target = obstacleTarget(game.eaten, game.obstacleCount);
+  let items = game.obstacles.filter((o) => !o.maze && o.kind !== GATE_KIND).length;
+  while (items < target) {
+    const item = spawnObstacle({
+      cols: game.cols,
+      rows: game.rows,
+      segments: game.segments,
+      obstacles: game.obstacles,
+      movers: game.movers,
+      food: game.food,
+      goldenFish: game.goldenFish,
+      specialFood: game.specialFood,
+      maze: game.maze,
+    });
+    if (!item) break;
+    game.obstacles.push(item);
+    items += 1;
+  }
+  const moverTarget = moverCountTarget(game.eaten, FIELDS[game.field].movers || 0);
+  while (game.movers.length < moverTarget) {
+    const mover = spawnMover({
+      cols: game.cols,
+      rows: game.rows,
+      segments: game.segments,
+      obstacles: game.obstacles,
+      movers: game.movers,
+      food: game.food,
+      goldenFish: game.goldenFish,
+      specialFood: game.specialFood,
+    });
+    if (!mover) break;
+    game.movers.push(mover);
+    game.floaters.push({
+      x: (mover.x + 0.5) * CELL,
+      y: (mover.y + 0.5) * CELL - 32,
+      life: 0,
+      max: 1.4,
+      text: 'Пылесос!',
+      big: false,
+    });
+    soundSpecialAppear();
+  }
 }
 
 function maybeSpawnGoldenFish() {
@@ -366,8 +537,16 @@ function resetRound() {
   game.swipeStart = null;
   game.patternSeed = Math.floor(Math.random() * 0x7fffffff);
   canvasWrap.classList.remove('is-shaking');
-  spawnObstacles();
+  game.obstacles = [];
+  game.movers = [];
+  game.maze = null;
+  game.mazePassed = false;
+  game.level = 1;
+  game.levelFish = 0;
+  game.levelGolden = 0;
+  game.levelSpecial = 0;
   game.food = spawnFood();
+  beginLevel();
 }
 
 function updateTimerUI() {
@@ -426,7 +605,30 @@ function completeDaily() {
   unlock('daily');
 }
 
+function updateLevelUI() {
+  const goal = currentGoal();
+  const value = levelProgress(goal, levelState());
+  levelTitle.textContent = `Уровень ${game.level}`;
+  levelText.textContent = goal.text;
+  levelStatus.textContent = 'Цель';
+  if (goal.type === 'maze') {
+    levelProgressEl.textContent = !game.maze
+      ? 'Лабиринт'
+      : game.maze.opened
+        ? 'Ворота открыты — проходи!'
+        : 'Съешь рыбку — ворота откроются';
+  } else {
+    levelProgressEl.textContent = `${Math.min(goal.target, value)} / ${goal.target}`;
+  }
+  levelCard.classList.toggle('is-done', isLevelComplete(goal, value));
+}
+
 function updateUI() {
+  if (game.state === 'running') {
+    if (!game.dailyDone && isDailyComplete(game.dailyTask, dailyValue())) completeDaily();
+    checkLevel();
+    bumpBest();
+  }
   scoreEl.textContent = String(game.score);
   bestEl.textContent = String(game.best);
   lengthEl.textContent = String(game.segments.length);
@@ -439,8 +641,8 @@ function updateUI() {
   recTimed.textContent = String(game.bests.timed);
   recLongest.textContent = String(game.records.longest);
   recEaten.textContent = String(game.records.mostEaten);
-  if (!game.dailyDone && game.state === 'running' && isDailyComplete(game.dailyTask, dailyValue())) completeDaily();
   updateDailyUI();
+  updateLevelUI();
 }
 
 function startNewRun() {
@@ -480,7 +682,22 @@ function continueRun() {
   game.direction = { x: saved.direction.x, y: saved.direction.y };
   game.turnQueue = saved.turnQueue.map((d) => ({ x: d.x, y: d.y }));
   game.food = saved.food ? { x: saved.food.x, y: saved.food.y } : null;
-  game.obstacles = saved.obstacles.map((o) => ({ x: o.x, y: o.y, kind: o.kind, seed: o.seed }));
+  game.obstacles = saved.obstacles.map((o) => ({
+    x: o.x,
+    y: o.y,
+    kind: o.kind,
+    seed: o.seed,
+    ...(o.maze ? { maze: true } : {}),
+  }));
+  game.movers = saved.movers.map((m) => ({ ...m }));
+  game.level = saved.level;
+  game.levelFish = saved.levelFish;
+  game.levelGolden = saved.levelGolden;
+  game.levelSpecial = saved.levelSpecial;
+  game.maze = saved.maze
+    ? { gate: { ...saved.maze.gate }, passage: { ...saved.maze.passage }, opened: saved.maze.opened }
+    : null;
+  game.mazePassed = saved.mazePassed;
   game.goldenFish = saved.goldenFish ? { x: saved.goldenFish.x, y: saved.goldenFish.y } : null;
   game.specialFood = saved.specialFood
     ? { x: saved.specialFood.x, y: saved.specialFood.y, kind: saved.specialFood.kind }
@@ -597,6 +814,7 @@ function tick() {
     cols: game.cols,
     rows: game.rows,
     obstacles: game.obstacles,
+    movers: game.movers,
     grows: eats.any,
   });
   if (reason) {
@@ -605,6 +823,10 @@ function tick() {
   }
 
   game.segments.unshift({ x: nx, y: ny });
+  if (!game.mazePassed && passedGate(game.maze, game.segments[0])) {
+    game.mazePassed = true;
+    spawnBurst(nx, ny, false);
+  }
 
   if (eats.any) {
     const specialKind = eats.special ? game.specialFood.kind : null;
@@ -624,6 +846,7 @@ function tick() {
 
     if (eats.food) {
       game.fishCombo = comboAfterFish(game.fishCombo);
+      game.levelFish += 1;
       unlock('first');
     }
     if (eats.golden) {
@@ -631,6 +854,7 @@ function tick() {
       game.goldenRemaining = 0;
       game.goldenStreak = 0;
       game.goldenEaten += 1;
+      game.levelGolden += 1;
       game.goldenCombo = comboAfterGolden(game.goldenCombo);
       unlock('golden');
     }
@@ -639,6 +863,7 @@ function tick() {
       game.specialRemaining = 0;
       game.specialStreak = 0;
       game.specialEaten += 1;
+      game.levelSpecial += 1;
       if (!game.achState.tasted.includes(specialKind)) {
         game.achState.tasted.push(specialKind);
         saveAch(game.achState);
@@ -648,11 +873,13 @@ function tick() {
       if (specialKind === 'milk') game.slowRemaining = SLOW_TIME;
       if (specialKind === 'catnip') forceGoldenFish();
     }
+    if (eats.food || eats.golden) openMazeGate();
     if (eats.food) {
       game.food = spawnFood();
       maybeSpawnGoldenFish();
       maybeSpawnSpecialFood();
     }
+    growWorld();
 
     spawnBurst(nx, ny, eats.golden);
     game.floaters.push({
@@ -693,14 +920,7 @@ function tick() {
       soundEat();
     }
 
-    if (game.score > game.best) {
-      game.best = game.score;
-      game.bests[game.mode] = game.best;
-      saveBest(game.mode, game.best);
-      bestEl.classList.remove('bump');
-      void bestEl.offsetWidth;
-      bestEl.classList.add('bump');
-    }
+    bumpBest();
     if (game.segments.length >= 15) unlock('length15');
     if (game.mode === 'relax' && game.score >= 50) unlock('relax50');
     if (game.mode === 'timed' && game.score >= 100) unlock('sprint100');
@@ -916,6 +1136,24 @@ function frame(now) {
     }
     if (game.state === 'running' && game.slowRemaining > 0) {
       game.slowRemaining = Math.max(0, game.slowRemaining - dt * 1000);
+    }
+
+    // Роботы-пылесосы ездят по своим часам, пока забег идёт.
+    for (let i = 0; i < game.movers.length; i++) {
+      const mover = game.movers[i];
+      mover.acc += dt * 1000;
+      if (mover.acc >= mover.stepMs) {
+        game.movers[i] = stepMover(mover, {
+          cols: game.cols,
+          rows: game.rows,
+          segments: game.segments,
+          obstacles: game.obstacles,
+          movers: game.movers,
+          food: game.food,
+          goldenFish: game.goldenFish,
+          specialFood: game.specialFood,
+        });
+      }
     }
   }
 

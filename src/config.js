@@ -24,6 +24,30 @@ export const SLOW_TIME = 6000;
 export const TAU = Math.PI * 2;
 export const HISTORY_LIMIT = 7;
 
+// Вещи появляются по ходу забега: одна новая вещь за каждые столько съеденных.
+export const OBSTACLE_GROW_EVERY = 2;
+// Ворота лабиринта: закрытая клетка стены, которая открывается после рыбки.
+export const GATE_KIND = 'gate';
+// Робот-пылесос: движущаяся помеха.
+export const MOVER_MIN_EATEN = 5;
+export const MOVER_SPAWN_GAP = 7;
+export const MOVER_STEP_MS = 620;
+// Бонус за пройденный уровень.
+export const LEVEL_BONUS = 25;
+
+// Цели уровней по кругу. После восьмого уровня круг повторяется сложнее.
+// step — на сколько растёт цель за каждый следующий круг (0 — цель не меняется).
+export const LEVEL_GOALS = [
+  { type: 'fish', target: 3, step: 1 },
+  { type: 'golden', target: 1, step: 1 },
+  { type: 'grow', target: 3, step: 2 },
+  { type: 'maze', target: 1, step: 0 },
+  { type: 'golden', target: 2, step: 1 },
+  { type: 'grow', target: 5, step: 2 },
+  { type: 'special', target: 2, step: 1 },
+  { type: 'grow', target: 7, step: 2 },
+];
+
 export const ACHIEVEMENTS = [
   { id: 'first', name: 'Первая рыбка', desc: 'Съешь первую рыбку.' },
   { id: 'golden', name: 'Золотая рыбка', desc: 'Съешь золотую рыбку.' },
@@ -99,6 +123,7 @@ export const FIELDS = {
     cols: 14,
     rows: 14,
     obstacles: 5,
+    movers: 1,
   },
   normal: {
     name: 'Обычное',
@@ -106,6 +131,7 @@ export const FIELDS = {
     cols: 20,
     rows: 20,
     obstacles: 8,
+    movers: 1,
   },
   large: {
     name: 'Большое',
@@ -113,6 +139,7 @@ export const FIELDS = {
     cols: 26,
     rows: 26,
     obstacles: 12,
+    movers: 2,
   },
 };
 

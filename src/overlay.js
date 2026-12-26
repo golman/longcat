@@ -85,6 +85,7 @@ export function overlayTemplate(g, type, data = {}) {
       <div class="result-chip"><span>Счёт</span><strong>${g.score}</strong></div>
       <div class="result-chip"><span>Длина</span><strong>${g.segments.length}</strong></div>
       <div class="result-chip"><span>Рыбок</span><strong>${g.eaten}</strong></div>
+      <div class="result-chip"><span>Уровень</span><strong>${g.level}</strong></div>
     </div>`;
 
   if (type === 'ready') {
@@ -101,7 +102,7 @@ export function overlayTemplate(g, type, data = {}) {
     return `
       <div class="overlay-kicker">${PAW_SVG}Мяу! Пора перекусить</div>
       <h2 class="overlay-title" id="overlayTitle">Кот голоден</h2>
-      <p class="overlay-text">Собирай рыбок и лакомства, обходи коробки, подушки, миски и клубки — и не запутайся в собственном хвосте.</p>
+      <p class="overlay-text">Собирай рыбок и лакомства, обходи коробки, подушки, миски и клубки — и не запутайся в собственном хвосте. Вещи появляются по ходу забега, а на каждом уровне ждёт новая цель.</p>
       ${modePickerHTML(g)}
       <button class="btn btn--primary" type="button" data-action="start">Играть <span aria-hidden="true">→</span></button>
       <p class="overlay-hint">или нажми Enter</p>`;

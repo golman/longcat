@@ -9,10 +9,16 @@ import {
   CHARACTERS,
   DAILY_TASKS,
   FIELDS,
+  GATE_KIND,
   GOLD_POINTS,
   HISTORY_LIMIT,
+  LEVEL_GOALS,
   MIN_INTERVAL,
   MODES,
+  MOVER_MIN_EATEN,
+  MOVER_SPAWN_GAP,
+  MOVER_STEP_MS,
+  OBSTACLE_GROW_EVERY,
   OBSTACLE_TYPES,
   POINTS,
   SPECIAL_POINTS,
@@ -36,7 +42,7 @@ export function eatsAt(x, y, { food = null, goldenFish = null, specialFood = nul
  * Возвращает 'wall', 'obstacle', 'self' или null, если шаг безопасен.
  * Если кот в этом шаге растёт (grows), хвост ещё не освобождается.
  */
-export function collisionReason({ segments, direction, cols, rows, obstacles = [], grows = false }) {
+export function collisionReason({ segments, direction, cols, rows, obstacles = [], movers = [], grows = false }) {
   const head = segments[0];
   const nx = head.x + direction.x;
   const ny = head.y + direction.y;
@@ -45,6 +51,9 @@ export function collisionReason({ segments, direction, cols, rows, obstacles = [
 
   for (const o of obstacles) {
     if (o.x === nx && o.y === ny) return 'obstacle';
+  }
+  for (const m of movers) {
+    if (m.x === nx && m.y === ny) return 'obstacle';
   }
 
   // Если кот не растёт, клетка хвоста освобождается на этом шаге.
@@ -59,13 +68,23 @@ export function collisionReason({ segments, direction, cols, rows, obstacles = [
 /* ---------- Спавн предметов и вещей ---------- */
 
 /** Свободные клетки поля: без кота, вещей, рыбок и лакомств. */
-export function freeCells({ cols, rows, segments = [], obstacles = [], food = null, goldenFish = null, specialFood = null } = {}) {
+export function freeCells({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+} = {}) {
   const occupied = new Set();
   const mark = (p) => {
     if (p) occupied.add(p.y * cols + p.x);
   };
   segments.forEach(mark);
   obstacles.forEach(mark);
+  movers.forEach(mark);
   mark(food);
   mark(goldenFish);
   mark(specialFood);
@@ -120,6 +139,294 @@ export function placeObstacles({ cols, rows, count, kinds = [], random = Math.ra
     obstacles.push({ x, y, kind, seed: random() });
   }
   return obstacles;
+}
+
+/* ---------- Вещи появляются по ходу забега ---------- */
+
+/** Сколько вещей должно быть на поле при таком числе съеденного. */
+export function obstacleTarget(eaten, maxItems, every = OBSTACLE_GROW_EVERY) {
+  const max = Math.max(0, Math.floor(Number(maxItems) || 0));
+  const step = Math.max(1, Math.floor(Number(every) || 1));
+  const count = Math.max(0, Math.floor(Number(eaten) || 0));
+  return Math.min(max, Math.floor(count / step));
+}
+
+/**
+ * Новая вещь на поле. Клетка должна быть свободна и далеко от головы,
+ * чтобы вещь не появилась прямо перед носом кота.
+ */
+export function spawnObstacle({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+  maze = null,
+  kinds = OBSTACLE_TYPES,
+  random = Math.random,
+} = {}) {
+  const head = segments[0];
+  // Проход лабиринта и ворота не заваливаем: иначе стену не обойти.
+  const isMazeWay = (c) =>
+    Boolean(
+      maze &&
+        ((c.x === maze.passage.x && c.y === maze.passage.y) || (c.x === maze.gate.x && c.y === maze.gate.y)),
+    );
+  const cells = freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
+    (c) => (!head || Math.max(Math.abs(c.x - head.x), Math.abs(c.y - head.y)) > 2) && !isMazeWay(c),
+  );
+  if (cells.length === 0) return null;
+  const cell = cells[Math.min(cells.length - 1, Math.floor(random() * cells.length))];
+  const kind = kinds[Math.min(kinds.length - 1, Math.floor(random() * kinds.length))];
+  return { x: cell.x, y: cell.y, kind, seed: random() };
+}
+
+/* ---------- Лабиринт из коробок ---------- */
+
+/**
+ * Стена из коробок поперёк поля. В стене два прохода: обычный и закрытые ворота.
+ * Линия стены не проходит через кота. Возвращает { orient, index, passage, gate, obstacles }
+ * или null, если свободной линии нет. Сами ворота кладёт на поле вызывающий код.
+ */
+export function placeMaze({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+  random = Math.random,
+} = {}) {
+  const blocked = new Set();
+  const mark = (p) => {
+    if (p) blocked.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  movers.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  const taken = new Set(obstacles.map((o) => o.y * cols + o.x));
+
+  const snakeRows = new Set(segments.map((s) => s.y));
+  const snakeCols = new Set(segments.map((s) => s.x));
+  const lines = [];
+  for (let y = 1; y < rows - 1; y++) if (!snakeRows.has(y)) lines.push({ orient: 'h', index: y });
+  for (let x = 1; x < cols - 1; x++) if (!snakeCols.has(x)) lines.push({ orient: 'v', index: x });
+  for (let i = lines.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [lines[i], lines[j]] = [lines[j], lines[i]];
+  }
+  // Стена не встаёт вплотную к голове кота, если есть другая линия.
+  const head = segments[0];
+  const nearHead = (line) => {
+    if (!head) return 0;
+    const at = line.orient === 'h' ? head.y : head.x;
+    return Math.abs(at - line.index) <= 1 ? 1 : 0;
+  };
+  lines.sort((a, b) => nearHead(a) - nearHead(b));
+
+  for (const line of lines) {
+    const len = line.orient === 'h' ? cols : rows;
+    const pointAt = (i) => (line.orient === 'h' ? { x: i, y: line.index } : { x: line.index, y: i });
+    const free = [];
+    for (let i = 1; i < len - 1; i++) {
+      const p = pointAt(i);
+      const key = p.y * cols + p.x;
+      if (!blocked.has(key) && !taken.has(key)) free.push(i);
+    }
+    // Два прохода на расстоянии хотя бы три клетки.
+    const pairs = [];
+    for (let a = 0; a < free.length; a++) {
+      for (let b = a + 1; b < free.length; b++) {
+        if (free[b] - free[a] >= 3) pairs.push([free[a], free[b]]);
+      }
+    }
+    if (pairs.length === 0) continue;
+    const [passageIndex, gateIndex] = pairs[Math.min(pairs.length - 1, Math.floor(random() * pairs.length))];
+    const passage = pointAt(passageIndex);
+    const gate = pointAt(gateIndex);
+    const boxes = [];
+    for (let i = 0; i < len; i++) {
+      if (i === passageIndex || i === gateIndex) continue;
+      const p = pointAt(i);
+      const key = p.y * cols + p.x;
+      if (blocked.has(key) || taken.has(key)) continue;
+      boxes.push({ x: p.x, y: p.y, kind: 'box', seed: random(), maze: true });
+    }
+    return { orient: line.orient, index: line.index, passage, gate, obstacles: boxes };
+  }
+  return null;
+}
+
+/** Убирает ворота с поля: возвращает вещи без клетки ворот. */
+export function openGate(obstacles, gate) {
+  if (!gate) return obstacles;
+  return obstacles.filter((o) => !(o.x === gate.x && o.y === gate.y));
+}
+
+/** Прошёл ли кот сквозь открытые ворота лабиринта. */
+export function passedGate(maze, cell) {
+  return Boolean(maze && maze.opened && cell && cell.x === maze.gate.x && cell.y === maze.gate.y);
+}
+
+/** Убирает коробки лабиринта с поля. */
+export function removeMazeWalls(obstacles) {
+  return obstacles.filter((o) => !o.maze);
+}
+
+/* ---------- Робот-пылесос: движущаяся помеха ---------- */
+
+/** Сколько пылесосов должно ездить по полю при таком числе съеденного. */
+export function moverCountTarget(eaten, maxMovers) {
+  const max = Math.max(0, Math.floor(Number(maxMovers) || 0));
+  if (max === 0) return 0;
+  const count = Math.max(0, Math.floor(Number(eaten) || 0));
+  if (count < MOVER_MIN_EATEN) return 0;
+  return Math.min(max, 1 + Math.floor((count - MOVER_MIN_EATEN) / MOVER_SPAWN_GAP));
+}
+
+const MOVER_DIRS = [
+  { x: 1, y: 0 },
+  { x: -1, y: 0 },
+  { x: 0, y: 1 },
+  { x: 0, y: -1 },
+];
+
+/** Новый пылесос на поле: свободная клетка подальше от головы кота. */
+export function spawnMover({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+  stepMs = MOVER_STEP_MS,
+  random = Math.random,
+} = {}) {
+  const head = segments[0];
+  const cells = freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
+    (c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 5,
+  );
+  if (cells.length === 0) return null;
+  const cell = cells[Math.min(cells.length - 1, Math.floor(random() * cells.length))];
+  const dir = MOVER_DIRS[Math.min(MOVER_DIRS.length - 1, Math.floor(random() * MOVER_DIRS.length))];
+  return {
+    x: cell.x,
+    y: cell.y,
+    px: cell.x,
+    py: cell.y,
+    dx: dir.x,
+    dy: dir.y,
+    kind: 'vacuum',
+    stepMs,
+    acc: 0,
+    seed: random(),
+  };
+}
+
+/**
+ * Один шаг пылесоса. В кота, вещи, предметы и других пылесосов он не въезжает:
+ * если путь занят, разворачивается или ждёт. Возвращает новый объект пылесоса.
+ */
+export function stepMover(
+  mover,
+  { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null } = {},
+) {
+  const blocked = new Set();
+  const mark = (p) => {
+    if (p) blocked.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  obstacles.forEach(mark);
+  movers.forEach((m) => {
+    if (m !== mover) mark(m);
+  });
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  const can = (x, y) => x >= 0 && x < cols && y >= 0 && y < rows && !blocked.has(y * cols + x);
+
+  const fx = mover.x + mover.dx;
+  const fy = mover.y + mover.dy;
+  if (can(fx, fy)) {
+    return { ...mover, px: mover.x, py: mover.y, x: fx, y: fy, acc: 0 };
+  }
+  const rx = mover.x - mover.dx;
+  const ry = mover.y - mover.dy;
+  if (can(rx, ry)) {
+    return { ...mover, px: mover.x, py: mover.y, x: rx, y: ry, dx: -mover.dx, dy: -mover.dy, acc: 0 };
+  }
+  return { ...mover, px: mover.x, py: mover.y, acc: 0 };
+}
+
+/* ---------- Уровни и цели ---------- */
+
+function pluralForm(n, one, few, many) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
+
+/** Текст цели уровня. */
+export function levelGoalText(type, target) {
+  const n = Math.max(1, Math.floor(Number(target) || 1));
+  if (type === 'fish') return `Съешь ${n} ${pluralForm(n, 'рыбку', 'рыбки', 'рыбок')}.`;
+  if (type === 'golden') return `Съешь ${n} ${pluralForm(n, 'золотую рыбку', 'золотые рыбки', 'золотых рыбок')}.`;
+  if (type === 'special') return `Съешь ${n} ${pluralForm(n, 'лакомство', 'лакомства', 'лакомств')}.`;
+  if (type === 'grow') return `Вырасти на ${n} ${pluralForm(n, 'клетку', 'клетки', 'клеток')}.`;
+  if (type === 'maze') return 'Пройди лабиринт: съешь рыбку, открой ворота и пройди сквозь них.';
+  return '';
+}
+
+/**
+ * Цель уровня. Первые восемь уровней идут по кругу из LEVEL_GOALS,
+ * дальше круг повторяется с более трудными числами.
+ */
+export function levelGoal(level) {
+  const lvl = Math.max(1, Math.floor(Number(level) || 1));
+  const index = (lvl - 1) % LEVEL_GOALS.length;
+  const cycle = Math.floor((lvl - 1) / LEVEL_GOALS.length);
+  const base = LEVEL_GOALS[index];
+  const target = base.target + cycle * (base.step ?? 0);
+  return { type: base.type, target, text: levelGoalText(base.type, target) };
+}
+
+/** Прогресс цели уровня по счётчикам забега. */
+export function levelProgress(goal, state = {}) {
+  switch (goal && goal.type) {
+    case 'fish':
+      return Math.max(0, Math.floor(state.levelFish || 0));
+    case 'golden':
+      return Math.max(0, Math.floor(state.levelGolden || 0));
+    case 'special':
+      return Math.max(0, Math.floor(state.levelSpecial || 0));
+    case 'grow':
+      // Каждая съеденная рыбка или лакомство добавляет ровно одну клетку.
+      return (
+        Math.max(0, Math.floor(state.levelFish || 0)) +
+        Math.max(0, Math.floor(state.levelGolden || 0)) +
+        Math.max(0, Math.floor(state.levelSpecial || 0))
+      );
+    case 'maze':
+      return state.mazePassed ? 1 : 0;
+    default:
+      return 0;
+  }
+}
+
+/** Выполнена ли цель уровня. */
+export function isLevelComplete(goal, progress) {
+  return Boolean(goal) && progress >= goal.target;
 }
 
 /* ---------- Буфер поворотов ---------- */
@@ -510,7 +817,33 @@ export function snapshotRun(g) {
     direction: { x: g.direction.x, y: g.direction.y },
     turnQueue: g.turnQueue.map((d) => ({ x: d.x, y: d.y })),
     food: g.food ? { x: g.food.x, y: g.food.y } : null,
-    obstacles: g.obstacles.map((o) => ({ x: o.x, y: o.y, kind: o.kind, seed: o.seed })),
+    obstacles: g.obstacles.map((o) => ({
+      x: o.x,
+      y: o.y,
+      kind: o.kind,
+      seed: o.seed,
+      ...(o.maze ? { maze: true } : {}),
+    })),
+    movers: (g.movers || []).map((m) => ({
+      x: m.x,
+      y: m.y,
+      px: m.px,
+      py: m.py,
+      dx: m.dx,
+      dy: m.dy,
+      kind: 'vacuum',
+      stepMs: m.stepMs,
+      acc: m.acc,
+      seed: cleanNumber(m.seed, 0, 1),
+    })),
+    level: g.level,
+    levelFish: g.levelFish,
+    levelGolden: g.levelGolden,
+    levelSpecial: g.levelSpecial,
+    maze: g.maze
+      ? { gate: { ...g.maze.gate }, passage: { ...g.maze.passage }, opened: Boolean(g.maze.opened) }
+      : null,
+    mazePassed: Boolean(g.mazePassed),
     goldenFish: g.goldenFish ? { x: g.goldenFish.x, y: g.goldenFish.y } : null,
     specialFood: g.specialFood ? { x: g.specialFood.x, y: g.specialFood.y, kind: g.specialFood.kind } : null,
     specialRemaining: g.specialRemaining,
@@ -574,9 +907,43 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
       : null;
   const obstacles = Array.isArray(saved.obstacles)
     ? saved.obstacles
-        .filter((o) => inBoard(o) && OBSTACLE_TYPES.includes(o.kind))
-        .map((o) => ({ x: o.x, y: o.y, kind: o.kind, seed: cleanNumber(o.seed, 0, 1) }))
+        .filter((o) => inBoard(o) && (OBSTACLE_TYPES.includes(o.kind) || o.kind === GATE_KIND))
+        .map((o) => ({
+          x: o.x,
+          y: o.y,
+          kind: o.kind,
+          seed: cleanNumber(o.seed, 0, 1),
+          ...(o.maze ? { maze: true } : {}),
+        }))
     : [];
+
+  const moveDir = (m) => isUnitDir({ x: m.dx, y: m.dy });
+  const movers = Array.isArray(saved.movers)
+    ? saved.movers
+        .filter((m) => inBoard(m) && inBoard({ x: m.px, y: m.py }) && moveDir(m))
+        .slice(0, 4)
+        .map((m) => ({
+          x: m.x,
+          y: m.y,
+          px: m.px,
+          py: m.py,
+          dx: m.dx,
+          dy: m.dy,
+          kind: 'vacuum',
+          stepMs: Math.min(3000, Math.max(100, cleanNumber(m.stepMs, MOVER_STEP_MS))),
+          acc: cleanNumber(m.acc, 0, 3000),
+          seed: cleanNumber(m.seed, 0, 1),
+        }))
+    : [];
+
+  const maze =
+    saved.maze && typeof saved.maze === 'object' && inBoard(saved.maze.gate) && inBoard(saved.maze.passage)
+      ? {
+          gate: { x: saved.maze.gate.x, y: saved.maze.gate.y },
+          passage: { x: saved.maze.passage.x, y: saved.maze.passage.y },
+          opened: Boolean(saved.maze.opened),
+        }
+      : null;
 
   const timeMax = modes[saved.mode].time || 0;
   const interval = Math.min(BASE_INTERVAL, Math.max(MIN_INTERVAL, cleanNumber(saved.interval, BASE_INTERVAL)));
@@ -589,6 +956,13 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     turnQueue,
     food,
     obstacles,
+    movers,
+    level: Math.max(1, Math.floor(cleanNumber(saved.level, 1, 1000)) || 1),
+    levelFish: Math.floor(cleanNumber(saved.levelFish)),
+    levelGolden: Math.floor(cleanNumber(saved.levelGolden)),
+    levelSpecial: Math.floor(cleanNumber(saved.levelSpecial)),
+    maze,
+    mazePassed: Boolean(saved.mazePassed),
     goldenFish,
     specialFood,
     specialRemaining: cleanNumber(saved.specialRemaining),
