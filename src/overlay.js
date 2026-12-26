@@ -4,6 +4,7 @@
 
 import { CHARACTERS, FIELDS, MODES } from './config.js';
 import { getMasterVolume, getMusicVolume, getSfxVolume } from './audio.js';
+import { t } from './i18n.js';
 
 const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.3" ry="4.4"/><ellipse cx="5.1" cy="10.2" rx="2.2" ry="2.9" transform="rotate(-22 5.1 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.2" ry="3" transform="rotate(-7 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.2" ry="3" transform="rotate(7 14.7 5.9)"/><ellipse cx="18.9" cy="10.2" rx="2.2" ry="2.9" transform="rotate(22 18.9 10.2)"/></svg>`;
 
@@ -121,7 +122,7 @@ export function overlayTemplate(g, type, data = {}) {
         <button class="btn btn--primary" type="button" data-action="continue">Продолжить</button>
         ${modePickerHTML(g)}
         ${volumeHTML()}
-        <button class="btn btn--ghost" type="button" data-action="start">Новая игра</button>
+        <button class="btn btn--ghost" type="button" data-action="start">${t('newGame')}</button>
         <p class="overlay-hint">Enter — продолжить</p>`;
     }
     return `
@@ -130,7 +131,7 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
       ${modePickerHTML(g)}
       ${volumeHTML()}
-      <button class="btn btn--primary" type="button" data-action="start">Играть <span aria-hidden="true">→</span></button>
+      <button class="btn btn--primary" type="button" data-action="start">${t('play')} <span aria-hidden="true">→</span></button>
       <p class="overlay-hint">или нажми Enter</p>`;
   }
 

@@ -147,6 +147,7 @@ import {
 import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from './render.js';
 import { overlayTemplate, syncModePicker } from './overlay.js';
 import { helpHTML } from './help.js';
+import { getLang, setLang, loadLang, saveLang, t } from './i18n.js';
 
 /* ---------- DOM ---------- */
 
@@ -159,6 +160,7 @@ const soundBtn = document.getElementById('soundBtn');
 const musicBtn = document.getElementById('musicBtn');
 const vibBtn = document.getElementById('vibBtn');
 const contrastBtn = document.getElementById('contrastBtn');
+const langBtn = document.getElementById('langBtn');
 const bestEl = document.getElementById('bestEl');
 const statsEl = document.getElementById('statsEl');
 const timerStat = document.getElementById('timerStat');
@@ -1268,6 +1270,20 @@ if (contrastBtn) {
   });
 }
 
+if (langBtn) {
+  langBtn.addEventListener('click', (event) => {
+    const next = getLang() === 'ru' ? 'en' : 'ru';
+    setLang(next);
+    saveLang(next);
+    langBtn.textContent = next === 'ru' ? 'RU' : 'EN';
+    // Re-render overlay to apply language.
+    if (game.state === 'ready' || game.state === 'paused' || game.state === 'over' || game.state === 'won' || game.state === 'time') {
+      showOverlay(game.state === 'ready' ? 'ready' : game.state);
+    }
+    if (event.detail > 0) langBtn.blur();
+  });
+}
+
 dpadButtons.forEach((button) => {
   button.addEventListener('pointerdown', (event) => {
     event.preventDefault();
@@ -1426,6 +1442,8 @@ applyMusicUI();
 applyVibrateUI();
 if (loadContrast()) document.body.classList.add('theme-contrast');
 applyContrastUI();
+loadLang();
+if (langBtn) langBtn.textContent = getLang() === 'ru' ? 'RU' : 'EN';
 renderAchievements();
 renderHistory();
 renderHelp();
