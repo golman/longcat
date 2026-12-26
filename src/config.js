@@ -56,6 +56,13 @@ export const CHARACTERS = {
     stripe: '#dcb287',
     ears: 'cat',
     patch: false,
+    bowPalette: {
+      body: '#f9d3ad',
+      inner: '#f2ada4',
+      nose: '#e88576',
+      tailTip: '#f2ada4',
+      stripe: '#d99f6b',
+    },
   },
   dog: {
     name: 'Такса',
@@ -68,6 +75,7 @@ export const CHARACTERS = {
     stripe: '#c08e52',
     ears: 'floppy',
     patch: false,
+    spot: true,
   },
   panda: {
     name: 'Панда',
@@ -76,10 +84,11 @@ export const CHARACTERS = {
     inner: '#20261f',
     nose: '#20261f',
     tailTip: '#20261f',
-    pattern: 'bands',
+    pattern: 'panda',
     stripe: '#20261f',
     ears: 'round',
     patch: true,
+    legColor: '#20261f',
   },
 };
 

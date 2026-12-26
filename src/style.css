@@ -535,8 +535,20 @@ button {
 }
 
 .picker-label--field,
-.picker-label--char {
+.picker-label--char,
+.picker-label--bow {
   margin-top: 4px;
+}
+
+.bow-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bow-picker[hidden] {
+  display: none;
 }
 
 .mode-row {

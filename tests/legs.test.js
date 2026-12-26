@@ -34,7 +34,7 @@ test('передняя пара стоит у головы', () => {
   const start = { x: 100, y: 100 };
   const legs = legAnchors(straightPath(20, start));
   for (const leg of legs.filter((l) => l.front)) {
-    assert.ok(Math.abs(leg.x - start.x - CELL * 0.55) < 0.001, `смещение ${leg.x - start.x}`);
+    assert.ok(Math.abs(leg.x - start.x - CELL * 0.75) < 0.001, `смещение ${leg.x - start.x}`);
   }
 });
 
@@ -58,7 +58,7 @@ test('на повороте лапы идут по пути: пара у гол�
   const legs = legAnchors(pts);
   assert.equal(legs.length, 4);
   const front = legs.filter((l) => l.front);
-  assert.ok(front.every((l) => Math.abs(l.x - (100 + CELL * 0.55)) < 0.001));
+  assert.ok(front.every((l) => Math.abs(l.x - (100 + CELL * 0.75)) < 0.001));
   const rear = legs.filter((l) => !l.front);
   // Задняя пара на последнем отрезке пути, в 0.5 клетки от хвоста.
   const rearD = total - CELL * 0.5;

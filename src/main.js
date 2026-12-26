@@ -60,6 +60,7 @@ import {
   clearSavedRun,
   loadAch,
   loadBests,
+  loadBow,
   loadCharacter,
   loadDailyDone,
   loadField,
@@ -73,6 +74,7 @@ import {
   loadVibration,
   saveAch,
   saveBest,
+  saveBow,
   saveCharacter,
   saveDailyDone,
   saveField,
@@ -362,6 +364,7 @@ function resetRound() {
   game.fishCombo = comboAfterFishMiss();
   game.runTime = 0;
   game.swipeStart = null;
+  game.patternSeed = Math.floor(Math.random() * 0x7fffffff);
   canvasWrap.classList.remove('is-shaking');
   spawnObstacles();
   game.food = spawnFood();
@@ -498,6 +501,7 @@ function continueRun() {
   game.specialEaten = saved.specialEaten;
   game.goldenCombo = saved.goldenCombo;
   game.fishCombo = saved.fishCombo;
+  game.patternSeed = Math.floor(Math.random() * 0x7fffffff);
   game.acc = 0;
   game.frozenAlpha = 0;
   game.particles = [];
@@ -774,6 +778,12 @@ overlayContent.addEventListener('click', (event) => {
     charButton.blur();
     return;
   }
+  const bowButton = event.target.closest('[data-bow]');
+  if (bowButton) {
+    setBow(bowButton.dataset.bow === 'on');
+    bowButton.blur();
+    return;
+  }
   const fieldButton = event.target.closest('[data-field]');
   if (fieldButton) {
     setField(fieldButton.dataset.field);
@@ -833,6 +843,16 @@ function setCharacter(next) {
   saveCharacter(next);
   syncModePicker(overlayContent, game);
   tone(700, 0, 0.08, { volume: 0.035 });
+}
+
+function setBow(next) {
+  if (game.state === 'running' || game.state === 'paused') return;
+  const on = Boolean(next);
+  if (game.bow === on) return;
+  game.bow = on;
+  saveBow(on);
+  syncModePicker(overlayContent, game);
+  tone(740, 0, 0.08, { volume: 0.035 });
 }
 
 function applySoundUI() {
@@ -1044,6 +1064,7 @@ setRunningCheck(() => game.state === 'running');
 game.mode = loadMode();
 game.field = loadField();
 game.character = loadCharacter();
+game.bow = loadBow();
 applyFieldSpec(FIELDS[game.field]);
 setupCanvas();
 

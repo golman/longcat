@@ -9,6 +9,7 @@ const MODE_KEY = 'longcat-snake-mode';
 const SOUND_KEY = 'longcat-snake-sound';
 const FIELD_KEY = 'longcat-snake-field';
 const CHAR_KEY = 'longcat-snake-character';
+const BOW_KEY = 'longcat-snake-bow';
 const MUSIC_KEY = 'longcat-snake-music';
 const VIB_KEY = 'longcat-snake-vibration';
 const DAILY_KEY = 'longcat-snake-daily';
@@ -93,6 +94,22 @@ export function loadCharacter() {
 export function saveCharacter(character) {
   try {
     localStorage.setItem(CHAR_KEY, character);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadBow() {
+  try {
+    return localStorage.getItem(BOW_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function saveBow(on) {
+  try {
+    localStorage.setItem(BOW_KEY, on ? 'on' : 'off');
   } catch {
     /* ignore */
   }

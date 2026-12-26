@@ -36,6 +36,13 @@ export function modePickerHTML(g) {
       <span class="picker-label picker-label--char">Персонаж</span>
       <div class="mode-row" role="group" aria-label="Персонаж">${charPills}</div>
       <p class="mode-hint char-hint">${CHARACTERS[g.character].hint}</p>
+      <div class="bow-picker"${g.character === 'cat' ? '' : ' hidden'}>
+        <span class="picker-label picker-label--bow">Бантик</span>
+        <div class="mode-row" role="group" aria-label="Бантик">
+          <button class="mode-btn${g.bow ? '' : ' is-active'}" type="button" data-bow="off" aria-pressed="${!g.bow}">Без бантика</button>
+          <button class="mode-btn${g.bow ? ' is-active' : ''}" type="button" data-bow="on" aria-pressed="${g.bow}">С бантиком</button>
+        </div>
+      </div>
     </div>`;
 }
 
@@ -61,6 +68,15 @@ export function syncModePicker(root, g) {
   });
   const charHint = root.querySelector('.char-hint');
   if (charHint) charHint.textContent = CHARACTERS[g.character].hint;
+  const bowPicker = root.querySelector('.bow-picker');
+  if (bowPicker) {
+    bowPicker.hidden = g.character !== 'cat';
+    bowPicker.querySelectorAll('[data-bow]').forEach((btn) => {
+      const on = (btn.dataset.bow === 'on') === Boolean(g.bow);
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  }
 }
 
 export function overlayTemplate(g, type, data = {}) {

@@ -15,6 +15,7 @@ export const game = {
   mode: 'classic',
   field: 'normal',
   character: 'cat',
+  bow: false,
 
   // Рекорды и прогресс
   bests: {},
@@ -68,6 +69,7 @@ export const game = {
   overlayTimer: null,
   shakeTimer: null,
   swipeStart: null,
+  patternSeed: 0,
   dpr: 1,
 };
 
