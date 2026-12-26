@@ -71,6 +71,7 @@ import {
 import {
   clearSavedRun,
   loadAch,
+  loadActiveCosmetic,
   loadBests,
   loadBow,
   loadCoins,
@@ -92,6 +93,7 @@ import {
   loadStreak,
   loadVibration,
   saveAch,
+  saveActiveCosmetic,
   saveBest,
   saveBow,
   saveCoins,
@@ -1013,12 +1015,26 @@ overlayContent.addEventListener('click', (event) => {
     if (item && !game.owned.includes(id) && game.coins >= item.cost) {
       game.coins -= item.cost;
       game.owned.push(id);
+      game.activeCosmetic = id;
       saveCoins(game.coins);
       saveOwned(game.owned);
+      saveActiveCosmetic(id);
       recordEvent('purchase', { id });
       showOverlay('shop');
     }
     buyButton.blur();
+    return;
+  }
+
+  const equipButton = event.target.closest('[data-equip]');
+  if (equipButton) {
+    const id = equipButton.dataset.equip;
+    if (game.owned.includes(id)) {
+      game.activeCosmetic = game.activeCosmetic === id ? null : id;
+      saveActiveCosmetic(game.activeCosmetic);
+      showOverlay('shop');
+    }
+    equipButton.blur();
     return;
   }
 
@@ -1474,6 +1490,8 @@ game.achState = loadAch();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
 game.coins = loadCoins();
 game.owned = loadOwned();
+game.activeCosmetic = loadActiveCosmetic();
+if (game.activeCosmetic && !game.owned.includes(game.activeCosmetic)) game.activeCosmetic = null;
 loadTelemetry();
 if (!game.savedRun) clearSavedRun();
 

@@ -18,6 +18,7 @@ const VIB_KEY = 'longcat-snake-vibration';
 const CONTRAST_KEY = 'longcat-snake-contrast';
 const COINS_KEY = 'longcat-snake-coins';
 const OWNED_KEY = 'longcat-snake-owned';
+const ACTIVE_KEY = 'longcat-snake-active-cosmetic';
 const DAILY_KEY = 'longcat-snake-daily';
 const STREAK_KEY = 'longcat-snake-streak';
 const HISTORY_KEY = 'longcat-snake-history';
@@ -416,6 +417,23 @@ export function loadOwned() {
 export function saveOwned(items) {
   try {
     localStorage.setItem(OWNED_KEY, JSON.stringify(items));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadActiveCosmetic() {
+  try {
+    return localStorage.getItem(ACTIVE_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveActiveCosmetic(id) {
+  try {
+    if (id) localStorage.setItem(ACTIVE_KEY, id);
+    else localStorage.removeItem(ACTIVE_KEY);
   } catch {
     /* ignore */
   }

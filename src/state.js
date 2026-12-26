@@ -23,6 +23,7 @@ export const game = {
   best: 0,
   coins: 0,
   owned: [],
+  activeCosmetic: null,
   records: { longest: 4, mostEaten: 0 },
   history: [],
   achState: { unlocked: [], tasted: [] },

@@ -154,15 +154,22 @@ export function overlayTemplate(g, type, data = {}) {
   if (type === 'shop') {
     const items = SHOP_ITEMS.map((item) => {
       const owned = g.owned.includes(item.id);
+      const active = g.activeCosmetic === item.id;
+      let action;
+      if (!owned) {
+        action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" ${g.coins < item.cost ? 'disabled' : ''}>${item.cost} монет</button>`;
+      } else if (active) {
+        action = `<button class="btn btn--ghost" type="button" data-equip="${item.id}">Активно ✓</button>`;
+      } else {
+        action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">Надеть</button>`;
+      }
       return `
-        <div class="shop-item">
+        <div class="shop-item${active ? ' is-active' : ''}">
           <div class="shop-item__info">
             <strong>${item.name}</strong>
             <span>${item.desc}</span>
           </div>
-          <button class="btn ${owned ? 'btn--ghost' : 'btn--primary'}" type="button" data-buy="${item.id}" ${owned || g.coins < item.cost ? 'disabled' : ''}>
-            ${owned ? 'Куплено' : item.cost + ' монет'}
-          </button>
+          ${action}
         </div>`;
     }).join('');
     return `

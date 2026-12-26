@@ -110,10 +110,11 @@ function drawPawMark(cx, cy, s, rot) {
 }
 
 function drawBoard() {
-  ctx.fillStyle = COLORS.board;
+  const neon = game.activeCosmetic === 'theme_neon';
+  ctx.fillStyle = neon ? '#14002b' : COLORS.board;
   ctx.fillRect(0, 0, game.size, game.size);
 
-  ctx.fillStyle = COLORS.boardLight;
+  ctx.fillStyle = neon ? 'rgba(0, 255, 255, 0.08)' : COLORS.boardLight;
   for (let y = 0; y < game.rows; y++) {
     for (let x = 0; x < game.cols; x++) {
       if ((x + y) % 2 === 0) {
@@ -122,7 +123,7 @@ function drawBoard() {
     }
   }
 
-  ctx.fillStyle = 'rgba(255, 248, 232, 0.05)';
+  ctx.fillStyle = neon ? 'rgba(255, 43, 214, 0.12)' : 'rgba(255, 248, 232, 0.05)';
   for (const [fx, fy, rot] of PAW_SPOTS) {
     drawPawMark((fx * game.cols + 0.5) * CELL, (fy * game.rows + 0.5) * CELL, CELL * 0.3, rot);
   }
@@ -136,7 +137,7 @@ function drawBoard() {
     game.size * 0.72,
   );
   vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  vignette.addColorStop(1, 'rgba(0, 0, 0, 0.24)');
+  vignette.addColorStop(1, neon ? 'rgba(0, 0, 0, 0.45)' : 'rgba(0, 0, 0, 0.24)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, game.size, game.size);
 }
@@ -848,13 +849,23 @@ function drawTail(pts, t, who) {
     ctx.stroke();
   };
 
+  const gold = game.activeCosmetic === 'trail_gold';
   strokeTail(COLORS.ink, 11.5);
-  strokeTail(who.body, 7.5);
+  strokeTail(gold ? '#f4b63f' : who.body, 7.5);
 
   ctx.beginPath();
   ctx.arc(end.x, end.y, 2.6, 0, TAU);
-  ctx.fillStyle = who.tailTip;
+  ctx.fillStyle = gold ? '#ffe08a' : who.tailTip;
   ctx.fill();
+
+  if (gold) {
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 0.9 + i / 3) % 1;
+      const sx = start.x + (end.x - start.x) * k;
+      const sy = start.y + (end.y - start.y) * k;
+      drawSparkle(sx, sy, 2.6 + k * 1.8, 0.8 * (1 - k), t + i);
+    }
+  }
 }
 
 function pathLength(pts) {
@@ -1188,6 +1199,34 @@ function drawPandaWhiteEye(x, y, r) {
   ctx.fill();
 }
 
+function drawCrown(r) {
+  ctx.save();
+  ctx.translate(-0.62 * r, 0);
+  ctx.fillStyle = '#f4b63f';
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, -0.36 * r);
+  ctx.lineTo(-0.34 * r, -0.5 * r);
+  ctx.lineTo(-0.16 * r, -0.15 * r);
+  ctx.lineTo(-0.44 * r, 0);
+  ctx.lineTo(-0.16 * r, 0.15 * r);
+  ctx.lineTo(-0.34 * r, 0.5 * r);
+  ctx.lineTo(0, 0.36 * r);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#e9553c';
+  ctx.beginPath();
+  ctx.arc(-0.06 * r, -0.18 * r, 0.06 * r, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(-0.06 * r, 0.18 * r, 0.06 * r, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawHead(p, dir, t, who, popScale) {
   const r = CELL * 0.5;
   const angle = Math.atan2(dir.y, dir.x);
@@ -1257,6 +1296,7 @@ function drawHead(p, dir, t, who, popScale) {
 
     drawCuteNose(r, 0.86, 0.2, 0.125, who.nose);
     drawCatMouth(r, 0.66);
+    if (game.activeCosmetic === 'hat_crown') drawCrown(r);
 
     ctx.restore();
     return;
@@ -1293,6 +1333,7 @@ function drawHead(p, dir, t, who, popScale) {
 
     drawCuteNose(r, 0.86, 0.19, 0.12, who.nose);
     drawCatMouth(r, 0.67);
+    if (game.activeCosmetic === 'hat_crown') drawCrown(r);
 
     ctx.restore();
     return;
@@ -1328,12 +1369,17 @@ function drawHead(p, dir, t, who, popScale) {
   for (const side of [-1, 1]) drawPandaWhiteEye(0.22 * r + look, side * 0.35 * r, r);
   drawCuteNose(r, 0.86, 0.19, 0.12, who.nose);
   drawCatMouth(r, 0.67);
+  if (game.activeCosmetic === 'hat_crown') drawCrown(r);
 
   ctx.restore();
 }
 
 function drawCat(alpha, t) {
-  const who = characterColors(game.character, game.bow);
+  const base = characterColors(game.character, game.bow);
+  const neon = game.activeCosmetic === 'theme_neon';
+  const who = neon
+    ? { ...base, body: '#2de2e6', inner: '#ff2bd6', nose: '#ff2bd6', tailTip: '#ff2bd6', stripe: '#ff8ae2' }
+    : base;
   const pts = buildCatPath(alpha);
   const bodyOutline = CELL * 0.74;
   const bodyFill = CELL * 0.6;
@@ -1373,7 +1419,15 @@ function drawCat(alpha, t) {
   trace();
   ctx.strokeStyle = who.body;
   ctx.lineWidth = bodyFill;
-  ctx.stroke();
+  if (neon) {
+    ctx.save();
+    ctx.shadowColor = '#2de2e6';
+    ctx.shadowBlur = 16;
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    ctx.stroke();
+  }
 
   drawBodyPattern(pts, who);
   drawHead(pts[0], game.direction, t, who, game.eatFlash);
