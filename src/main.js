@@ -28,11 +28,10 @@ import {
   SPECIAL_LIFETIME,
   SPECIAL_MIN_EATEN,
   SPECIAL_TYPES,
-  SPEED_WORDS,
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';
 import { createRng } from './rng.js';
-import { updateTimerUI, dailyValue, updateDailyUI } from './ui.js';
+import { updateTimerUI, updateDailyUI, updateUI, updateLevelUI, uiHooks } from './ui.js';
 import {
   addRunToHistory,
   collisionReason,
@@ -47,7 +46,6 @@ import {
   eatsAt,
   formatRunDate,
   intervalAfterEat,
-  isDailyComplete,
   isLevelComplete,
   levelGoal,
   levelProgress,
@@ -65,7 +63,6 @@ import {
   snapshotRun,
   spawnMover,
   spawnObstacle,
-  speedLevel,
   stepInterval,
   stepMover,
   takeQueuedTurn,
@@ -146,9 +143,7 @@ const pauseBtn = document.getElementById('pauseBtn');
 const soundBtn = document.getElementById('soundBtn');
 const musicBtn = document.getElementById('musicBtn');
 const vibBtn = document.getElementById('vibBtn');
-const scoreEl = document.getElementById('scoreEl');
 const bestEl = document.getElementById('bestEl');
-const lengthEl = document.getElementById('lengthEl');
 const statsEl = document.getElementById('statsEl');
 const timerStat = document.getElementById('timerStat');
 const timerEl = document.getElementById('timerEl');
@@ -157,22 +152,10 @@ const dailyStatus = document.getElementById('dailyStatus');
 const dailyText = document.getElementById('dailyText');
 const dailyProgress = document.getElementById('dailyProgress');
 const dailyStreak = document.getElementById('dailyStreak');
-const levelCard = document.getElementById('levelCard');
-const levelTitle = document.getElementById('levelTitle');
-const levelStatus = document.getElementById('levelStatus');
-const levelText = document.getElementById('levelText');
-const levelProgressEl = document.getElementById('levelProgress');
-const recClassic = document.getElementById('recClassic');
-const recRelax = document.getElementById('recRelax');
-const recTimed = document.getElementById('recTimed');
-const recLongest = document.getElementById('recLongest');
-const recEaten = document.getElementById('recEaten');
 const achList = document.getElementById('achList');
 const achCount = document.getElementById('achCount');
 const historyList = document.getElementById('historyList');
 const helpGroups = document.getElementById('helpGroups');
-const speedBars = [...document.querySelectorAll('#speedBars i')];
-const speedText = document.getElementById('speedText');
 const dpadButtons = [...document.querySelectorAll('.dpad-btn')];
 
 initRender(canvas);
@@ -576,45 +559,6 @@ function completeDaily() {
   unlock('daily');
 }
 
-function updateLevelUI() {
-  const goal = currentGoal();
-  const value = levelProgress(goal, levelState());
-  levelTitle.textContent = `Уровень ${game.level}`;
-  levelText.textContent = goal.text;
-  levelStatus.textContent = 'Цель';
-  if (goal.type === 'maze') {
-    levelProgressEl.textContent = !game.maze
-      ? 'Лабиринт'
-      : game.maze.opened
-        ? 'Ворота открыты — проходи!'
-        : 'Съешь рыбку — ворота откроются';
-  } else {
-    levelProgressEl.textContent = `${Math.min(goal.target, value)} / ${goal.target}`;
-  }
-  levelCard.classList.toggle('is-done', isLevelComplete(goal, value));
-}
-
-function updateUI() {
-  if (game.state === 'running') {
-    if (!game.dailyDone && isDailyComplete(game.dailyTask, dailyValue())) completeDaily();
-    checkLevel();
-    bumpBest();
-  }
-  scoreEl.textContent = String(game.score);
-  bestEl.textContent = String(game.best);
-  lengthEl.textContent = String(game.segments.length);
-  const level = speedLevel(game.interval);
-  speedBars.forEach((bar, index) => bar.classList.toggle('is-on', index < level));
-  speedText.textContent = SPEED_WORDS[level - 1];
-  updateTimerUI();
-  recClassic.textContent = String(game.bests.classic);
-  recRelax.textContent = String(game.bests.relax);
-  recTimed.textContent = String(game.bests.timed);
-  recLongest.textContent = String(game.records.longest);
-  recEaten.textContent = String(game.records.mostEaten);
-  updateDailyUI();
-  updateLevelUI();
-}
 
 function startNewRun() {
   clearTimeout(game.overlayTimer);
@@ -1379,6 +1323,10 @@ if ('serviceWorker' in navigator) {
 }
 
 /* ---------- Boot ---------- */
+
+uiHooks.completeDaily = completeDaily;
+uiHooks.checkLevel = checkLevel;
+uiHooks.bumpBest = bumpBest;
 
 setRunningCheck(() => game.state === 'running');
 

@@ -1,6 +1,16 @@
-import { MODES, CELL } from './config.js';
+import { MODES, CELL, SPEED_WORDS } from './config.js';
 import { game } from './state.js';
-import { dailyValueFor, currentStreak, daysWord, nextStreak } from './rules.js';
+import {
+  dailyValueFor,
+  currentStreak,
+  daysWord,
+  nextStreak,
+  levelGoal,
+  levelProgress,
+  isLevelComplete,
+  speedLevel,
+  isDailyComplete,
+} from './rules.js';
 import { saveDailyDone, saveStreak, todayKey } from './storage.js';
 
 const timerStat = document.getElementById('timerStat');
@@ -11,6 +21,29 @@ const dailyStatus = document.getElementById('dailyStatus');
 const dailyProgress = document.getElementById('dailyProgress');
 const dailyCard = document.getElementById('dailyCard');
 const dailyStreak = document.getElementById('dailyStreak');
+
+const scoreEl = document.getElementById('scoreEl');
+const bestEl = document.getElementById('bestEl');
+const lengthEl = document.getElementById('lengthEl');
+const speedBars = [...document.querySelectorAll('#speedBars i')];
+const speedText = document.getElementById('speedText');
+const levelTitle = document.getElementById('levelTitle');
+const levelText = document.getElementById('levelText');
+const levelStatus = document.getElementById('levelStatus');
+const levelProgressEl = document.getElementById('levelProgress');
+const levelCard = document.getElementById('levelCard');
+const recClassic = document.getElementById('recClassic');
+const recRelax = document.getElementById('recRelax');
+const recTimed = document.getElementById('recTimed');
+const recLongest = document.getElementById('recLongest');
+const recEaten = document.getElementById('recEaten');
+
+// Hooks for game-logic side effects that live in main.js.
+export const uiHooks = {
+  completeDaily: null,
+  checkLevel: null,
+  bumpBest: null,
+};
 
 export function updateTimerUI() {
   const timed = MODES[game.mode].time > 0;
@@ -48,5 +81,47 @@ export function updateDailyUI() {
   dailyStreak.classList.toggle('is-active', streak > 0);
 }
 
+export function updateLevelUI() {
+  const goal = levelGoal(game.level);
+  const value = levelProgress(goal, {
+    levelFish: game.levelFish,
+    levelGolden: game.levelGolden,
+    levelSpecial: game.levelSpecial,
+    mazePassed: game.mazePassed,
+  });
+  levelTitle.textContent = `Уровень ${game.level}`;
+  levelText.textContent = goal.text;
+  levelStatus.textContent = 'Цель';
+  if (goal.type === 'maze') {
+    levelProgressEl.textContent = !game.maze
+      ? 'Лабиринт'
+      : game.maze.opened
+        ? 'Ворота открыты — проходи!'
+        : 'Съешь рыбку — ворота откроются';
+  } else {
+    levelProgressEl.textContent = `${Math.min(goal.target, value)} / ${goal.target}`;
+  }
+  levelCard.classList.toggle('is-done', isLevelComplete(goal, value));
+}
 
-EOF
+export function updateUI() {
+  if (game.state === 'running') {
+    if (!game.dailyDone && isDailyComplete(game.dailyTask, dailyValue())) uiHooks.completeDaily?.();
+    uiHooks.checkLevel?.();
+    uiHooks.bumpBest?.();
+  }
+  scoreEl.textContent = String(game.score);
+  bestEl.textContent = String(game.best);
+  lengthEl.textContent = String(game.segments.length);
+  const level = speedLevel(game.interval);
+  speedBars.forEach((bar, index) => bar.classList.toggle('is-on', index < level));
+  speedText.textContent = SPEED_WORDS[level - 1];
+  updateTimerUI();
+  recClassic.textContent = String(game.bests.classic);
+  recRelax.textContent = String(game.bests.relax);
+  recTimed.textContent = String(game.bests.timed);
+  recLongest.textContent = String(game.records.longest);
+  recEaten.textContent = String(game.records.mostEaten);
+  updateDailyUI();
+  updateLevelUI();
+}
