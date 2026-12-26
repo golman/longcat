@@ -16,6 +16,8 @@ const MUSIC_VOL_KEY = 'longcat-snake-music-volume';
 const SFX_VOL_KEY = 'longcat-snake-sfx-volume';
 const VIB_KEY = 'longcat-snake-vibration';
 const CONTRAST_KEY = 'longcat-snake-contrast';
+const COINS_KEY = 'longcat-snake-coins';
+const OWNED_KEY = 'longcat-snake-owned';
 const DAILY_KEY = 'longcat-snake-daily';
 const STREAK_KEY = 'longcat-snake-streak';
 const HISTORY_KEY = 'longcat-snake-history';
@@ -382,6 +384,40 @@ export function loadContrast() {
     return localStorage.getItem(CONTRAST_KEY) === 'on';
   } catch {
     return false;
+  }
+}
+
+export function loadCoins() {
+  try {
+    const v = Number(localStorage.getItem(COINS_KEY));
+    return Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveCoins(value) {
+  try {
+    localStorage.setItem(COINS_KEY, String(Math.max(0, Math.floor(value))));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadOwned() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(OWNED_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveOwned(items) {
+  try {
+    localStorage.setItem(OWNED_KEY, JSON.stringify(items));
+  } catch {
+    /* ignore */
   }
 }
 

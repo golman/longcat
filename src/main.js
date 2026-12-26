@@ -28,6 +28,7 @@ import {
   SPECIAL_LIFETIME,
   SPECIAL_MIN_EATEN,
   SPECIAL_TYPES,
+  SHOP_ITEMS,
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';
 import { createRng } from './rng.js';
@@ -72,7 +73,9 @@ import {
   loadAch,
   loadBests,
   loadBow,
+  loadCoins,
   loadContrast,
+  loadOwned,
   loadControlMode,
   loadCharacter,
   loadDailyDone,
@@ -91,7 +94,9 @@ import {
   saveAch,
   saveBest,
   saveBow,
+  saveCoins,
   saveContrast,
+  saveOwned,
   saveControlMode,
   saveCharacter,
   saveDailyDone,
@@ -719,6 +724,9 @@ function endRun(reason) {
   }
 
   updateUI();
+  // Награда монетами за забег.
+  game.coins += Math.max(1, Math.floor(game.score / 10));
+  saveCoins(game.coins);
   // Забег окончен — продолжать нечего.
   game.savedRun = null;
   clearSavedRun();
@@ -976,6 +984,21 @@ overlayContent.addEventListener('click', (event) => {
     controlButton.blur();
     return;
   }
+  const buyButton = event.target.closest('[data-buy]');
+  if (buyButton) {
+    const id = buyButton.dataset.buy;
+    const item = SHOP_ITEMS.find((i) => i.id === id);
+    if (item && !game.owned.includes(id) && game.coins >= item.cost) {
+      game.coins -= item.cost;
+      game.owned.push(id);
+      saveCoins(game.coins);
+      saveOwned(game.owned);
+      showOverlay('shop');
+    }
+    buyButton.blur();
+    return;
+  }
+
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const action = button.dataset.action;
@@ -985,6 +1008,8 @@ overlayContent.addEventListener('click', (event) => {
     resumeGame();
   } else if (action === 'continue') {
     continueRun();
+  } else if (action === 'shop') {
+    showOverlay('shop');
   }
 });
 
@@ -1424,6 +1449,8 @@ game.records = loadRecords();
 game.history = loadHistory();
 game.achState = loadAch();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
+game.coins = loadCoins();
+game.owned = loadOwned();
 if (!game.savedRun) clearSavedRun();
 
 const today = todayKey();

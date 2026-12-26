@@ -21,6 +21,8 @@ export const game = {
   // Рекорды и прогресс
   bests: {},
   best: 0,
+  coins: 0,
+  owned: [],
   records: { longest: 4, mostEaten: 0 },
   history: [],
   achState: { unlocked: [], tasted: [] },

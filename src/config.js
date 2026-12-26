@@ -194,3 +194,9 @@ export const KEY_DIRS = {
 };
 
 export const SPEED_WORDS = ['спокойная', 'бодрая', 'шустрая', 'кошачья', 'ураганная'];
+
+export const SHOP_ITEMS = [
+  { id: 'trail_gold', name: 'Золотой след', desc: 'Хвост оставляет золотые искорки.', cost: 100 },
+  { id: 'hat_crown', name: 'Корона', desc: 'Кот носит корону.', cost: 250 },
+  { id: 'theme_neon', name: 'Неон', desc: 'Яркая неоновая раскраска.', cost: 500 },
+];

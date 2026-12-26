@@ -2,7 +2,7 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { CHARACTERS, FIELDS, MODES } from './config.js';
+import { CHARACTERS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
 import { getMasterVolume, getMusicVolume, getSfxVolume } from './audio.js';
 import { t } from './i18n.js';
 
@@ -122,6 +122,7 @@ export function overlayTemplate(g, type, data = {}) {
         <button class="btn btn--primary" type="button" data-action="continue">Продолжить</button>
         ${modePickerHTML(g)}
         ${volumeHTML()}
+        <button class="btn btn--ghost" type="button" data-action="shop">Магазин (${g.coins})</button>
         <button class="btn btn--ghost" type="button" data-action="start">${t('newGame')}</button>
         <p class="overlay-hint">Enter — продолжить</p>`;
     }
@@ -131,6 +132,7 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
       ${modePickerHTML(g)}
       ${volumeHTML()}
+      <button class="btn btn--ghost" type="button" data-action="shop">Магазин (${g.coins})</button>
       <button class="btn btn--primary" type="button" data-action="start">${t('play')} <span aria-hidden="true">→</span></button>
       <p class="overlay-hint">или нажми Enter</p>`;
   }
@@ -145,6 +147,29 @@ export function overlayTemplate(g, type, data = {}) {
         <button class="btn btn--ghost" type="button" data-action="restart">Начать заново</button>
       </div>
       <p class="overlay-hint">Пробел или P — продолжить</p>`;
+  }
+
+  if (type === 'shop') {
+    const items = SHOP_ITEMS.map((item) => {
+      const owned = g.owned.includes(item.id);
+      return `
+        <div class="shop-item">
+          <div class="shop-item__info">
+            <strong>${item.name}</strong>
+            <span>${item.desc}</span>
+          </div>
+          <button class="btn ${owned ? 'btn--ghost' : 'btn--primary'}" type="button" data-buy="${item.id}" ${owned || g.coins < item.cost ? 'disabled' : ''}>
+            ${owned ? 'Куплено' : item.cost + ' монет'}
+          </button>
+        </div>`;
+    }).join('');
+    return `
+      <div class="overlay-kicker">Магазин</div>
+      <h2 class="overlay-title" id="overlayTitle">Магазин</h2>
+      <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.</p>
+      <div class="shop-list">${items}</div>
+      <button class="btn btn--ghost" type="button" data-action="resume">Закрыть</button>
+      <p class="overlay-hint">Esc — закрыть</p>`;
   }
 
   if (type === 'won') {
