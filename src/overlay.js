@@ -3,6 +3,7 @@
    ============================================================ */
 
 import { CHARACTERS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { getSummary } from './telemetry.js';
 import { getMasterVolume, getMusicVolume, getSfxVolume } from './audio.js';
 import { t } from './i18n.js';
 
@@ -132,6 +133,7 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
       ${modePickerHTML(g)}
       ${volumeHTML()}
+      <p class="overlay-hint">Телеметрия: ${getSummary().runs} забегов, ср. счёт ${getSummary().avgScore}</p>
       <button class="btn btn--ghost" type="button" data-action="shop">Магазин (${g.coins})</button>
       <button class="btn btn--primary" type="button" data-action="start">${t('play')} <span aria-hidden="true">→</span></button>
       <p class="overlay-hint">или нажми Enter</p>`;

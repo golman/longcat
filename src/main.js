@@ -153,6 +153,7 @@ import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from '
 import { overlayTemplate, syncModePicker } from './overlay.js';
 import { helpHTML } from './help.js';
 import { getLang, setLang, loadLang, saveLang, t } from './i18n.js';
+import { loadTelemetry, recordEvent, getSummary } from './telemetry.js';
 
 /* ---------- DOM ---------- */
 
@@ -412,6 +413,7 @@ function completeLevel() {
   });
   soundLevelUp();
   bumpBest();
+  recordEvent('level_up', { level: game.level });
   beginLevel();
 }
 
@@ -580,6 +582,7 @@ function completeDaily() {
   });
   soundDaily();
   updateDailyUI();
+  recordEvent('daily_complete');
   unlock('daily');
 }
 
@@ -597,6 +600,7 @@ function startNewRun() {
   updateUI();
   soundStart();
   startMusic();
+  recordEvent('run_start', { mode: game.mode, field: game.field });
 }
 
 /** Сохраняет идущий или поставленный на паузу забег в localStorage. */
@@ -729,6 +733,7 @@ function endRun(reason) {
   // Награда монетами за забег.
   game.coins += Math.max(1, Math.floor(game.score / 10));
   saveCoins(game.coins);
+  recordEvent('run_end', { mode: game.mode, score: game.score, length: game.segments.length, eaten: game.eaten });
   // Забег окончен — продолжать нечего.
   game.savedRun = null;
   clearSavedRun();
@@ -1010,6 +1015,7 @@ overlayContent.addEventListener('click', (event) => {
       game.owned.push(id);
       saveCoins(game.coins);
       saveOwned(game.owned);
+      recordEvent('purchase', { id });
       showOverlay('shop');
     }
     buyButton.blur();
@@ -1468,6 +1474,7 @@ game.achState = loadAch();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
 game.coins = loadCoins();
 game.owned = loadOwned();
+loadTelemetry();
 if (!game.savedRun) clearSavedRun();
 
 const today = todayKey();
