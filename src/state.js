@@ -79,6 +79,7 @@ export const game = {
   overlayTimer: null,
   shakeTimer: null,
   swipeStart: null,
+  rng: null,
   patternSeed: 0,
   dpr: 1,
 };

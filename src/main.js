@@ -31,6 +31,7 @@ import {
   SPEED_WORDS,
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';
+import { createRng } from './rng.js';
 import {
   addRunToHistory,
   collisionReason,
@@ -252,7 +253,7 @@ function spawnFood() {
     movers: game.movers,
     goldenFish: game.goldenFish,
     specialFood: game.specialFood,
-  });
+  }, game.rng);
 }
 
 function spawnGoldenFish() {
@@ -264,7 +265,7 @@ function spawnGoldenFish() {
     movers: game.movers,
     food: game.food,
     specialFood: game.specialFood,
-  });
+  }, game.rng);
 }
 
 function spawnSpecialFood() {
@@ -276,9 +277,9 @@ function spawnSpecialFood() {
     movers: game.movers,
     food: game.food,
     goldenFish: game.goldenFish,
-  });
+  }, game.rng);
   if (!cell) return null;
-  const kind = SPECIAL_TYPES[Math.floor(Math.random() * SPECIAL_TYPES.length)];
+  const kind = SPECIAL_TYPES[Math.floor(game.rng() * SPECIAL_TYPES.length)];
   return { ...cell, kind };
 }
 
@@ -287,7 +288,7 @@ function maybeSpawnSpecialFood() {
   game.specialStreak += 1;
   if (game.eaten < SPECIAL_MIN_EATEN) return;
   // A random chance each fish, with a guaranteed treat after a few tries.
-  if (game.specialStreak < SPECIAL_GUARANTEE && Math.random() >= SPECIAL_CHANCE) return;
+  if (game.specialStreak < SPECIAL_GUARANTEE && game.rng() >= SPECIAL_CHANCE) return;
   const spot = spawnSpecialFood();
   if (!spot) return;
   game.specialFood = spot;
@@ -356,7 +357,7 @@ function beginLevel() {
     return;
   }
   for (const box of layout.obstacles) game.obstacles.push(box);
-  game.obstacles.push({ x: layout.gate.x, y: layout.gate.y, kind: GATE_KIND, seed: Math.random() });
+  game.obstacles.push({ x: layout.gate.x, y: layout.gate.y, kind: GATE_KIND, seed: game.rng() });
   game.maze = { gate: { ...layout.gate }, passage: { ...layout.passage }, opened: false };
   game.mazePassed = false;
 }
@@ -446,6 +447,7 @@ function growWorld() {
       goldenFish: game.goldenFish,
       specialFood: game.specialFood,
       maze: game.maze,
+      random: game.rng,
     });
     if (!item) break;
     game.obstacles.push(item);
@@ -462,6 +464,7 @@ function growWorld() {
       food: game.food,
       goldenFish: game.goldenFish,
       specialFood: game.specialFood,
+      random: game.rng,
     });
     if (!mover) break;
     game.movers.push(mover);
@@ -482,7 +485,7 @@ function maybeSpawnGoldenFish() {
   game.goldenStreak += 1;
   if (game.eaten < GOLD_MIN_EATEN) return;
   // A random chance each fish, with a guaranteed appearance after a few tries.
-  if (game.goldenStreak < GOLD_GUARANTEE && Math.random() >= GOLD_CHANCE) return;
+  if (game.goldenStreak < GOLD_GUARANTEE && game.rng() >= GOLD_CHANCE) return;
   const spot = spawnGoldenFish();
   if (!spot) return;
   game.goldenFish = spot;
@@ -537,7 +540,7 @@ function resetRound() {
   game.fishCombo = comboAfterFishMiss();
   game.runTime = 0;
   game.swipeStart = null;
-  game.patternSeed = Math.floor(Math.random() * 0x7fffffff);
+  game.patternSeed = Math.floor(game.rng() * 0x7fffffff);
   canvasWrap.classList.remove('is-shaking');
   game.obstacles = [];
   game.movers = [];
@@ -720,7 +723,7 @@ function continueRun() {
   game.specialEaten = saved.specialEaten;
   game.goldenCombo = saved.goldenCombo;
   game.fishCombo = saved.fishCombo;
-  game.patternSeed = Math.floor(Math.random() * 0x7fffffff);
+  game.patternSeed = Math.floor(game.rng() * 0x7fffffff);
   game.acc = 0;
   game.frozenAlpha = 0;
   game.particles = [];
@@ -1411,6 +1414,7 @@ game.field = loadField();
 game.character = loadCharacter();
 game.bow = loadBow();
 game.controlMode = loadControlMode();
+game.rng = createRng();
 applyFieldSpec(FIELDS[game.field]);
 setupCanvas();
 
