@@ -3,14 +3,22 @@
    ============================================================ */
 
 const MUSIC_STEP = 0.24;
+// Расширенный цикл мелодии и баса (было 32/16 шагов).
 const MUSIC_MELODY = [
   523.25, 0, 659.25, 0, 783.99, 0, 659.25, 587.33, 523.25, 0, 440, 0, 523.25, 0, 0, 0,
   440, 0, 523.25, 0, 659.25, 0, 587.33, 523.25, 392, 0, 440, 0, 523.25, 0, 0, 0,
+  659.25, 0, 783.99, 0, 880, 0, 783.99, 698.46, 659.25, 0, 523.25, 0, 659.25, 0, 0, 0,
+  523.25, 0, 659.25, 0, 783.99, 0, 698.46, 659.25, 493.88, 0, 523.25, 0, 659.25, 0, 0, 0,
 ];
-const MUSIC_BASS = [130.81, 0, 98, 0, 110, 0, 82.41, 0, 87.31, 0, 98, 0, 130.81, 0, 98, 0];
+const MUSIC_BASS = [
+  130.81, 0, 98, 0, 110, 0, 82.41, 0, 87.31, 0, 98, 0, 130.81, 0, 98, 0,
+  110, 0, 82.41, 0, 98, 0, 130.81, 0, 87.31, 0, 110, 0, 98, 0, 82.41, 0,
+];
 
 let audioCtx = null;
+let masterGain = null;
 let musicGain = null;
+let sfxGain = null;
 let musicTimer = null;
 let musicStep = 0;
 let musicNextTime = 0;
@@ -19,8 +27,13 @@ let soundOn = true;
 let musicOn = true;
 let vibrationOn = true;
 
+let masterVolume = 1;
+let musicVolume = 0.5;
+let sfxVolume = 0.8;
+
 // Основной цикл сообщает модулю, идёт ли сейчас забег.
 let runningCheck = () => false;
+let musicDucked = false;
 
 export function setRunningCheck(fn) {
   runningCheck = fn;
@@ -60,6 +73,54 @@ export function vibrate(pattern) {
   }
 }
 
+export function getMasterVolume() {
+  return masterVolume;
+}
+
+export function getMusicVolume() {
+  return musicVolume;
+}
+
+export function getSfxVolume() {
+  return sfxVolume;
+}
+
+export function setMasterVolume(value) {
+  masterVolume = clamp01(value);
+  applyVolumes();
+}
+
+export function setMusicVolume(value) {
+  musicVolume = clamp01(value);
+  applyVolumes();
+}
+
+export function setSfxVolume(value) {
+  sfxVolume = clamp01(value);
+  applyVolumes();
+}
+
+function clamp01(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(1, Math.max(0, n));
+}
+
+function applyVolumes() {
+  if (!audioCtx) return;
+  if (masterGain) masterGain.gain.value = soundOn ? masterVolume : 0;
+  if (sfxGain) sfxGain.gain.value = sfxVolume;
+  if (musicGain) {
+    const base = musicOn ? musicVolume : 0;
+    musicGain.gain.value = musicDucked ? base * 0.15 : base;
+  }
+}
+
+export function duckMusic(ducked) {
+  musicDucked = Boolean(ducked);
+  applyVolumes();
+}
+
 function musicNote(freq, start, duration, type, volume) {
   if (!audioCtx || !musicGain) return;
   const osc = audioCtx.createOscillator();
@@ -80,9 +141,8 @@ export function startMusic() {
   const context = getAudioCtx();
   if (!context) return;
   if (!musicGain) {
-    musicGain = context.createGain();
-    musicGain.gain.value = 0.5;
-    musicGain.connect(context.destination);
+    // getAudioCtx creates gains; ensure they exist.
+    getAudioCtx();
   }
   musicNextTime = Math.max(musicNextTime, context.currentTime + 0.06);
   musicTimer = setInterval(() => {
@@ -122,10 +182,30 @@ export function getAudioCtx() {
     } catch {
       return null;
     }
+    try {
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = masterVolume;
+      masterGain.connect(audioCtx.destination);
+
+      sfxGain = audioCtx.createGain();
+      sfxGain.gain.value = sfxVolume;
+      sfxGain.connect(masterGain);
+
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = musicDucked ? musicVolume * 0.15 : musicVolume;
+      if (!musicOn) musicGain.gain.value = 0;
+      musicGain.connect(masterGain);
+    } catch {
+      masterGain = null;
+      sfxGain = null;
+      musicGain = null;
+    }
   }
-  if (audioCtx.state === 'suspended') {
+  if (audioCtx && audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
+  // Keep gains in sync with current volumes.
+  applyVolumes();
   return audioCtx;
 }
 
@@ -133,8 +213,8 @@ export function tone(freq, delay, duration, { type = 'triangle', volume = 0.05, 
   const context = getAudioCtx();
   if (!context) return;
   const start = context.currentTime + delay;
-  const osc = context.createOscillator();
-  const gain = context.createGain();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, start);
   if (endFreq !== freq) {
@@ -144,11 +224,12 @@ export function tone(freq, delay, duration, { type = 'triangle', volume = 0.05, 
   gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
   osc.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(sfxGain || context.destination);
   osc.start(start);
   osc.stop(start + duration + 0.03);
 }
 
+// ... (all sound* functions unchanged)
 export function soundStart() {
   tone(440, 0, 0.09, { volume: 0.045 });
   tone(587, 0.08, 0.09, { volume: 0.045 });

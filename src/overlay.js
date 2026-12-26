@@ -3,8 +3,22 @@
    ============================================================ */
 
 import { CHARACTERS, FIELDS, MODES } from './config.js';
+import { getMasterVolume, getMusicVolume, getSfxVolume } from './audio.js';
 
 const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.3" ry="4.4"/><ellipse cx="5.1" cy="10.2" rx="2.2" ry="2.9" transform="rotate(-22 5.1 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.2" ry="3" transform="rotate(-7 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.2" ry="3" transform="rotate(7 14.7 5.9)"/><ellipse cx="18.9" cy="10.2" rx="2.2" ry="2.9" transform="rotate(22 18.9 10.2)"/></svg>`;
+
+export function volumeHTML() {
+  const master = Math.round(getMasterVolume() * 100);
+  const music = Math.round(getMusicVolume() * 100);
+  const sfx = Math.round(getSfxVolume() * 100);
+  return `
+    <div class="volume-panel">
+      <span class="picker-label">Громкость</span>
+      <label class="volume-row">Общая <input type="range" min="0" max="100" value="${master}" data-volume="master" class="volume-slider"></label>
+      <label class="volume-row">Музыка <input type="range" min="0" max="100" value="${music}" data-volume="music" class="volume-slider"></label>
+      <label class="volume-row">Звуки <input type="range" min="0" max="100" value="${sfx}" data-volume="sfx" class="volume-slider"></label>
+    </div>`;
+}
 
 export function modePickerHTML(g) {
   const charPills = Object.entries(CHARACTERS)
@@ -106,6 +120,7 @@ export function overlayTemplate(g, type, data = {}) {
         <p class="overlay-text">Незавершённый забег: «${MODES[g.savedRun.mode].name}», ${g.savedRun.score} очков. Продолжи с того же места или начни новый.</p>
         <button class="btn btn--primary" type="button" data-action="continue">Продолжить</button>
         ${modePickerHTML(g)}
+        ${volumeHTML()}
         <button class="btn btn--ghost" type="button" data-action="start">Новая игра</button>
         <p class="overlay-hint">Enter — продолжить</p>`;
     }
@@ -114,6 +129,7 @@ export function overlayTemplate(g, type, data = {}) {
       <h2 class="overlay-title" id="overlayTitle">Кот голоден</h2>
       <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
       ${modePickerHTML(g)}
+      ${volumeHTML()}
       <button class="btn btn--primary" type="button" data-action="start">Играть <span aria-hidden="true">→</span></button>
       <p class="overlay-hint">или нажми Enter</p>`;
   }

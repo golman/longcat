@@ -79,6 +79,9 @@ import {
   loadHistory,
   loadMode,
   loadMusic,
+  loadMasterVolume,
+  loadMusicVolume,
+  loadSfxVolume,
   loadRecords,
   loadSavedRun,
   loadSound,
@@ -94,6 +97,9 @@ import {
   saveHistory,
   saveMode,
   saveMusic,
+  saveMasterVolume,
+  saveMusicVolume,
+  saveSfxVolume,
   saveRecords,
   saveSavedRun,
   saveSound,
@@ -110,6 +116,13 @@ import {
   setRunningCheck,
   setSoundOn,
   setVibrationOn,
+  setMasterVolume,
+  setMusicVolume,
+  setSfxVolume,
+  getMasterVolume,
+  getMusicVolume,
+  getSfxVolume,
+  duckMusic,
   soundAchievement,
   soundCrash,
   soundDaily,
@@ -647,6 +660,7 @@ function continueRun() {
   game.lastTime = performance.now();
   hideOverlay();
   updateUI();
+  duckMusic(false);
   soundResume();
   startMusic();
 }
@@ -657,6 +671,7 @@ function resumeGame() {
   game.state = 'running';
   pauseBtn.hidden = false;
   game.lastTime = performance.now();
+  duckMusic(false);
   soundResume();
   startMusic();
 }
@@ -667,6 +682,7 @@ function pauseGame() {
   game.state = 'paused';
   pauseBtn.hidden = true;
   stopMusic();
+  duckMusic(true);
   persistRun();
   showOverlay('paused');
   soundPause();
@@ -905,6 +921,24 @@ function hideOverlay() {
     document.activeElement.blur();
   }
 }
+
+overlayContent.addEventListener('input', (event) => {
+  const slider = event.target.closest('.volume-slider');
+  if (!slider) return;
+  const kind = slider.dataset.volume;
+  const value = Number(slider.value) / 100;
+  if (kind === 'master') {
+    setMasterVolume(value);
+    saveMasterVolume(value);
+  } else if (kind === 'music') {
+    setMusicVolume(value);
+    saveMusicVolume(value);
+  } else if (kind === 'sfx') {
+    setSfxVolume(value);
+    saveSfxVolume(value);
+  }
+  getAudioCtx();
+});
 
 overlayContent.addEventListener('click', (event) => {
   const charButton = event.target.closest('[data-character]');
@@ -1344,6 +1378,9 @@ game.best = game.bests[game.mode];
 setSoundOn(loadSound());
 setMusicOn(loadMusic());
 setVibrationOn(loadVibration());
+setMasterVolume(loadMasterVolume());
+setMusicVolume(loadMusicVolume());
+setSfxVolume(loadSfxVolume());
 game.records = loadRecords();
 game.history = loadHistory();
 game.achState = loadAch();

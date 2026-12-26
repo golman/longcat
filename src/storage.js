@@ -11,6 +11,9 @@ const FIELD_KEY = 'longcat-snake-field';
 const CHAR_KEY = 'longcat-snake-character';
 const BOW_KEY = 'longcat-snake-bow';
 const MUSIC_KEY = 'longcat-snake-music';
+const MASTER_VOL_KEY = 'longcat-snake-master-volume';
+const MUSIC_VOL_KEY = 'longcat-snake-music-volume';
+const SFX_VOL_KEY = 'longcat-snake-sfx-volume';
 const VIB_KEY = 'longcat-snake-vibration';
 const DAILY_KEY = 'longcat-snake-daily';
 const STREAK_KEY = 'longcat-snake-streak';
@@ -309,6 +312,57 @@ export function loadMusic() {
 export function saveMusic(on) {
   try {
     localStorage.setItem(MUSIC_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadMasterVolume() {
+  try {
+    const v = Number(localStorage.getItem(MASTER_VOL_KEY));
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function saveMasterVolume(value) {
+  try {
+    localStorage.setItem(MASTER_VOL_KEY, String(value));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadMusicVolume() {
+  try {
+    const v = Number(localStorage.getItem(MUSIC_VOL_KEY));
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5;
+  } catch {
+    return 0.5;
+  }
+}
+
+export function saveMusicVolume(value) {
+  try {
+    localStorage.setItem(MUSIC_VOL_KEY, String(value));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadSfxVolume() {
+  try {
+    const v = Number(localStorage.getItem(SFX_VOL_KEY));
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.8;
+  } catch {
+    return 0.8;
+  }
+}
+
+export function saveSfxVolume(value) {
+  try {
+    localStorage.setItem(SFX_VOL_KEY, String(value));
   } catch {
     /* ignore */
   }
