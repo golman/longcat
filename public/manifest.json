@@ -1,0 +1,17 @@
+{
+  "name": "Longcat Snake",
+  "short_name": "Longcat",
+  "description": "Классическая «Змейка», только вместо змеи — самый длинный кот.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4ecdc",
+  "theme_color": "#f4ecdc",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+]
+}

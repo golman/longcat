@@ -1405,6 +1405,13 @@ document.addEventListener('visibilitychange', () => {
 // Последний шанс сохранить забег перед закрытием или перезагрузкой вкладки.
 window.addEventListener('pagehide', persistRun);
 
+// Регистрация service worker для офлайн-режима (PWA).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 /* ---------- Boot ---------- */
 
 setRunningCheck(() => game.state === 'running');
