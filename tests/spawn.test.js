@@ -69,7 +69,7 @@ test('спавн возвращает null, если свободных клет
 });
 
 test('случайное число 0 выбирает первую свободную клетку, почти 1 — последнюю', () => {
-  const state = { cols: 4, rows: 1, segments: [{ x: 1, y: 0 }, { x: 2, y: 0 }] };
+  const state = { cols: 4, rows: 1, segments: [{ x: 1, y: 0 }] };
   const cells = freeCells(state);
   assert.deepEqual(pickFreeCell(state, () => 0), cells[0]);
   assert.deepEqual(pickFreeCell(state, () => 0.999999), cells[cells.length - 1]);

@@ -97,9 +97,64 @@ export function freeCells({
   return cells;
 }
 
+/**
+ * Свободные клетки, достижимые от головы кота обходом по свободным клеткам.
+ * Нужно, чтобы еда и предметы не появлялись в зонах, отрезанных хвостом или вещами.
+ */
+export function reachableCells({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+} = {}) {
+  const blocked = new Set();
+  const mark = (p) => {
+    if (p) blocked.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  obstacles.forEach(mark);
+  movers.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+
+  const head = segments[0];
+  if (!head) return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood });
+
+  const visited = new Set();
+  const queue = [head];
+  visited.add(head.y * cols + head.x);
+  const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const d of dirs) {
+      const nx = cur.x + d.x;
+      const ny = cur.y + d.y;
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+      const key = ny * cols + nx;
+      if (blocked.has(key) || visited.has(key)) continue;
+      visited.add(key);
+      queue.push({ x: nx, y: ny });
+    }
+  }
+  return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter((c) =>
+    visited.has(c.y * cols + c.x),
+  );
+}
+
+/** Проверка, достижима ли клетка от головы кота. */
+export function isReachable(state, cell) {
+  if (!cell) return false;
+  return reachableCells(state).some((c) => c.x === cell.x && c.y === cell.y);
+}
+
 /** Случайная свободная клетка или null, если поле заполнено. */
 export function pickFreeCell(state, random = Math.random) {
-  const cells = freeCells(state);
+  const cells = reachableCells(state);
   if (cells.length === 0) return null;
   const index = Math.min(cells.length - 1, Math.max(0, Math.floor(random() * cells.length)));
   return { ...cells[index] };
@@ -175,7 +230,7 @@ export function spawnObstacle({
       maze &&
         ((c.x === maze.passage.x && c.y === maze.passage.y) || (c.x === maze.gate.x && c.y === maze.gate.y)),
     );
-  const cells = freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
+  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
     (c) => (!head || Math.max(Math.abs(c.x - head.x), Math.abs(c.y - head.y)) > 2) && !isMazeWay(c),
   );
   if (cells.length === 0) return null;
@@ -312,7 +367,7 @@ export function spawnMover({
   random = Math.random,
 } = {}) {
   const head = segments[0];
-  const cells = freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
+  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
     (c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 5,
   );
   if (cells.length === 0) return null;
