@@ -30,6 +30,7 @@ function sampleGame(overrides = {}) {
     specialRemaining: 4000,
     specialStreak: 1,
     slowRemaining: 2000,
+    shield: false,
     goldenRemaining: 3000,
     goldenStreak: 2,
     score: 40,
