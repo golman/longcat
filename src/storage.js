@@ -107,6 +107,24 @@ export function loadBow() {
   }
 }
 
+const CONTROL_KEY = 'longcat-snake-control';
+export function loadControlMode() {
+  try {
+    const saved = localStorage.getItem(CONTROL_KEY);
+    return saved === 'swipe' || saved === 'joystick' ? saved : 'joystick';
+  } catch {
+    return 'joystick';
+  }
+}
+
+export function saveControlMode(mode) {
+  try {
+    localStorage.setItem(CONTROL_KEY, mode);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function saveBow(on) {
   try {
     localStorage.setItem(BOW_KEY, on ? 'on' : 'off');

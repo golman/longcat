@@ -73,6 +73,7 @@ import {
   loadAch,
   loadBests,
   loadBow,
+  loadControlMode,
   loadCharacter,
   loadDailyDone,
   loadField,
@@ -87,6 +88,7 @@ import {
   saveAch,
   saveBest,
   saveBow,
+  saveControlMode,
   saveCharacter,
   saveDailyDone,
   saveField,
@@ -1016,6 +1018,12 @@ overlayContent.addEventListener('click', (event) => {
     modeButton.blur();
     return;
   }
+  const controlButton = event.target.closest('[data-control]');
+  if (controlButton) {
+    setControlMode(controlButton.dataset.control);
+    controlButton.blur();
+    return;
+  }
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const action = button.dataset.action;
@@ -1073,6 +1081,16 @@ function setBow(next) {
   saveBow(on);
   syncModePicker(overlayContent, game);
   tone(740, 0, 0.08, { volume: 0.035 });
+}
+
+function setControlMode(next) {
+  if (next !== 'joystick' && next !== 'swipe') return;
+  if (game.state === 'running' || game.state === 'paused') return;
+  if (game.controlMode === next) return;
+  game.controlMode = next;
+  saveControlMode(next);
+  syncModePicker(overlayContent, game);
+  tone(620, 0, 0.08, { volume: 0.035 });
 }
 
 function applySoundUI() {
@@ -1263,13 +1281,75 @@ dpadButtons.forEach((button) => {
   button.addEventListener('contextmenu', (event) => event.preventDefault());
 });
 
-// Swipe control on the board.
+// Виртуальный джойстик на поле: появляется в точке касания и задаёт направление.
+let activeJoystick = null;
+const JOYSTICK_RADIUS = 46;
+
+function createJoystick(clientX, clientY) {
+  const rect = canvasWrap.getBoundingClientRect();
+  const cx = clientX - rect.left;
+  const cy = clientY - rect.top;
+  const base = document.createElement('div');
+  base.className = 'joystick-base';
+  const stick = document.createElement('div');
+  stick.className = 'joystick-stick';
+  base.appendChild(stick);
+  canvasWrap.appendChild(base);
+  base.style.left = cx + 'px';
+  base.style.top = cy + 'px';
+  activeJoystick = { base, stick, origin: { x: cx, y: cy }, pointerId: null };
+}
+
+function removeJoystick() {
+  if (activeJoystick) {
+    activeJoystick.base.remove();
+    activeJoystick = null;
+  }
+}
+
 canvas.addEventListener('pointerdown', (event) => {
   if (game.state !== 'running') return;
-  game.swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  event.preventDefault();
+  if (game.controlMode === 'swipe') {
+    game.swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    return;
+  }
+  removeJoystick();
+  createJoystick(event.clientX, event.clientY);
+  activeJoystick.pointerId = event.pointerId;
+  try {
+    canvas.setPointerCapture(event.pointerId);
+  } catch (e) {
+    // Игнорируем: захват указателя не обязателен.
+  }
+});
+
+window.addEventListener('pointermove', (event) => {
+  if (!activeJoystick || event.pointerId !== activeJoystick.pointerId) return;
+  const rect = canvasWrap.getBoundingClientRect();
+  const x = event.clientX - rect.left - activeJoystick.origin.x;
+  const y = event.clientY - rect.top - activeJoystick.origin.y;
+  const dist = Math.hypot(x, y);
+  const r = Math.min(dist, JOYSTICK_RADIUS);
+  const angle = Math.atan2(y, x);
+  const sx = Math.cos(angle) * r;
+  const sy = Math.sin(angle) * r;
+  activeJoystick.stick.style.transform = 'translate(' + sx + 'px, ' + sy + 'px)';
+  if (dist >= 10) {
+    if (Math.abs(x) > Math.abs(y)) {
+      inputDir(x > 0 ? DIRS.right : DIRS.left);
+    } else {
+      inputDir(y > 0 ? DIRS.down : DIRS.up);
+    }
+  }
 });
 
 window.addEventListener('pointerup', (event) => {
+  if (activeJoystick && event.pointerId === activeJoystick.pointerId) {
+    removeJoystick();
+    return;
+  }
+  // Режим свайпов: завершаем жест и меняем направление.
   const swipe = game.swipeStart;
   if (!swipe || event.pointerId !== swipe.id) return;
   const dx = event.clientX - swipe.x;
@@ -1285,6 +1365,7 @@ window.addEventListener('pointerup', (event) => {
 });
 
 window.addEventListener('pointercancel', () => {
+  removeJoystick();
   game.swipeStart = null;
 });
 
@@ -1303,6 +1384,7 @@ game.mode = loadMode();
 game.field = loadField();
 game.character = loadCharacter();
 game.bow = loadBow();
+game.controlMode = loadControlMode();
 applyFieldSpec(FIELDS[game.field]);
 setupCanvas();
 

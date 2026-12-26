@@ -43,6 +43,11 @@ export function modePickerHTML(g) {
           <button class="mode-btn${g.bow ? ' is-active' : ''}" type="button" data-bow="on" aria-pressed="${g.bow}">С бантиком</button>
         </div>
       </div>
+      <span class="picker-label picker-label--control">Управление</span>
+      <div class="mode-row" role="group" aria-label="Управление">
+        <button class="mode-btn${g.controlMode === 'joystick' ? ' is-active' : ''}" type="button" data-control="joystick" aria-pressed="${g.controlMode === 'joystick'}">Джойстик</button>
+        <button class="mode-btn${g.controlMode === 'swipe' ? ' is-active' : ''}" type="button" data-control="swipe" aria-pressed="${g.controlMode === 'swipe'}">Свайпы</button>
+      </div>
     </div>`;
 }
 
@@ -77,6 +82,11 @@ export function syncModePicker(root, g) {
       btn.setAttribute('aria-pressed', String(on));
     });
   }
+  root.querySelectorAll('[data-control]').forEach((btn) => {
+    const on = btn.dataset.control === g.controlMode;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
 }
 
 export function overlayTemplate(g, type, data = {}) {

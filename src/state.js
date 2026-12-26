@@ -16,6 +16,7 @@ export const game = {
   field: 'normal',
   character: 'cat',
   bow: false,
+  controlMode: 'joystick',
 
   // Рекорды и прогресс
   bests: {},
