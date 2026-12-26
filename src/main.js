@@ -539,6 +539,7 @@ function resetRound() {
   game.specialRemaining = 0;
   game.specialStreak = 0;
   game.slowRemaining = 0;
+  game.shield = false;
   game.timeRemaining = MODES[game.mode].time;
   game.timerText = '';
   game.goldenEaten = 0;
@@ -654,6 +655,7 @@ function continueRun() {
   game.runTime = saved.runTime;
   game.goldenEaten = saved.goldenEaten;
   game.specialEaten = saved.specialEaten;
+  game.shield = Boolean(saved.shield);
   game.goldenCombo = saved.goldenCombo;
   game.fishCombo = saved.fishCombo;
   game.patternSeed = Math.floor(game.rng() * 0x7fffffff);
@@ -761,6 +763,20 @@ function tick() {
     movers: game.movers,
     grows: eats.any,
   });
+  if (reason && game.shield) {
+    game.shield = false;
+    const head = game.segments[0];
+    game.floaters.push({
+      x: (head.x + 0.5) * CELL,
+      y: (head.y + 0.5) * CELL - 30,
+      life: 0,
+      max: 1.2,
+      text: 'Щит!',
+      big: false,
+    });
+    tone(880, 0, 0.12, { volume: 0.05, type: 'sine' });
+    return;
+  }
   if (reason) {
     endRun(reason);
     return;
@@ -816,6 +832,7 @@ function tick() {
       if (specialKind === 'mouse') unlock('first');
       if (specialKind === 'milk') game.slowRemaining = SLOW_TIME;
       if (specialKind === 'catnip') forceGoldenFish();
+      if (specialKind === 'shield') game.shield = true;
     }
     if (eats.food || eats.golden) openMazeGate();
     if (eats.food) {
@@ -851,7 +868,7 @@ function tick() {
         y: (ny + 0.5) * CELL + 16,
         life: 0,
         max: 1.2,
-        text: specialKind === 'mouse' ? 'Мышка!' : specialKind === 'milk' ? 'Замедление' : 'Мята!',
+        text: specialKind === 'mouse' ? 'Мышка!' : specialKind === 'milk' ? 'Замедление' : specialKind === 'shield' ? 'Щит!' : 'Мята!',
         big: false,
       });
     }

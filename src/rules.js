@@ -916,6 +916,7 @@ export function snapshotRun(g) {
     specialEaten: g.specialEaten,
     goldenCombo: g.goldenCombo,
     fishCombo: g.fishCombo,
+    shield: Boolean(g.shield),
   };
 }
 
@@ -1035,6 +1036,7 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     specialEaten: Math.floor(cleanNumber(saved.specialEaten)),
     goldenCombo: Math.floor(cleanNumber(saved.goldenCombo)),
     fishCombo: Math.floor(cleanNumber(saved.fishCombo)),
+    shield: Boolean(saved.shield),
   };
 }
 

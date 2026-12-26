@@ -285,7 +285,7 @@ function drawSpecial(f, t) {
   const bob = Math.sin(t * 3.8 + 1) * 1.7;
   const pulse = 0.5 + 0.5 * Math.sin(t * 4.6);
   const urgent = game.specialRemaining < 1800;
-  const rgb = f.kind === 'mouse' ? '196, 208, 220' : f.kind === 'milk' ? '170, 215, 235' : '132, 210, 148';
+  const rgb = f.kind === 'mouse' ? '196, 208, 220' : f.kind === 'milk' ? '170, 215, 235' : f.kind === 'shield' ? '180, 190, 230' : '132, 210, 148';
 
   // Soft halo.
   const halo = ctx.createRadialGradient(cx, cy, 2, cx, cy, 21);
@@ -380,6 +380,27 @@ function drawSpecial(f, t) {
     ctx.beginPath();
     ctx.ellipse(-2.4, 3, 3.2, 1.1, -0.2, 0, TAU);
     ctx.fill();
+  } else if (f.kind === 'shield') {
+    // Shield badge.
+    ctx.fillStyle = '#dfe4f4';
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.quadraticCurveTo(9, -6, 9, 2);
+    ctx.quadraticCurveTo(9, 9, 0, 12);
+    ctx.quadraticCurveTo(-9, 9, -9, 2);
+    ctx.quadraticCurveTo(-9, -6, 0, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = COLORS.tomato;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-3, 1);
+    ctx.lineTo(0, 4.5);
+    ctx.lineTo(4.5, -2);
+    ctx.stroke();
   } else {
     // Stem.
     ctx.strokeStyle = '#2e7d54';

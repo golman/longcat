@@ -58,6 +58,7 @@ export const game = {
   specialRemaining: 0,
   specialStreak: 0,
   slowRemaining: 0,
+  shield: false,
   goldenFish: null,
   goldenRemaining: 0,
   goldenStreak: 0,
