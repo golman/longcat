@@ -72,6 +72,7 @@ import {
   loadAch,
   loadBests,
   loadBow,
+  loadContrast,
   loadControlMode,
   loadCharacter,
   loadDailyDone,
@@ -90,6 +91,7 @@ import {
   saveAch,
   saveBest,
   saveBow,
+  saveContrast,
   saveControlMode,
   saveCharacter,
   saveDailyDone,
@@ -156,6 +158,7 @@ const pauseBtn = document.getElementById('pauseBtn');
 const soundBtn = document.getElementById('soundBtn');
 const musicBtn = document.getElementById('musicBtn');
 const vibBtn = document.getElementById('vibBtn');
+const contrastBtn = document.getElementById('contrastBtn');
 const bestEl = document.getElementById('bestEl');
 const statsEl = document.getElementById('statsEl');
 const timerStat = document.getElementById('timerStat');
@@ -1061,6 +1064,16 @@ function applyVibrateUI() {
   vibBtn.title = label;
 }
 
+function applyContrastUI() {
+  const on = document.body.classList.contains('theme-contrast');
+  const label = on ? 'Обычная тема' : 'Контрастная тема';
+  if (contrastBtn) {
+    contrastBtn.setAttribute('aria-label', label);
+    contrastBtn.title = label;
+    contrastBtn.classList.toggle('is-active', on);
+  }
+}
+
 /* ---------- Main loop ---------- */
 
 function frame(now) {
@@ -1245,6 +1258,16 @@ vibBtn.addEventListener('click', (event) => {
   if (event.detail > 0) vibBtn.blur();
 });
 
+if (contrastBtn) {
+  contrastBtn.addEventListener('click', (event) => {
+    const on = !document.body.classList.contains('theme-contrast');
+    document.body.classList.toggle('theme-contrast', on);
+    saveContrast(on);
+    applyContrastUI();
+    if (event.detail > 0) contrastBtn.blur();
+  });
+}
+
 dpadButtons.forEach((button) => {
   button.addEventListener('pointerdown', (event) => {
     event.preventDefault();
@@ -1401,6 +1424,8 @@ overlay.inert = true;
 applySoundUI();
 applyMusicUI();
 applyVibrateUI();
+if (loadContrast()) document.body.classList.add('theme-contrast');
+applyContrastUI();
 renderAchievements();
 renderHistory();
 renderHelp();

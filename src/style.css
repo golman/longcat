@@ -1627,3 +1627,22 @@ button {
   flex: 1;
   accent-color: var(--ink, #1f2722);
 }
+
+/* ---------- High-contrast theme ---------- */
+body.theme-contrast {
+  --paper: #ffffff;
+  --paper-light: #ffffff;
+  --ink: #000000;
+  --ink-soft: #000000;
+  --tomato: #b00000;
+  --mustard: #7a5a00;
+  --green: #000000;
+  --green-light: #000000;
+  --line: rgba(0, 0, 0, 0.55);
+  background-image: none;
+  background-color: #ffffff;
+}
+body.theme-contrast .sound-btn.is-active,
+body.theme-contrast .sound-btn {
+  border-color: #000;
+}

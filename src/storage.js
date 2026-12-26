@@ -15,6 +15,7 @@ const MASTER_VOL_KEY = 'longcat-snake-master-volume';
 const MUSIC_VOL_KEY = 'longcat-snake-music-volume';
 const SFX_VOL_KEY = 'longcat-snake-sfx-volume';
 const VIB_KEY = 'longcat-snake-vibration';
+const CONTRAST_KEY = 'longcat-snake-contrast';
 const DAILY_KEY = 'longcat-snake-daily';
 const STREAK_KEY = 'longcat-snake-streak';
 const HISTORY_KEY = 'longcat-snake-history';
@@ -373,6 +374,22 @@ export function loadVibration() {
     return localStorage.getItem(VIB_KEY) !== 'off';
   } catch {
     return true;
+  }
+}
+
+export function loadContrast() {
+  try {
+    return localStorage.getItem(CONTRAST_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function saveContrast(on) {
+  try {
+    localStorage.setItem(CONTRAST_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
   }
 }
 
