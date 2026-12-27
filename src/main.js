@@ -1255,6 +1255,20 @@ function handleClick(event) {
     openPopup('shop');
   } else if (action === 'open-settings') {
     openPopup('settings');
+  } else if (action === 'share') {
+    const text = `Я набрал ${game.score} очков в Longcat Snake! Рекорд: ${game.best}.`;
+    const url = 'https://golman.github.io/longcat/';
+    if (navigator.share) {
+      navigator.share({ title: 'Longcat Snake', text, url }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(`${text} ${url}`).then(() => {
+        button.textContent = 'Скопировано!';
+        setTimeout(() => {
+          button.textContent = 'Поделиться';
+        }, 2000);
+      }).catch(() => {});
+    }
+    button.blur();
   } else if (action === 'close-popup') {
     closePopup();
   } else if (action === 'export-telemetry') {
