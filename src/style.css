@@ -51,6 +51,11 @@ button {
   flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+html, body {
+  overflow-x: hidden;
 }
 
 /* ---------- Header ---------- */
@@ -63,6 +68,8 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
+  overflow-x: hidden;
 }
 
 .brand {
@@ -104,6 +111,9 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
 }
 
 .topbar-tag {
@@ -125,6 +135,7 @@ button {
   align-items: center;
   gap: 8px;
   min-height: 42px;
+  min-width: 0;
   padding: 9px 16px;
   border-radius: 999px;
   border: 2px solid var(--ink);
@@ -135,6 +146,7 @@ button {
   font-weight: 700;
   font-size: 0.68rem;
   letter-spacing: 0.03em;
+  white-space: nowrap;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -1503,6 +1515,11 @@ body.control-buttons .touch-hint {
 
   .topbar-right {
     gap: 8px;
+  }
+
+  .settings-open {
+    padding: 7px 12px;
+    font-size: 0.62rem;
   }
 
   .brand-mark {
