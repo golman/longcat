@@ -1261,7 +1261,28 @@ async function handleClick(event) {
     const url = 'https://golman.github.io/longcat/';
     let file = null;
     try {
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      const pad = Math.max(12, Math.round(canvas.width * 0.08));
+      const out = document.createElement('canvas');
+      out.width = canvas.width + pad * 2;
+      out.height = canvas.height + pad * 2 + Math.round(pad * 1.2);
+      const ctx = out.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, out.width, out.height);
+      grad.addColorStop(0, '#1b4d3f');
+      grad.addColorStop(1, '#0b231d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = '#f4ecdc';
+      ctx.fillRect(pad - 4, pad - 4, canvas.width + 8, canvas.height + 8);
+      ctx.shadowBlur = 0;
+      ctx.drawImage(canvas, pad, pad);
+      ctx.fillStyle = '#fffaf0';
+      ctx.font = `bold ${Math.max(16, Math.round(out.width / 22))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LONGCAT SNAKE', out.width / 2, canvas.height + pad * 2 + Math.round(pad * 0.6));
+      const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
       if (blob) file = new File([blob], 'longcat-score.png', { type: 'image/png' });
     } catch (e) {
       file = null;
