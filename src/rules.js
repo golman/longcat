@@ -152,12 +152,23 @@ export function isReachable(state, cell) {
   return reachableCells(state).some((c) => c.x === cell.x && c.y === cell.y);
 }
 
-/** Случайная свободная клетка или null, если поле заполнено. */
-export function pickFreeCell(state, random = Math.random) {
-  const cells = reachableCells(state);
+function pickFrom(cells, random) {
   if (cells.length === 0) return null;
   const index = Math.min(cells.length - 1, Math.max(0, Math.floor(random() * cells.length)));
   return { ...cells[index] };
+}
+
+/** Случайная свободная клетка или null, если поле заполнено. */
+export function pickFreeCell(state, random = Math.random) {
+  return pickFrom(reachableCells(state), random);
+}
+
+/**
+ * Клетка для рыбки или лакомства: сначала достижимая от головы,
+ * а если такой нет — любая свободная, чтобы на поле всегда была еда.
+ */
+export function pickSpawnCell(state, random = Math.random) {
+  return pickFreeCell(state, random) || pickFrom(freeCells(state), random);
 }
 
 /**

@@ -57,10 +57,10 @@ import {
   openGate,
   passedGate,
   pickDailyTask,
-  pickFreeCell,
   placeMaze,
   queueDirection,
   removeMazeWalls,
+  pickSpawnCell,
   sanitizeSavedRun,
   shieldEscape,
   snapshotRun,
@@ -283,7 +283,7 @@ function unlock(id) {
 /* ---------- Game logic ---------- */
 
 function spawnFood() {
-  return pickFreeCell({
+  return pickSpawnCell({
     cols: game.cols,
     rows: game.rows,
     segments: game.segments,
@@ -295,7 +295,7 @@ function spawnFood() {
 }
 
 function spawnGoldenFish() {
-  return pickFreeCell({
+  return pickSpawnCell({
     cols: game.cols,
     rows: game.rows,
     segments: game.segments,
@@ -307,7 +307,7 @@ function spawnGoldenFish() {
 }
 
 function spawnSpecialFood() {
-  const cell = pickFreeCell({
+  const cell = pickSpawnCell({
     cols: game.cols,
     rows: game.rows,
     segments: game.segments,
@@ -790,6 +790,7 @@ function endRun(reason) {
 }
 
 function tick() {
+  if (!game.food) game.food = spawnFood();
   const head = game.segments[0];
   const nx = head.x + game.direction.x;
   const ny = head.y + game.direction.y;
@@ -909,6 +910,7 @@ function tick() {
       maybeSpawnSpecialFood();
     }
     growWorld();
+    if (!game.food) game.food = spawnFood();
 
     spawnBurst(nx, ny, eats.golden);
     game.floaters.push({
