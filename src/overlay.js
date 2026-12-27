@@ -141,7 +141,7 @@ function shopHTML(g) {
   const tabButtons = tabs
     .map(
       (t) => `
-      <button class="shop-tab${t.id === activeTab.id ? ' is-active' : ''}" type="button" data-shop-tab="${t.id}" aria-pressed="${t.id === activeTab.id}">${t.title}</button>`
+      <button class="shop-tab${t.id === activeTab.id ? ' is-active' : ''}" type="button" role="tab" data-shop-tab="${t.id}" aria-selected="${t.id === activeTab.id}" tabindex="${t.id === activeTab.id ? '0' : '-1'}">${escapeHtml(t.title)}</button>`
     )
     .join('');
   return `

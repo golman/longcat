@@ -1357,6 +1357,41 @@ async function handleClick(event) {
 overlayContent.addEventListener('click', handleClick);
 popupContent.addEventListener('click', handleClick);
 
+popupContent.addEventListener('keydown', (event) => {
+  const tab = event.target.closest('[data-shop-tab]');
+  if (!tab) return;
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+  const tabs = [...popupContent.querySelectorAll('[data-shop-tab]')];
+  const index = tabs.indexOf(tab);
+  if (index < 0) return;
+  const nextIndex = event.key === 'ArrowRight'
+    ? (index + 1) % tabs.length
+    : (index - 1 + tabs.length) % tabs.length;
+  game.shopTab = tabs[nextIndex].dataset.shopTab;
+  openPopup('shop');
+  requestAnimationFrame(() => {
+    const nextTab = popupContent.querySelector(`[data-shop-tab="${game.shopTab}"]`);
+    if (nextTab) nextTab.focus();
+  });
+  event.preventDefault();
+});
+
+popupContent.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab') return;
+  const focusables = [...popupContent.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.disabled && el.offsetParent !== null);
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    last.focus();
+    event.preventDefault();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    first.focus();
+    event.preventDefault();
+  }
+});
+
 /* ---------- Settings ---------- */
 
 function setMode(next) {
