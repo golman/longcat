@@ -1332,6 +1332,7 @@ function frame(now) {
           food: game.food,
           goldenFish: game.goldenFish,
           specialFood: game.specialFood,
+          random: game.rng,
         });
       }
     }

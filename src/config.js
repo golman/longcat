@@ -32,6 +32,8 @@ export const GATE_KIND = 'gate';
 export const MOVER_MIN_EATEN = 5;
 export const MOVER_SPAWN_GAP = 7;
 export const MOVER_STEP_MS = 620;
+// Шанс самопроизвольно повернуть на свободном перекрёстке.
+export const MOVER_TURN_CHANCE = 0.35;
 // Бонус за пройденный уровень.
 export const LEVEL_BONUS = 25;
 

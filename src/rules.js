@@ -18,6 +18,7 @@ import {
   MOVER_MIN_EATEN,
   MOVER_SPAWN_GAP,
   MOVER_STEP_MS,
+  MOVER_TURN_CHANCE,
   OBSTACLE_GROW_EVERY,
   OBSTACLE_TYPES,
   POINTS,
@@ -399,12 +400,13 @@ export function spawnMover({
 }
 
 /**
- * Один шаг пылесоса. В кота, вещи, предметы и других пылесосов он не въезжает:
- * если путь занят, разворачивается или ждёт. Возвращает новый объект пылесоса.
+ * Один шаг пылесоса. Он ездит по полю, поворачивает на свободных перекрёстках
+ * и у препятствий, а если все пути заняты — разворачивается или ждёт.
+ * В кота, вещи, предметы и других пылесосов не въезжает. Возвращает новый объект.
  */
 export function stepMover(
   mover,
-  { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null } = {},
+  { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null, random = Math.random } = {},
 ) {
   const blocked = new Set();
   const mark = (p) => {
@@ -419,18 +421,35 @@ export function stepMover(
   mark(goldenFish);
   mark(specialFood);
   const can = (x, y) => x >= 0 && x < cols && y >= 0 && y < rows && !blocked.has(y * cols + x);
+  const free = (dir) => can(mover.x + dir.x, mover.y + dir.y);
 
-  const fx = mover.x + mover.dx;
-  const fy = mover.y + mover.dy;
-  if (can(fx, fy)) {
-    return { ...mover, px: mover.x, py: mover.y, x: fx, y: fy, acc: 0 };
+  const forward = { x: mover.dx, y: mover.dy };
+  const turns = [
+    { x: -mover.dy || 0, y: mover.dx || 0 },
+    { x: mover.dy || 0, y: -mover.dx || 0 },
+  ].filter(free);
+  const pickTurn = () => turns[Math.min(turns.length - 1, Math.floor(random() * turns.length))];
+  const reverse = { x: -mover.dx || 0, y: -mover.dy || 0 };
+
+  let next = null;
+  if (free(forward)) {
+    next = turns.length > 0 && random() < MOVER_TURN_CHANCE ? pickTurn() : forward;
+  } else if (turns.length > 0) {
+    next = pickTurn();
+  } else if (free(reverse)) {
+    next = reverse;
   }
-  const rx = mover.x - mover.dx;
-  const ry = mover.y - mover.dy;
-  if (can(rx, ry)) {
-    return { ...mover, px: mover.x, py: mover.y, x: rx, y: ry, dx: -mover.dx, dy: -mover.dy, acc: 0 };
-  }
-  return { ...mover, px: mover.x, py: mover.y, acc: 0 };
+  if (!next) return { ...mover, px: mover.x, py: mover.y, acc: 0 };
+  return {
+    ...mover,
+    px: mover.x,
+    py: mover.y,
+    x: mover.x + next.x,
+    y: mover.y + next.y,
+    dx: next.x,
+    dy: next.y,
+    acc: 0,
+  };
 }
 
 /* ---------- Уровни и цели ---------- */

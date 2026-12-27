@@ -226,7 +226,7 @@ test('пылесосу негде встать на тесном поле', () =
 
 test('пылесос едет вперёд по свободной клетке', () => {
   const mover = { x: 5, y: 5, px: 5, py: 5, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
-  const next = stepMover(mover, { cols: 10, rows: 10 });
+  const next = stepMover(mover, { cols: 10, rows: 10, random: () => 0.99 });
   assert.equal(next.x, 6);
   assert.equal(next.y, 5);
   assert.equal(next.px, 5);
@@ -235,41 +235,62 @@ test('пылесос едет вперёд по свободной клетке'
   assert.equal(next.acc, 0);
 });
 
-test('пылесос разворачивается у стены', () => {
+test('пылесос поворачивает на перекрёстке', () => {
+  const mover = { x: 5, y: 5, px: 5, py: 5, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
+  const next = stepMover(mover, { cols: 10, rows: 10, random: () => 0 });
+  assert.equal(next.x, 5);
+  assert.equal(next.y, 6);
+  assert.equal(next.dx, 0);
+  assert.equal(next.dy, 1);
+});
+
+test('пылесос поворачивает у стены, а не едет назад по той же линии', () => {
   const mover = { x: 9, y: 5, px: 8, py: 5, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
-  const next = stepMover(mover, { cols: 10, rows: 10 });
-  assert.equal(next.x, 8);
-  assert.equal(next.dx, -1);
+  const next = stepMover(mover, { cols: 10, rows: 10, random: () => 0 });
+  assert.equal(next.x, 9);
+  assert.equal(next.y, 6);
+  assert.equal(next.dx, 0);
+  assert.equal(Math.abs(next.dy), 1);
 });
 
 test('пылесос не въезжает в кота, вещи и предметы', () => {
   const base = { x: 5, y: 5, px: 5, py: 5, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
-  // Кот впереди — пылесос разворачивается.
-  const snakeAhead = stepMover(base, { cols: 10, rows: 10, segments: [{ x: 6, y: 5 }] });
-  assert.equal(snakeAhead.x, 4);
-  assert.equal(snakeAhead.dx, -1);
+  // Кот впереди — пылесос поворачивает.
+  const snakeAhead = stepMover(base, { cols: 10, rows: 10, segments: [{ x: 6, y: 5 }], random: () => 0 });
+  assert.equal(snakeAhead.x, 5);
+  assert.equal(snakeAhead.y, 6);
   assert.notDeepEqual({ x: snakeAhead.x, y: snakeAhead.y }, { x: 6, y: 5 });
 
-  // Вещь впереди — тоже разворот.
-  const obstacleAhead = stepMover(base, { cols: 10, rows: 10, obstacles: [{ x: 6, y: 5 }] });
-  assert.equal(obstacleAhead.x, 4);
-  assert.equal(obstacleAhead.dx, -1);
+  // Вещь впереди — тоже поворот.
+  const obstacleAhead = stepMover(base, { cols: 10, rows: 10, obstacles: [{ x: 6, y: 5 }], random: () => 0 });
+  assert.equal(obstacleAhead.x, 5);
+  assert.equal(obstacleAhead.y, 6);
 
-  // Предмет впереди — тоже разворот.
-  const foodAhead = stepMover(base, { cols: 10, rows: 10, food: { x: 6, y: 5 } });
-  assert.equal(foodAhead.x, 4);
-  assert.equal(foodAhead.dx, -1);
+  // Предмет впереди — тоже поворот.
+  const foodAhead = stepMover(base, { cols: 10, rows: 10, food: { x: 6, y: 5 }, random: () => 0 });
+  assert.equal(foodAhead.x, 5);
+  assert.equal(foodAhead.y, 6);
+
+  // Впереди и по бокам занято — разворачивается.
+  const boxed = [
+    { x: 6, y: 5 },
+    { x: 5, y: 4 },
+    { x: 5, y: 6 },
+  ];
+  const reverse = stepMover(base, { cols: 10, rows: 10, obstacles: boxed, random: () => 0 });
+  assert.equal(reverse.x, 4);
+  assert.equal(reverse.dx, -1);
 });
 
 test('зажатый пылесос ждёт на месте', () => {
-  const mover = { x: 1, y: 1, px: 1, py: 1, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
+  const mover = { x: 1, y: 0, px: 1, py: 0, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
   const walls = [
-    { x: 2, y: 1 },
-    { x: 0, y: 1 },
+    { x: 2, y: 0 },
+    { x: 0, y: 0 },
   ];
-  const next = stepMover(mover, { cols: 5, rows: 5, obstacles: walls });
+  const next = stepMover(mover, { cols: 5, rows: 1, obstacles: walls, random: () => 0 });
   assert.equal(next.x, 1);
-  assert.equal(next.y, 1);
+  assert.equal(next.y, 0);
   assert.equal(next.px, 1);
   assert.equal(next.acc, 0);
 });
