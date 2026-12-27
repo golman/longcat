@@ -8,7 +8,6 @@ import './style.css';
    ============================================================ */
 
 import {
-  ACHIEVEMENTS,
   BASE_INTERVAL,
   CELL,
   CHARACTERS,
@@ -31,7 +30,6 @@ import { createRng } from './rng.js';
 import { joystickDirection, swipeDirection } from './touch.js';
 import { updateTimerUI, updateDailyUI, updateUI, uiHooks } from './ui.js';
 import {
-  achievementProgress,
   addRunToHistory,
   coinsForRun,
   collisionReason,
@@ -42,7 +40,6 @@ import {
   currentStreak,
   eatReward,
   eatsAt,
-  formatRunDate,
   goldenLifetime,
   goldenSpawnRules,
   hasBow,
@@ -133,7 +130,6 @@ import {
   setMusicVolume,
   setSfxVolume,
   duckMusic,
-  soundAchievement,
   soundCoins,
   soundCrash,
   soundDaily,
@@ -157,34 +153,33 @@ import {
 } from './audio.js';
 import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from './render.js';
 import { overlayTemplate, popupTemplate, syncModePicker } from './overlay.js';
-import { helpHTML } from './help.js';
 import { markTipSeen, tipFor } from './tips.js';
-import { escapeHtml } from './escape.js';
 import { getLang, setLang, loadLang, saveLang } from './i18n.js';
 import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
 
 /* ---------- DOM ---------- */
 
-const canvas = document.getElementById('game');
-const canvasWrap = document.getElementById('canvasWrap');
-const overlay = document.getElementById('overlay');
-const overlayContent = document.getElementById('overlayContent');
-const popup = document.getElementById('popup');
-const popupContent = document.getElementById('popupContent');
-const pauseBtn = document.getElementById('pauseBtn');
-const settingsBtn = document.getElementById('settingsBtn');
-const shopBtn = document.getElementById('shopBtn');
-const installBtn = document.getElementById('installBtn');
-const touchHint = document.getElementById('touchHint');
-const coachTip = document.getElementById('coachTip');
-const bestEl = document.getElementById('bestEl');
-const achList = document.getElementById('achList');
-const achCount = document.getElementById('achCount');
-const historyList = document.getElementById('historyList');
-const helpGroups = document.getElementById('helpGroups');
-const dpadButtons = [...document.querySelectorAll('.dpad-btn')];
-const infoTabs = [...document.querySelectorAll('[data-info-tab]')];
-const infoPanels = [...document.querySelectorAll('[data-info-panel]')];
+import {
+  canvas,
+  canvasWrap,
+  overlay,
+  overlayContent,
+  popup,
+  popupContent,
+  pauseBtn,
+  settingsBtn,
+  shopBtn,
+  installBtn,
+  touchHint,
+  coachTip,
+  bestEl,
+  dpadButtons,
+  infoTabs,
+  infoPanels,
+} from './dom.js';
+import { renderAchievements, updateAchievementsUI, unlock } from './achievements-ui.js';
+import { renderHelp } from './help-ui.js';
+import { renderHistory } from './history-ui.js';
 
 initRender(canvas);
 
@@ -197,90 +192,6 @@ function setupCanvas() {
 }
 
 window.addEventListener('resize', setupCanvas);
-
-/* ---------- Achievements UI ---------- */
-
-function renderAchievements() {
-  achList.innerHTML = ACHIEVEMENTS.map(
-    (a) =>
-      `<li class="ach" data-ach="${a.id}"><span class="ach-mark" aria-hidden="true"></span><div><strong>${escapeHtml(a.name)}</strong><span>${escapeHtml(a.desc)}</span><em class="ach-progress" data-progress="${a.id}"></em></div></li>`,
-  ).join('');
-  updateAchievementsUI();
-}
-
-function achievementState() {
-  return {
-    eaten: game.eaten,
-    goldenEaten: game.goldenEaten,
-    tasted: game.achState.tasted,
-    length: game.segments.length,
-    mode: game.mode,
-    score: game.score,
-    dailyDone: game.dailyDone,
-    streak: currentStreak(game.streak, todayKey()),
-    bestAtStart: game.bestAtStart,
-    fishCombo: game.fishCombo,
-    goldenCombo: game.goldenCombo,
-  };
-}
-
-function updateAchievementsUI() {
-  const state = achievementState();
-  achList.querySelectorAll('.ach').forEach((item) => {
-    const id = item.dataset.ach;
-    const open = game.achState.unlocked.includes(id);
-    item.classList.toggle('is-open', open);
-    const progress = item.querySelector('.ach-progress');
-    if (progress) {
-      if (open) {
-        progress.textContent = '✓';
-      } else {
-        const p = achievementProgress(id, state);
-        progress.textContent = `${p.current}/${p.target}`;
-      }
-    }
-  });
-  achCount.textContent = `${game.achState.unlocked.length} / ${ACHIEVEMENTS.length}`;
-}
-
-function renderHelp() {
-  if (helpGroups) helpGroups.innerHTML = helpHTML();
-}
-
-function renderHistory() {
-  if (!historyList) return;
-  if (game.history.length === 0) {
-    historyList.innerHTML = '<li class="history-empty">Пока нет завершённых забегов.</li>';
-    return;
-  }
-  historyList.innerHTML = game.history
-    .map((run) => {
-      const modeName = MODES[run.mode] ? MODES[run.mode].name : run.mode;
-      return `<li class="history-item"><span class="history-mode">${escapeHtml(modeName)}</span><strong class="history-score">${run.score}</strong><span class="history-meta">длина ${run.length} · рыбок ${run.eaten} · ${escapeHtml(formatRunDate(run.date))}</span></li>`;
-    })
-    .join('');
-}
-
-function unlock(id) {
-  if (game.achState.unlocked.includes(id)) return;
-  const ach = ACHIEVEMENTS.find((a) => a.id === id);
-  if (!ach) return;
-  game.achState.unlocked.push(id);
-  saveAch(game.achState);
-  if (game.segments.length > 0) {
-    const head = game.segments[0];
-    game.floaters.push({
-      x: (head.x + 0.5) * CELL,
-      y: (head.y + 0.5) * CELL - 52,
-      life: 0,
-      max: 1.6,
-      text: `Достижение: ${ach.name}`,
-      big: false,
-    });
-  }
-  soundAchievement();
-  updateAchievementsUI();
-}
 
 /* ---------- Game logic ---------- */
 
