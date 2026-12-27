@@ -47,7 +47,7 @@ export { characterColors, patternMarks, pandaSections, pandaSpots } from './rule
 export { legAnchors } from './rules/legs.js';
 
 /* ---------- Бантик кота ---------- */
-export { hasBow, initialBow } from './rules/bow.js';
+export { hasBow } from './rules/bow.js';
 
 /* ---------- Незавершённый забег ---------- */
 export { snapshotRun, sanitizeSavedRun } from './rules/saved-run.js';

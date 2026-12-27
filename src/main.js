@@ -46,7 +46,6 @@ import {
   goldenLifetime,
   goldenSpawnRules,
   hasGoldenLure,
-  initialBow,
   intervalAfterEat,
   isLevelComplete,
   levelGoal,
@@ -1851,7 +1850,7 @@ setRunningCheck(() => game.state === 'running');
 game.mode = loadMode();
 game.field = loadField();
 game.character = loadCharacter();
-game.bow = initialBow(game.character, loadBow());
+game.bow = hasBow(game.character, loadBow());
 game.controlMode = loadControlMode();
 game.rng = game.mode === 'daily' ? createRng(dailySeed()) : createRng();
 applyFieldSpec(FIELDS[game.field]);
