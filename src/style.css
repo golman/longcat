@@ -20,6 +20,10 @@ html {
   min-width: 320px;
 }
 
+html, body {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -1996,7 +2000,7 @@ body.control-buttons .touch-hint {
   display: flex;
   align-items: center;
   gap: 8px;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .shop-preview {

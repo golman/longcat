@@ -89,11 +89,9 @@ function shopHTML(g) {
     } else {
       action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">Надеть</button>`;
     }
-    const preview = item.character
-      ? '<span class="shop-preview shop-preview--perk">герой</span>'
-      : item.perk
-        ? '<span class="shop-preview shop-preview--perk">бонус</span>'
-        : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
+    const preview = item.character || item.perk
+      ? ''
+      : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
     return `
       <div class="shop-item${active ? ' is-active' : ''}">
         <div class="shop-item__info">
@@ -106,7 +104,7 @@ function shopHTML(g) {
   const defaultCharacter = `
     <div class="shop-item${g.character === 'cat' ? ' is-active' : ''}">
       <div class="shop-item__info">
-        <div class="shop-item__head"><strong>Кот</strong><span class="shop-preview shop-preview--perk">герой</span></div>
+        <div class="shop-item__head"><strong>Кот</strong></div>
         <span>Тот самый длинный кот.</span>
       </div>
       ${g.character === 'cat' ? '<span class="shop-owned">Выбран ✓</span>' : '<button class="btn btn--primary" type="button" data-select-character="cat">Выбрать</button>'}
