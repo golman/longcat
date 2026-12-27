@@ -7,6 +7,8 @@ import {
   BASE_INTERVAL,
   CELL,
   CHARACTERS,
+  COINS_PER_POINT,
+  COINS_RUN_BASE,
   DAILY_TASKS,
   FIELDS,
   GATE_KIND,
@@ -35,6 +37,14 @@ import {
   SLOW_FACTOR,
   SPEED_STEP,
 } from './config.js';
+
+/* ---------- Монеты ---------- */
+
+/** Сколько монет приносит забег с таким счётом. */
+export function coinsForRun(score = 0) {
+  const safe = Number.isFinite(score) ? Math.max(0, score) : 0;
+  return Math.max(1, Math.floor(COINS_RUN_BASE + safe * COINS_PER_POINT));
+}
 
 /* ---------- Золотая приманка ---------- */
 

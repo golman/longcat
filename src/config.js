@@ -41,6 +41,9 @@ export const MOVER_STEP_MS = 620;
 export const MOVER_TURN_CHANCE = 0.35;
 // Бонус за пройденный уровень.
 export const LEVEL_BONUS = 25;
+// Монеты за забег: небольшая награда за участие и монета за каждое очко.
+export const COINS_RUN_BASE = 50;
+export const COINS_PER_POINT = 1;
 
 // Цели уровней по кругу. После восьмого уровня круг повторяется сложнее.
 // step — на сколько растёт цель за каждый следующий круг (0 — цель не меняется).

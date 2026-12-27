@@ -33,6 +33,7 @@ import { updateTimerUI, updateDailyUI, updateUI, updateLevelUI, uiHooks } from '
 import {
   achievementProgress,
   addRunToHistory,
+  coinsForRun,
   collisionReason,
   comboAfterFish,
   comboAfterFishMiss,
@@ -780,10 +781,10 @@ function endRun(reason) {
     soundCrash();
   }
 
-  updateUI();
   // Награда монетами за забег.
-  game.coins += Math.max(1, Math.floor(game.score / 10));
+  game.coins += coinsForRun(game.score);
   saveCoins(game.coins);
+  updateUI();
   recordEvent('run_end', {
     mode: game.mode,
     score: game.score,
