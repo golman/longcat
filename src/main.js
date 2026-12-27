@@ -173,6 +173,7 @@ const popup = document.getElementById('popup');
 const popupContent = document.getElementById('popupContent');
 const pauseBtn = document.getElementById('pauseBtn');
 const settingsBtn = document.getElementById('settingsBtn');
+const installBtn = document.getElementById('installBtn');
 const touchHint = document.getElementById('touchHint');
 const coachTip = document.getElementById('coachTip');
 const bestEl = document.getElementById('bestEl');
@@ -1584,6 +1585,30 @@ if (settingsBtn) {
     if (event.detail > 0) settingsBtn.blur();
   });
 }
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installBtn) installBtn.hidden = false;
+});
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try {
+      await deferredInstallPrompt.userChoice;
+    } catch (e) {
+      /* ignore */
+    }
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
+}
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installBtn) installBtn.hidden = true;
+});
 
 infoTabs.forEach((tab) => {
   tab.addEventListener('click', () => {

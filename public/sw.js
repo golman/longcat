@@ -1,4 +1,4 @@
-const CACHE = 'longcat-v1';
+const CACHE = 'longcat-v2';
 const ASSETS = ['./', './index.html', './favicon.svg', './manifest.json'];
 
 self.addEventListener('install', (event) => {
