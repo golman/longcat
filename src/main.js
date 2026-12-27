@@ -45,6 +45,7 @@ import {
   formatRunDate,
   goldenLifetime,
   goldenSpawnRules,
+  hasBow,
   hasGoldenLure,
   intervalAfterEat,
   isLevelComplete,
