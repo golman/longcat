@@ -1316,6 +1316,10 @@ html, body {
 
 /* ---------- D-pad ---------- */
 
+button {
+  touch-action: manipulation;
+}
+
 .dpad {
   display: none;
   grid-template-columns: repeat(3, 60px);
