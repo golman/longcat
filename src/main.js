@@ -135,6 +135,7 @@ import {
   setSfxVolume,
   duckMusic,
   soundAchievement,
+  soundCoins,
   soundCrash,
   soundDaily,
   soundEat,
@@ -142,7 +143,9 @@ import {
   soundGoldenAppear,
   soundLevelUp,
   soundPause,
+  soundRecord,
   soundResume,
+  soundShield,
   soundSpecial,
   soundSpecialAppear,
   soundStart,
@@ -821,6 +824,7 @@ function endRun(reason) {
   game.coins += coinsForRun(game.score);
   saveCoins(game.coins);
   updateUI();
+  soundCoins();
   recordEvent('run_end', {
     mode: game.mode,
     score: game.score,
@@ -834,6 +838,7 @@ function endRun(reason) {
   game.savedRun = null;
   clearSavedRun();
   const isRecord = game.score > 0 && game.score > game.bestAtStart;
+  if (isRecord) soundRecord();
   game.history = addRunToHistory(
     game.history,
     { mode: game.mode, score: game.score, length: game.segments.length, eaten: game.eaten },
@@ -897,7 +902,7 @@ function tick() {
       text: 'Щит!',
       big: false,
     });
-    tone(880, 0, 0.12, { volume: 0.05, type: 'sine' });
+    soundShield();
     persistRun();
     return;
   }
@@ -1000,6 +1005,8 @@ function tick() {
 
     if (eats.golden) {
       soundGolden();
+    } else if (specialKind === 'shield') {
+      soundShield();
     } else if (specialKind) {
       soundSpecial(specialKind);
     } else {

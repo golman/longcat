@@ -65,7 +65,7 @@ export function setVibrationOn(value) {
 
 export function vibrate(pattern) {
   if (!vibrationOn) return;
-  if (typeof navigator.vibrate !== 'function') return;
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
   try {
     navigator.vibrate(pattern);
   } catch {
@@ -173,6 +173,7 @@ export function stopMusic() {
 }
 
 export function getAudioCtx() {
+  if (typeof window === 'undefined') return null;
   if (!soundOn) return null;
   if (!audioCtx) {
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -323,3 +324,32 @@ export function soundWin() {
   });
   tone(1319, 0.45, 0.35, { volume: 0.04, type: 'sine' });
 }
+
+// --- Звуки пункта 6: щит, монеты, новый рекорд ---
+
+export function soundShield() {
+  vibrate(18);
+  tone(880, 0, 0.12, { volume: 0.05, type: 'sine' });
+  tone(1175, 0.1, 0.14, { volume: 0.045, type: 'sine' });
+}
+
+export function soundCoins() {
+  vibrate(10);
+  tone(988, 0, 0.08, { volume: 0.045 });
+  tone(1319, 0.08, 0.1, { volume: 0.045 });
+  tone(1568, 0.18, 0.14, { type: 'sine', volume: 0.04 });
+}
+
+export function soundRecord() {
+  vibrate([20, 30, 60]);
+  [523, 659, 784, 1047, 1319].forEach((freq, index) => {
+    tone(freq, index * 0.08, 0.16, { volume: 0.05 });
+  });
+  tone(1568, 0.42, 0.4, { type: 'sine', volume: 0.04 });
+}
+
+// Алиасы для совместимости с возможными именами.
+export const soundCoin = soundCoins;
+export const soundNewRecord = soundRecord;
+export const soundBite = soundEat;
+export const soundHit = soundCrash;
