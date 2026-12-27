@@ -393,6 +393,7 @@ html, body {
 }
 
 .canvas-wrap {
+  contain: layout paint;
   position: relative;
   aspect-ratio: 1 / 1;
   border-radius: 20px;
