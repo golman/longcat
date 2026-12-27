@@ -200,6 +200,18 @@ export const MODES = {
     speedUp: true,
     time: 58000,
   },
+  survival: {
+    name: 'Выживание',
+    hint: '90 секунд без права на ошибку. Скорость растёт!',
+    speedUp: true,
+    time: 90000,
+  },
+  sprint: {
+    name: 'Спринт',
+    hint: '30 секунд — максимум очков. Скорость растёт!',
+    speedUp: true,
+    time: 30000,
+  },
   calm: {
     name: 'Спокойный',
     hint: 'Скорость не растёт и нет пылесосов — можно думать.',
