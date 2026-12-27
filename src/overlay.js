@@ -24,10 +24,12 @@ export function volumeHTML() {
 
 export function motionHTML(g) {
   return `
-    <label class="volume-row motion-row">
-      <input type="checkbox" data-reduce-motion ${g.reduceMotionPref ? 'checked' : ''}>
-      Меньше движения
-    </label>`;
+    <div class="volume-panel motion-panel">
+      <label class="volume-row motion-row">
+        <input type="checkbox" data-reduce-motion ${g.reduceMotionPref ? 'checked' : ''}>
+        Меньше движения
+      </label>
+    </div>`;
 }
 
 export function modePickerHTML(g) {
