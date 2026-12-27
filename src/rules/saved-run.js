@@ -65,6 +65,19 @@ export function snapshotRun(g) {
     goldenCombo: g.goldenCombo,
     fishCombo: g.fishCombo,
     shield: Boolean(g.shield),
+    ...(g.boss
+      ? {
+          boss: {
+            head: { x: g.boss.head.x, y: g.boss.head.y, px: g.boss.head.px, py: g.boss.head.py },
+            tail: { x: g.boss.tail.x, y: g.boss.tail.y, px: g.boss.tail.px, py: g.boss.tail.py },
+            dx: g.boss.dx,
+            dy: g.boss.dy,
+            stepMs: g.boss.stepMs,
+            acc: g.boss.acc,
+            seed: cleanNumber(g.boss.seed, 0, 1),
+          },
+        }
+      : {}),
   };
 }
 
@@ -149,6 +162,38 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
         }
       : null;
 
+  const bossDir = (b) => isUnitDir({ x: b.dx, y: b.dy });
+  const boss =
+    saved.mode === 'boss' && saved.boss && typeof saved.boss === 'object' && inBoard(saved.boss.head) && inBoard(saved.boss.tail)
+      ? {
+          head: {
+            x: saved.boss.head.x,
+            y: saved.boss.head.y,
+            px: inBoard({ x: saved.boss.head.px, y: saved.boss.head.py })
+              ? saved.boss.head.px
+              : saved.boss.head.x,
+            py: inBoard({ x: saved.boss.head.px, y: saved.boss.head.py })
+              ? saved.boss.head.py
+              : saved.boss.head.y,
+          },
+          tail: {
+            x: saved.boss.tail.x,
+            y: saved.boss.tail.y,
+            px: inBoard({ x: saved.boss.tail.px, y: saved.boss.tail.py })
+              ? saved.boss.tail.px
+              : saved.boss.tail.x,
+            py: inBoard({ x: saved.boss.tail.px, y: saved.boss.tail.py })
+              ? saved.boss.tail.py
+              : saved.boss.tail.y,
+          },
+          dx: bossDir(saved.boss) ? saved.boss.dx : 0,
+          dy: bossDir(saved.boss) ? saved.boss.dy : 0,
+          stepMs: Math.min(3000, Math.max(100, cleanNumber(saved.boss.stepMs, 800))),
+          acc: cleanNumber(saved.boss.acc, 0, 3000),
+          seed: cleanNumber(saved.boss.seed, 0, 1),
+        }
+      : null;
+
   const timeMax = modes[saved.mode].time || 0;
   const interval = Math.min(BASE_INTERVAL, Math.max(MIN_INTERVAL, cleanNumber(saved.interval, BASE_INTERVAL)));
 
@@ -185,5 +230,6 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     goldenCombo: Math.floor(cleanNumber(saved.goldenCombo)),
     fishCombo: Math.floor(cleanNumber(saved.fishCombo)),
     shield: Boolean(saved.shield),
+    boss,
   };
 }

@@ -22,6 +22,7 @@ import { applyFieldSpec, game } from './state.js';import { createRng } from './r
   sanitizeSavedRun,
   stepInterval,
   stepMover,
+  stepBoss,
 } from './rules.js';
 import {
   clearAllProgress,
@@ -575,6 +576,24 @@ function frame(now) {
       mover.acc += dt * 1000;
       if (mover.acc >= mover.stepMs) {
         game.movers[i] = stepMover(mover, {
+          cols: game.cols,
+          rows: game.rows,
+          segments: game.segments,
+          obstacles: game.obstacles,
+          movers: game.movers,
+          food: game.food,
+          goldenFish: game.goldenFish,
+          specialFood: game.specialFood,
+          random: game.rng,
+        });
+      }
+    }
+
+    // Босс преследует кота в режиме «Босс».
+    if (game.boss) {
+      game.boss.acc += dt * 1000;
+      if (game.boss.acc >= game.boss.stepMs) {
+        game.boss = stepBoss(game.boss, {
           cols: game.cols,
           rows: game.rows,
           segments: game.segments,

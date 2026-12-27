@@ -47,6 +47,7 @@ import { applyFieldSpec, game } from './state.js';import { updateDailyUI, update
   removeMazeWalls,
   pickSpawnCell,
   shieldEscape,
+  spawnBoss,
   snapshotRun,
   spawnMover,
   spawnObstacle,
@@ -104,6 +105,7 @@ import { setupCanvas } from './canvas-setup.js';import { showCoachTip, hideCoach
     movers: game.movers,
     goldenFish: game.goldenFish,
     specialFood: game.specialFood,
+    boss: game.boss,
   }, game.rng);
 }
 
@@ -116,6 +118,7 @@ export function spawnGoldenFish() {
     movers: game.movers,
     food: game.food,
     specialFood: game.specialFood,
+    boss: game.boss,
   }, game.rng);
 }
 
@@ -128,6 +131,7 @@ export function spawnSpecialFood() {
     movers: game.movers,
     food: game.food,
     goldenFish: game.goldenFish,
+    boss: game.boss,
   }, game.rng);
   if (!cell) return null;
   const kind = SPECIAL_TYPES[Math.floor(game.rng() * SPECIAL_TYPES.length)];
@@ -217,6 +221,7 @@ export function beginLevel() {
     food: game.food,
     goldenFish: game.goldenFish,
     specialFood: game.specialFood,
+    boss: game.boss,
   });
   if (!layout) {
     // Если стена не помещается, уровень засчитывается без лабиринта.
@@ -319,6 +324,7 @@ export function growWorld() {
       goldenFish: game.goldenFish,
       specialFood: game.specialFood,
       maze: game.maze,
+      boss: game.boss,
       random: game.rng,
     });
     if (!item) break;
@@ -336,6 +342,7 @@ export function growWorld() {
       food: game.food,
       goldenFish: game.goldenFish,
       specialFood: game.specialFood,
+      boss: game.boss,
       random: game.rng,
     });
     if (!mover) break;
@@ -422,6 +429,7 @@ export function resetRound() {
   canvasWrap.classList.remove('is-shaking');
   game.obstacles = [];
   game.movers = [];
+  game.boss = null;
   game.maze = null;
   game.mazePassed = false;
   game.level = 1;
@@ -429,6 +437,19 @@ export function resetRound() {
   game.levelGolden = 0;
   game.levelSpecial = 0;
   game.food = spawnFood();
+  if (game.mode === 'boss') {
+    game.boss = spawnBoss({
+      cols: game.cols,
+      rows: game.rows,
+      segments: game.segments,
+      obstacles: game.obstacles,
+      movers: game.movers,
+      food: game.food,
+      goldenFish: game.goldenFish,
+      specialFood: game.specialFood,
+      random: game.rng,
+    });
+  }
   beginLevel();
 }
 
@@ -504,6 +525,17 @@ export function continueRun() {
     ...(o.maze ? { maze: true } : {}),
   }));
   game.movers = saved.movers.map((m) => ({ ...m }));
+  game.boss = saved.boss
+    ? {
+        head: { ...saved.boss.head },
+        tail: { ...saved.boss.tail },
+        dx: saved.boss.dx,
+        dy: saved.boss.dy,
+        stepMs: saved.boss.stepMs,
+        acc: saved.boss.acc,
+        seed: saved.boss.seed,
+      }
+    : null;
   game.level = saved.level;
   game.levelFish = saved.levelFish;
   game.levelGolden = saved.levelGolden;
@@ -647,15 +679,21 @@ export function tick() {
     specialFood: game.specialFood,
   });
 
-  const reason = collisionReason({
-    segments: game.segments,
-    direction: game.direction,
-    cols: game.cols,
-    rows: game.rows,
-    obstacles: game.obstacles,
-    movers: game.movers,
-    grows: eats.any,
-  });
+  const bossHit =
+    Boolean(game.boss) &&
+    ((nx === game.boss.head.x && ny === game.boss.head.y) ||
+      (nx === game.boss.tail.x && ny === game.boss.tail.y));
+  const reason = bossHit
+    ? 'obstacle'
+    : collisionReason({
+        segments: game.segments,
+        direction: game.direction,
+        cols: game.cols,
+        rows: game.rows,
+        obstacles: game.obstacles,
+        movers: game.movers,
+        grows: eats.any,
+      });
   if (reason && game.shield) {
     const escape = shieldEscape({
       segments: game.segments,
@@ -665,6 +703,7 @@ export function tick() {
       rows: game.rows,
       obstacles: game.obstacles,
       movers: game.movers,
+      boss: game.boss,
     });
     if (!escape) {
       endRun(reason);
@@ -759,6 +798,23 @@ export function tick() {
       maybeSpawnSpecialFood();
     }
     growWorld();
+    if (game.mode === 'boss' && game.boss && game.eaten > 0 && game.eaten % 3 === 0) {
+      game.boss.stepMs = Math.max(400, game.boss.stepMs - 100);
+      const item = spawnObstacle({
+        cols: game.cols,
+        rows: game.rows,
+        segments: game.segments,
+        obstacles: game.obstacles,
+        movers: game.movers,
+        food: game.food,
+        goldenFish: game.goldenFish,
+        specialFood: game.specialFood,
+        maze: game.maze,
+        boss: game.boss,
+        random: game.rng,
+      });
+      if (item) game.obstacles.push(item);
+    }
     if (!game.food) game.food = spawnFood();
 
     spawnBurst(nx, ny, eats.golden);
@@ -818,6 +874,12 @@ export function tick() {
       saveRecords(game.records);
     }
 
+    if (game.mode === 'boss' && game.eaten >= 13) {
+      unlock('boss');
+      updateUI();
+      endRun('won');
+      return;
+    }
     if (game.segments.length >= game.cols * game.rows) {
       updateUI();
       endRun('won');

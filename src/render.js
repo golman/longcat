@@ -806,6 +806,47 @@ function drawObstacles(t) {
     else drawYarn(cx, cy, o.seed);
   }
   for (const m of game.movers) drawMover(m, t);
+  if (game.boss) drawBoss(game.boss);
+}
+
+/** Босс: две клетки, красный, с короной на голове. */
+function drawBoss(b) {
+  const k = Math.max(0, Math.min(1, b.acc / b.stepMs));
+  const headCx = (b.head.px + (b.head.x - b.head.px) * k + 0.5) * CELL;
+  const headCy = (b.head.py + (b.head.y - b.head.py) * k + 0.5) * CELL;
+  const tailCx = (b.tail.px + (b.tail.x - b.tail.px) * k + 0.5) * CELL;
+  const tailCy = (b.tail.py + (b.tail.y - b.tail.py) * k + 0.5) * CELL;
+  for (const [cx, cy] of [[headCx, headCy], [tailCx, tailCy]]) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
+    ctx.beginPath();
+    ctx.ellipse(0, 10.5, 12, 3.6, 0, 0, TAU);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, TAU);
+    ctx.fillStyle = '#c0392b';
+    ctx.fill();
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(headCx, headCy - 14);
+  ctx.fillStyle = '#f4b63f';
+  ctx.beginPath();
+  ctx.moveTo(-8, 4);
+  ctx.lineTo(-5, -6);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(5, -6);
+  ctx.lineTo(8, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
 }
 
 /**

@@ -44,6 +44,8 @@ export function achievementProgress(id, state = {}) {
       return { current: Math.min(5, n(state.goldenEaten)), target: 5 };
     case 'survivor60':
       return { current: Math.min(60, Math.floor(n(state.runTime) / 1000)), target: 60 };
+    case 'boss':
+      return { current: state.mode === 'boss' ? Math.min(13, n(state.eaten)) : 0, target: 13 };
     default:
       return { current: 0, target: 1 };
   }

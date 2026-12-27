@@ -19,6 +19,7 @@ function sampleGame(overrides = {}) {
     food: { x: 12, y: 4 },
     obstacles: [{ x: 2, y: 2, kind: 'box', seed: 0.5 }],
     movers: [],
+    boss: null,
     level: 1,
     levelFish: 0,
     levelGolden: 0,

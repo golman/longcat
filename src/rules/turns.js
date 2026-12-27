@@ -47,10 +47,12 @@ export function takeQueuedTurn(queue, direction) {
  * Если все пути заняты вещами или пылесосами, щит ломает ближайшую помеху.
  * Возвращает { direction, queue, remove } или null, если выхода нет.
  */
-export function shieldEscape({ segments, direction, queue = [], cols, rows, obstacles = [], movers = [] }) {
+export function shieldEscape({ segments, direction, queue = [], cols, rows, obstacles = [], movers = [], boss = null }) {
   const head = segments[0];
+  const bossCells = boss ? [boss.head, boss.tail].filter(Boolean) : [];
+  const allObstacles = [...obstacles, ...bossCells];
   const collides = (dir) =>
-    collisionReason({ segments, direction: dir, cols, rows, obstacles, movers, grows: false });
+    collisionReason({ segments, direction: dir, cols, rows, obstacles: allObstacles, movers, grows: false });
   const queued = takeQueuedTurn(queue, direction);
   const turns = [
     { x: -direction.y, y: direction.x },
@@ -73,6 +75,8 @@ export function shieldEscape({ segments, direction, queue = [], cols, rows, obst
     if (collides(dir) !== 'obstacle') continue;
     const x = head.x + dir.x;
     const y = head.y + dir.y;
+    const isBoss = bossCells.some((c) => c.x === x && c.y === y);
+    if (isBoss) continue;
     const blocked = obstacles.some((o) => o.x === x && o.y === y) || movers.some((m) => m.x === x && m.y === y);
     if (blocked) return { direction: dir, queue: queued.queue, remove: { x, y } };
   }

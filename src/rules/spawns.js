@@ -21,6 +21,7 @@ export function freeCells({
   food = null,
   goldenFish = null,
   specialFood = null,
+  boss = null,
 } = {}) {
   const occupied = new Set();
   const mark = (p) => {
@@ -32,6 +33,11 @@ export function freeCells({
   mark(food);
   mark(goldenFish);
   mark(specialFood);
+  if (boss) {
+    mark(boss.head || boss);
+    if (boss.tail) mark(boss.tail);
+    if (Array.isArray(boss.cells)) boss.cells.forEach(mark);
+  }
   const cells = [];
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
@@ -54,6 +60,7 @@ export function reachableCells({
   food = null,
   goldenFish = null,
   specialFood = null,
+  boss = null,
 } = {}) {
   const blocked = new Set();
   const mark = (p) => {
@@ -65,6 +72,11 @@ export function reachableCells({
   mark(food);
   mark(goldenFish);
   mark(specialFood);
+  if (boss) {
+    mark(boss.head || boss);
+    if (boss.tail) mark(boss.tail);
+    if (Array.isArray(boss.cells)) boss.cells.forEach(mark);
+  }
 
   const head = segments[0];
   if (!head) return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood });
@@ -200,6 +212,7 @@ export function spawnObstacle({
   goldenFish = null,
   specialFood = null,
   maze = null,
+  boss = null,
   kinds = OBSTACLE_TYPES,
   random = Math.random,
 } = {}) {
@@ -210,7 +223,7 @@ export function spawnObstacle({
       maze &&
         ((c.x === maze.passage.x && c.y === maze.passage.y) || (c.x === maze.gate.x && c.y === maze.gate.y)),
     );
-  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
+  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood, boss }).filter(
     (c) => (!head || Math.max(Math.abs(c.x - head.x), Math.abs(c.y - head.y)) > 2) && !isMazeWay(c),
   );
   const cell = pickNotAtEdge(cells, cols, rows, random);
@@ -235,6 +248,7 @@ export function placeMaze({
   food = null,
   goldenFish = null,
   specialFood = null,
+  boss = null,
   random = Math.random,
 } = {}) {
   const blocked = new Set();
@@ -246,6 +260,10 @@ export function placeMaze({
   mark(food);
   mark(goldenFish);
   mark(specialFood);
+  if (boss) {
+    mark(boss.head || boss);
+    if (boss.tail) mark(boss.tail);
+  }
   const taken = new Set(obstacles.map((o) => o.y * cols + o.x));
 
   const snakeRows = new Set(segments.map((s) => s.y));
@@ -350,11 +368,12 @@ export function spawnMover({
   food = null,
   goldenFish = null,
   specialFood = null,
+  boss = null,
   stepMs = MOVER_STEP_MS,
   random = Math.random,
 } = {}) {
   const head = segments[0];
-  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
+  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood, boss }).filter(
     (c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 5,
   );
   const cell = pickNotAtEdge(cells, cols, rows, random);
@@ -423,6 +442,113 @@ export function stepMover(
     y: mover.y + next.y,
     dx: next.x,
     dy: next.y,
+    acc: 0,
+  };
+}
+
+/* ---------- Босс: крупная движущаяся помеха из двух клеток ---------- */
+
+export function spawnBoss({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+  boss = null,
+  random = Math.random,
+} = {}) {
+  const head = segments[0];
+  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood, boss }).filter(
+    (c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 6,
+  );
+  const headCell = pickNotAtEdge(cells, cols, rows, random);
+  if (!headCell) return null;
+  const occupied = new Set();
+  const mark = (p) => {
+    if (p) occupied.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  obstacles.forEach(mark);
+  movers.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  mark(headCell);
+  const neighbors = [
+    { x: headCell.x + 1, y: headCell.y },
+    { x: headCell.x - 1, y: headCell.y },
+    { x: headCell.x, y: headCell.y + 1 },
+    { x: headCell.x, y: headCell.y - 1 },
+  ];
+  const tailCandidates = neighbors.filter(
+    (n) => n.x >= 0 && n.x < cols && n.y >= 0 && n.y < rows && !occupied.has(n.y * cols + n.x),
+  );
+  if (tailCandidates.length === 0) return null;
+  const tailCell = tailCandidates[Math.min(tailCandidates.length - 1, Math.floor(random() * tailCandidates.length))];
+  const dir = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }][
+    Math.min(3, Math.floor(random() * 4))
+  ];
+  return {
+    head: { x: headCell.x, y: headCell.y, px: headCell.x, py: headCell.y },
+    tail: { x: tailCell.x, y: tailCell.y, px: tailCell.x, py: tailCell.y },
+    dx: dir.x,
+    dy: dir.y,
+    stepMs: 800,
+    acc: 0,
+    seed: random(),
+  };
+}
+
+export function stepBoss(
+  boss,
+  { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null } = {},
+) {
+  if (!boss) return boss;
+  const target = segments[0];
+  const blocked = new Set();
+  const mark = (p) => {
+    if (p) blocked.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  obstacles.forEach(mark);
+  movers.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  // хвост босса освобождается на этом шаге — не блокируем его.
+  const can = (x, y) => x >= 0 && x < cols && y >= 0 && y < rows && !blocked.has(y * cols + x);
+  const dx = target ? target.x - boss.head.x : 0;
+  const dy = target ? target.y - boss.head.y : 0;
+  const dirs = [];
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    if (dx !== 0) dirs.push({ x: Math.sign(dx), y: 0 });
+    if (dy !== 0) dirs.push({ x: 0, y: Math.sign(dy) });
+  } else {
+    if (dy !== 0) dirs.push({ x: 0, y: Math.sign(dy) });
+    if (dx !== 0) dirs.push({ x: Math.sign(dx), y: 0 });
+  }
+  const all = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+  for (const d of all) {
+    if (!dirs.some((dd) => dd.x === d.x && dd.y === d.y)) dirs.push(d);
+  }
+  let chosen = null;
+  for (const d of dirs) {
+    const nx = boss.head.x + d.x;
+    const ny = boss.head.y + d.y;
+    if (!can(nx, ny)) continue;
+    chosen = d;
+    break;
+  }
+  if (!chosen) return { ...boss, acc: 0 };
+  return {
+    ...boss,
+    head: { x: boss.head.x + chosen.x, y: boss.head.y + chosen.y, px: boss.head.x, py: boss.head.y },
+    tail: { x: boss.head.x, y: boss.head.y, px: boss.tail.x, py: boss.tail.y },
+    dx: chosen.x,
+    dy: chosen.y,
     acc: 0,
   };
 }
