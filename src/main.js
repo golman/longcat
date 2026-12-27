@@ -974,3 +974,11 @@ requestAnimationFrame((now) => {
   game.lastTime = now;
   requestAnimationFrame(frame);
 });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {
+      /* service worker is optional */
+    });
+  });
+}
