@@ -1,10 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { FIELDS } from '../src/config.js';
 import { spawnMover, spawnObstacle, pickSpawnCell } from '../src/rules.js';
 
 function inside(cell, cols, rows, margin) {
   return cell.x >= margin && cell.y >= margin && cell.x < cols - margin && cell.y < rows - margin;
+}
+
+function seeded(seed = 1) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value * 1664525 + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
 }
 
 test('рыбка появляется не у края поля', () => {
@@ -45,5 +54,39 @@ test('вещь и пылесос тоже появляются не у края 
     const mover = spawnMover({ ...base, random: () => roll });
     assert.ok(mover);
     assert.ok(inside(mover, 12, 12, 2), `пылесос у края: ${mover.x},${mover.y}`);
+  }
+});
+
+test('на маленьком и большом поле вещи и пылесосы не встают вплотную к стенам', () => {
+  for (const field of [FIELDS.small, FIELDS.large]) {
+    const { cols, rows } = field;
+    const hx = Math.max(3, Math.floor(cols * 0.3));
+    const hy = Math.floor(rows / 2);
+    const segments = [
+      { x: hx, y: hy },
+      { x: hx - 1, y: hy },
+      { x: hx - 2, y: hy },
+      { x: hx - 3, y: hy },
+    ];
+    for (let run = 1; run <= 30; run++) {
+      const random = seeded(run * 97 + cols);
+      const state = {
+        cols,
+        rows,
+        segments,
+        obstacles: [],
+        movers: [],
+        food: { x: Math.floor(cols / 2), y: 2 },
+      };
+      const obstacle = spawnObstacle({ ...state, random });
+      assert.ok(obstacle, `${field.name}: вещь не нашлась`);
+      assert.ok(
+        inside(obstacle, cols, rows, 2),
+        `${field.name}: вещь у стены ${obstacle.x},${obstacle.y}`,
+      );
+      const mover = spawnMover({ ...state, random });
+      assert.ok(mover, `${field.name}: пылесос не нашёлся`);
+      assert.ok(inside(mover, cols, rows, 2), `${field.name}: пылесос у стены ${mover.x},${mover.y}`);
+    }
   }
 });
