@@ -104,10 +104,13 @@ function shopHTML(g) {
     } else {
       action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">Надеть</button>`;
     }
+    const preview = item.perk
+      ? '<span class="shop-preview shop-preview--perk">бонус</span>'
+      : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
     return `
       <div class="shop-item${active ? ' is-active' : ''}">
         <div class="shop-item__info">
-          <strong>${item.name}</strong>
+          <div class="shop-item__head"><strong>${item.name}</strong>${preview}</div>
           <span>${item.desc}</span>
         </div>
         ${action}

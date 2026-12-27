@@ -1931,6 +1931,36 @@ body.control-buttons .touch-hint {
   color: rgba(255, 250, 240, 0.7);
 }
 
+.shop-item__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.shop-preview {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 250, 240, 0.5);
+  vertical-align: middle;
+}
+
+.shop-preview--gold { background: #f4b63f; }
+.shop-preview--crown { background: #ffd45e; }
+.shop-preview--neon { background: #5cffb0; }
+.shop-preview--perk {
+  width: auto;
+  height: auto;
+  border: none;
+  background: none;
+  font-size: 0.55rem;
+  color: #ffd45e;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 .shop-item .btn {
   min-height: 38px;
   padding: 8px 14px;

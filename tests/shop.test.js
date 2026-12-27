@@ -19,4 +19,5 @@ test('в магазине есть постоянные бонусы, а не т
   assert.ok(perks.length >= 2);
   assert.ok(perks.some((item) => item.id === 'start_shield'));
   assert.ok(perks.some((item) => item.id === 'golden_lure'));
+  assert.ok(perks.some((item) => item.id === 'double_points'));
 });

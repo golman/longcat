@@ -210,9 +210,10 @@ export const KEY_DIRS = {
 export const SPEED_WORDS = ['спокойная', 'бодрая', 'шустрая', 'кошачья', 'ураганная'];
 
 export const SHOP_ITEMS = [
-  { id: 'trail_gold', name: 'Золотой след', desc: 'Хвост оставляет золотые искорки.', cost: 600 },
-  { id: 'hat_crown', name: 'Корона', desc: 'Кот носит корону.', cost: 1400 },
-  { id: 'theme_neon', name: 'Неон', desc: 'Яркая неоновая раскраска.', cost: 2400 },
+  { id: 'trail_gold', name: 'Золотой след', desc: 'Хвост оставляет золотые искорки.', cost: 600, preview: 'gold' },
+  { id: 'hat_crown', name: 'Корона', desc: 'Кот носит корону.', cost: 1400, preview: 'crown' },
+  { id: 'theme_neon', name: 'Неон', desc: 'Яркая неоновая раскраска.', cost: 2400, preview: 'neon' },
   { id: 'start_shield', name: 'Щит на старте', desc: 'Каждый новый забег начинается со щитом.', cost: 3200, perk: true },
   { id: 'golden_lure', name: 'Золотая приманка', desc: 'Золотая рыбка появляется чаще, живёт дольше и светится кольцом приманки.', cost: 4200, perk: true },
+  { id: 'double_points', name: 'Двойной счёт', desc: 'За каждую рыбку и лакомство начисляется вдвое больше очков.', cost: 3600, perk: true },
 ];

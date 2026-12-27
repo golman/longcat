@@ -470,7 +470,8 @@ function completeLevel() {
     game.obstacles = removeMazeWalls(game.obstacles).filter((o) => o.kind !== GATE_KIND);
     game.maze = null;
   }
-  game.score += LEVEL_BONUS;
+  const levelMult = game.owned.includes('double_points') ? 2 : 1;
+  game.score += LEVEL_BONUS * levelMult;
   game.level = passed + 1;
   game.levelFish = 0;
   game.levelGolden = 0;
@@ -926,7 +927,8 @@ function tick() {
       goldenCombo: game.goldenCombo,
       fishCombo: game.fishCombo,
     });
-    game.score += points;
+    const scoreMult = game.owned.includes('double_points') ? 2 : 1;
+    game.score += points * scoreMult;
     game.eaten += 1;
     if (MODES[game.mode].speedUp) {
       game.interval = intervalAfterEat({ interval: game.interval, eaten: game.eaten, speedUp: true });
