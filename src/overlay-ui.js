@@ -1,0 +1,46 @@
+import { game } from './state.js';
+import { overlay, overlayContent } from './dom.js';
+import { overlayTemplate } from './overlay.js';
+
+let lastOverlayFocus = null;
+
+export function showOverlay(type, delay = 0, data = {}) {
+  clearTimeout(game.overlayTimer);
+  const reveal = () => {
+    overlayContent.innerHTML = overlayTemplate(game, type, data);
+    overlay.inert = false;
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'overlayTitle');
+    overlay.classList.add('is-visible');
+    lastOverlayFocus = document.activeElement;
+    const focusTarget = overlayContent.querySelector(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+    else overlay.focus({ preventScroll: true });
+  };
+  if (delay > 0) {
+    game.overlayTimer = setTimeout(reveal, delay);
+  } else {
+    reveal();
+  }
+}
+
+export function hideOverlay() {
+  clearTimeout(game.overlayTimer);
+  overlay.classList.remove('is-visible');
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.removeAttribute('role');
+  overlay.removeAttribute('aria-modal');
+  overlay.removeAttribute('aria-labelledby');
+  overlay.inert = true;
+  if (overlay.contains(document.activeElement)) {
+    document.activeElement.blur();
+  }
+  if (lastOverlayFocus && document.contains(lastOverlayFocus)) {
+    lastOverlayFocus.focus({ preventScroll: true });
+  }
+  lastOverlayFocus = null;
+}

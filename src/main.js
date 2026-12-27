@@ -151,7 +151,7 @@ import {
   vibrate,
 } from './audio.js';
 import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from './render.js';
-import { overlayTemplate, popupTemplate, syncModePicker } from './overlay.js';
+import { popupTemplate, syncModePicker } from './overlay.js';
 import { getLang, setLang, loadLang, saveLang } from './i18n.js';
 import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
 
@@ -174,6 +174,7 @@ import {
   infoTabs,
   infoPanels,
 } from './dom.js';
+import { showOverlay, hideOverlay } from './overlay-ui.js';
 import { setupCanvas } from './canvas-setup.js';
 import { showCoachTip, hideCoachTip } from './coach.js';
 import { renderAchievements, updateAchievementsUI, unlock } from './achievements-ui.js';
@@ -928,32 +929,7 @@ function inputDir(dir) {
 
 /* ---------- Overlay ---------- */
 
-let lastOverlayFocus = null;
 let lastPopupFocus = null;
-
-function showOverlay(type, delay = 0, data = {}) {
-  clearTimeout(game.overlayTimer);
-  const reveal = () => {
-    overlayContent.innerHTML = overlayTemplate(game, type, data);
-    overlay.inert = false;
-    overlay.setAttribute('aria-hidden', 'false');
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-labelledby', 'overlayTitle');
-    overlay.classList.add('is-visible');
-    lastOverlayFocus = document.activeElement;
-    const focusTarget = overlayContent.querySelector(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
-    if (focusTarget) focusTarget.focus({ preventScroll: true });
-    else overlay.focus({ preventScroll: true });
-  };
-  if (delay > 0) {
-    game.overlayTimer = setTimeout(reveal, delay);
-  } else {
-    reveal();
-  }
-}
 
 function openPopup(type) {
   if (game.state === 'running') pauseGame();
@@ -973,23 +949,6 @@ popup.addEventListener('close', () => {
   }
   lastPopupFocus = null;
 });
-
-function hideOverlay() {
-  clearTimeout(game.overlayTimer);
-  overlay.classList.remove('is-visible');
-  overlay.setAttribute('aria-hidden', 'true');
-  overlay.removeAttribute('role');
-  overlay.removeAttribute('aria-modal');
-  overlay.removeAttribute('aria-labelledby');
-  overlay.inert = true;
-  if (overlay.contains(document.activeElement)) {
-    document.activeElement.blur();
-  }
-  if (lastOverlayFocus && document.contains(lastOverlayFocus)) {
-    lastOverlayFocus.focus({ preventScroll: true });
-  }
-  lastOverlayFocus = null;
-}
 
 popupContent.addEventListener('input', (event) => {
   const settingToggle = event.target.closest('[data-toggle]');
