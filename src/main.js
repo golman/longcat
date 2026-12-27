@@ -115,7 +115,6 @@ import {
   saveSavedRun,
   saveSound,
   saveStreak,
-  saveTipsSeen,
   saveVibration,
   todayKey,
 } from './storage.js';
@@ -153,7 +152,6 @@ import {
 } from './audio.js';
 import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from './render.js';
 import { overlayTemplate, popupTemplate, syncModePicker } from './overlay.js';
-import { markTipSeen, tipFor } from './tips.js';
 import { getLang, setLang, loadLang, saveLang } from './i18n.js';
 import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
 
@@ -171,12 +169,13 @@ import {
   shopBtn,
   installBtn,
   touchHint,
-  coachTip,
   bestEl,
   dpadButtons,
   infoTabs,
   infoPanels,
 } from './dom.js';
+import { setupCanvas } from './canvas-setup.js';
+import { showCoachTip, hideCoachTip } from './coach.js';
 import { renderAchievements, updateAchievementsUI, unlock } from './achievements-ui.js';
 import { renderHelp } from './help-ui.js';
 import { renderHistory } from './history-ui.js';
@@ -184,12 +183,6 @@ import { renderHistory } from './history-ui.js';
 initRender(canvas);
 
 /* ---------- Canvas setup ---------- */
-
-function setupCanvas() {
-  game.dpr = Math.min(window.devicePixelRatio || 1, 3);
-  canvas.width = Math.round(game.size * game.dpr);
-  canvas.height = Math.round(game.size * game.dpr);
-}
 
 window.addEventListener('resize', setupCanvas);
 
@@ -270,32 +263,6 @@ function announceGoldenLure(spot) {
     text: 'Золотая приманка!',
     big: false,
   });
-}
-
-let coachTimer = null;
-
-/** Короткая подсказка новичку: каждая показывается один раз. */
-function showCoachTip(id) {
-  const tip = tipFor(id, game.tipsSeen);
-  if (!tip) return;
-  game.tipsSeen = markTipSeen(game.tipsSeen, id);
-  saveTipsSeen(game.tipsSeen);
-  coachTip.textContent = tip.text;
-  coachTip.hidden = false;
-  coachTip.classList.remove('is-visible');
-  void coachTip.offsetWidth;
-  coachTip.classList.add('is-visible');
-  clearTimeout(coachTimer);
-  coachTimer = setTimeout(() => {
-    coachTip.classList.remove('is-visible');
-    coachTip.hidden = true;
-  }, 4500);
-}
-
-function hideCoachTip() {
-  clearTimeout(coachTimer);
-  coachTip.classList.remove('is-visible');
-  coachTip.hidden = true;
 }
 
 function forceGoldenFish() {
