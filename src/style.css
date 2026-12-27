@@ -350,6 +350,11 @@ canvas {
   color: var(--tomato);
 }
 
+.logo-block {
+  display: inline-block;
+  max-width: 100%;
+}
+
 .tagline {
   margin: 12px 0 0;
   font-family: var(--font-display);
