@@ -598,6 +598,26 @@ button {
   text-wrap: balance;
 }
 
+.overlay-motivation {
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 250, 240, 0.14);
+  background: rgba(255, 250, 240, 0.06);
+  max-width: 40ch;
+}
+
+.overlay-motivation .overlay-text {
+  margin: 0;
+  max-width: none;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.overlay-motivation .overlay-text + .overlay-text {
+  margin-top: 6px;
+}
+
 .result-row {
   display: flex;
   justify-content: center;

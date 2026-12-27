@@ -4,6 +4,8 @@
 
 import { CHARACTERS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
 import { getSummary } from './telemetry.js';
+import { dailyValueFor, currentStreak, daysWord } from './rules.js';
+import { todayKey } from './storage.js';
 import {
   getMasterVolume,
   getMusicVolume,
@@ -31,6 +33,19 @@ function volumeHTML() {
 
 function settingsHTML(g) {
   const contrast = document.body.classList.contains('theme-contrast');
+  const dailyProgressValue = g.dailyDone
+    ? g.dailyTask.target
+    : (g.state === 'running' || g.state === 'paused')
+      ? Math.min(g.dailyTask.target, dailyValueFor(g.dailyTask, {
+          score: g.score,
+          eaten: g.eaten,
+          length: g.segments.length,
+          goldenEaten: g.goldenEaten,
+          specialEaten: g.specialEaten,
+          runTime: g.runTime,
+        }))
+      : 0;
+  const dailyStreakValue = currentStreak(g.streak, todayKey());
   const lang = getLang();
   const summary = getSummary();
   return `
@@ -58,6 +73,12 @@ function settingsHTML(g) {
           <button class="mode-btn${lang === 'ru' ? ' is-active' : ''}" type="button" data-lang-choice="ru" aria-pressed="${lang === 'ru'}">RU</button>
           <button class="mode-btn${lang === 'en' ? ' is-active' : ''}" type="button" data-lang-choice="en" aria-pressed="${lang === 'en'}">EN</button>
         </div>
+      </div>
+      <div class="settings-section">
+        <span class="picker-label">Задача дня</span>
+        <p class="mode-hint">${g.dailyTask.text}</p>
+        <p class="mode-hint">Прогресс: ${dailyProgressValue} / ${g.dailyTask.target}${g.dailyDone ? ' ✓' : ''}</p>
+        <p class="mode-hint">Серия: ${dailyStreakValue} ${daysWord(dailyStreakValue)}</p>
       </div>
       <div class="settings-section">
         <span class="picker-label">Данные</span>
@@ -204,6 +225,10 @@ export function overlayTemplate(g, type, data = {}) {
         <div class="overlay-kicker">${PAW_SVG}Забег ждёт</div>
         <h2 class="overlay-title" id="overlayTitle">Кот не доиграл</h2>
         <p class="overlay-text">Незавершённый забег: «${MODES[g.savedRun.mode].name}», ${g.savedRun.score} очков. Продолжи с того же места или начни новый.</p>
+        <div class="overlay-motivation">
+          <p class="overlay-text overlay-motivation__record">Лучший счёт: ${g.best} очков. Рекорды: классика ${g.bests.classic}, без спешки ${g.bests.relax}, на время ${g.bests.timed}; самая длинная кошка ${g.records.longest}; рыбок за забег ${g.records.mostEaten}.</p>
+          <p class="overlay-text overlay-motivation__daily">Задача дня: ${g.dailyTask.text} — ${g.dailyDone ? 'выполнено' : `0 / ${g.dailyTask.target}`}. Серия: ${currentStreak(g.streak, todayKey())} ${daysWord(currentStreak(g.streak, todayKey()))}.</p>
+        </div>
         <button class="btn btn--primary" type="button" data-action="continue">Продолжить</button>
         <div class="overlay-actions">
           <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
@@ -216,6 +241,10 @@ export function overlayTemplate(g, type, data = {}) {
       <div class="overlay-kicker">${PAW_SVG}Мяу! Пора перекусить</div>
       <h2 class="overlay-title" id="overlayTitle">Кот голоден</h2>
       <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
+      <div class="overlay-motivation">
+        <p class="overlay-text overlay-motivation__record">Лучший счёт: ${g.best} очков. Рекорды: классика ${g.bests.classic}, без спешки ${g.bests.relax}, на время ${g.bests.timed}; самая длинная кошка ${g.records.longest}; рыбок за забег ${g.records.mostEaten}.</p>
+        <p class="overlay-text overlay-motivation__daily">Задача дня: ${g.dailyTask.text} — ${g.dailyDone ? 'выполнено' : `0 / ${g.dailyTask.target}`}. Серия: ${currentStreak(g.streak, todayKey())} ${daysWord(currentStreak(g.streak, todayKey()))}.</p>
+      </div>
       <button class="btn btn--primary" type="button" data-action="start">${t('play')} <span aria-hidden="true">→</span></button>
       <div class="overlay-actions">
         <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
