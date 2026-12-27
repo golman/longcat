@@ -131,25 +131,24 @@ function shopHTML(g) {
       </div>
       ${g.character === 'cat' ? '<span class="shop-owned">Выбран ✓</span>' : '<button class="btn btn--primary" type="button" data-select-character="cat">Выбрать</button>'}
     </div>`;
-  const sections = [
-    { title: 'Персонажи', html: defaultCharacter + SHOP_ITEMS.filter((i) => i.character).map(renderItem).join('') },
-    { title: 'Украшения', html: SHOP_ITEMS.filter((i) => !i.character && !i.perk).map(renderItem).join('') },
-    { title: 'Бонусы', html: SHOP_ITEMS.filter((i) => i.perk).map(renderItem).join('') },
-  ].filter((s) => s.html.trim());
-  const groups = sections
+  const tabs = [
+    { id: 'characters', title: 'Персонажи', html: defaultCharacter + SHOP_ITEMS.filter((i) => i.character).map(renderItem).join('') },
+    { id: 'cosmetics', title: 'Украшения', html: SHOP_ITEMS.filter((i) => !i.character && !i.perk).map(renderItem).join('') },
+    { id: 'perks', title: 'Бонусы', html: SHOP_ITEMS.filter((i) => i.perk).map(renderItem).join('') },
+  ];
+  const activeTab = tabs.find((t) => t.id === g.shopTab) || tabs[0];
+  const tabButtons = tabs
     .map(
-      (s) => `
-      <div class="shop-category">
-        <span class="shop-category__title">${s.title}</span>
-        <div class="shop-category__items">${s.html}</div>
-      </div>`
+      (t) => `
+      <button class="shop-tab${t.id === activeTab.id ? ' is-active' : ''}" type="button" data-shop-tab="${t.id}" aria-pressed="${t.id === activeTab.id}">${t.title}</button>`
     )
     .join('');
   return `
     <div class="overlay-kicker">Магазин</div>
     <h2 class="overlay-title" id="popupTitle">Магазин</h2>
     <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.</p>
-    <div class="shop-list">${groups}</div>
+    <div class="shop-tabs" role="tablist">${tabButtons}</div>
+    <div class="shop-list">${activeTab.html}</div>
     <button class="btn btn--ghost" type="button" data-action="close-popup">Закрыть</button>
     <p class="overlay-hint">Esc — закрыть</p>`;
 }

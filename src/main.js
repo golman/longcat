@@ -1265,6 +1265,14 @@ async function handleClick(event) {
     return;
   }
 
+  const shopTabButton = event.target.closest('[data-shop-tab]');
+  if (shopTabButton) {
+    game.shopTab = shopTabButton.dataset.shopTab;
+    openPopup('shop');
+    shopTabButton.blur();
+    return;
+  }
+
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const action = button.dataset.action;
