@@ -708,16 +708,32 @@ window.addEventListener('appinstalled', () => {
   if (installBtn) installBtn.hidden = true;
 });
 
-infoTabs.forEach((tab) => {
+infoTabs.forEach((tab, index) => {
+  tab.tabIndex = index === 0 ? 0 : -1;
   tab.addEventListener('click', () => {
     infoTabs.forEach((other) => {
       const on = other === tab;
       other.classList.toggle('is-active', on);
       other.setAttribute('aria-selected', String(on));
+      other.tabIndex = on ? 0 : -1;
     });
     infoPanels.forEach((panel) => {
       panel.classList.toggle('is-active', panel.dataset.infoPanel === tab.dataset.infoTab);
     });
+  });
+  tab.addEventListener('keydown', (event) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % infoTabs.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + infoTabs.length) % infoTabs.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = infoTabs.length - 1;
+    const nextTab = infoTabs[nextIndex];
+    if (nextTab) {
+      nextTab.focus();
+      nextTab.click();
+    }
   });
 });
 
