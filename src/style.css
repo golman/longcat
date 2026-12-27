@@ -1733,6 +1733,19 @@ body.control-buttons .touch-hint {
   border-color: var(--mustard);
 }
 
+.shop-owned {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(244, 182, 63, 0.6);
+  color: var(--mustard);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .shop-item__info {
   display: flex;
   flex-direction: column;

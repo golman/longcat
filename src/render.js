@@ -263,7 +263,8 @@ function drawFood(f, t, golden = false) {
 
   // Countdown ring for the golden fish.
   if (golden) {
-    const fraction = Math.max(0, Math.min(1, game.goldenRemaining / GOLD_LIFETIME));
+    const lifetime = game.owned.includes('golden_lure') ? GOLD_LIFETIME * 1.5 : GOLD_LIFETIME;
+    const fraction = Math.max(0, Math.min(1, game.goldenRemaining / lifetime));
     const ringRadius = 15.6;
     ctx.lineCap = 'round';
     ctx.beginPath();

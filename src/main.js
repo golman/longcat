@@ -344,15 +344,19 @@ function expireSpecialFood() {
   game.fishCombo = comboAfterFishMiss();
 }
 
+function goldenLifetime() {
+  return game.owned.includes('golden_lure') ? Math.round(GOLD_LIFETIME * 1.5) : GOLD_LIFETIME;
+}
+
 function forceGoldenFish() {
   if (game.goldenFish) {
-    game.goldenRemaining = GOLD_LIFETIME;
+    game.goldenRemaining = goldenLifetime();
     return;
   }
   const spot = spawnGoldenFish();
   if (!spot) return;
   game.goldenFish = spot;
-  game.goldenRemaining = GOLD_LIFETIME;
+  game.goldenRemaining = goldenLifetime();
   game.goldenStreak = 0;
   soundGoldenAppear();
 }
@@ -522,13 +526,17 @@ function growWorld() {
 function maybeSpawnGoldenFish() {
   if (game.goldenFish) return;
   game.goldenStreak += 1;
-  if (game.eaten < GOLD_MIN_EATEN) return;
+  const lure = game.owned.includes('golden_lure');
+  const minEaten = lure ? 1 : GOLD_MIN_EATEN;
+  const chance = lure ? 0.55 : GOLD_CHANCE;
+  const guarantee = lure ? 3 : GOLD_GUARANTEE;
+  if (game.eaten < minEaten) return;
   // A random chance each fish, with a guaranteed appearance after a few tries.
-  if (game.goldenStreak < GOLD_GUARANTEE && game.rng() >= GOLD_CHANCE) return;
+  if (game.goldenStreak < guarantee && game.rng() >= chance) return;
   const spot = spawnGoldenFish();
   if (!spot) return;
   game.goldenFish = spot;
-  game.goldenRemaining = GOLD_LIFETIME;
+  game.goldenRemaining = goldenLifetime();
   game.goldenStreak = 0;
   soundGoldenAppear();
 }
@@ -624,6 +632,7 @@ function startNewRun() {
   game.savedRun = null;
   clearSavedRun();
   resetRound();
+  if (game.owned.includes('start_shield')) game.shield = true;
   hideOverlay();
   game.state = 'running';
   pauseBtn.hidden = false;

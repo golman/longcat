@@ -76,6 +76,8 @@ function shopHTML(g) {
     let action;
     if (!owned) {
       action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" ${g.coins < item.cost ? 'disabled' : ''}>${item.cost} монет</button>`;
+    } else if (item.perk) {
+      action = '<span class="shop-owned">Куплено ✓</span>';
     } else if (active) {
       action = `<button class="btn btn--ghost" type="button" data-equip="${item.id}">Активно ✓</button>`;
     } else {
