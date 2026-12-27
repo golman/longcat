@@ -4,8 +4,15 @@
 
 import { CHARACTERS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
 import { getSummary } from './telemetry.js';
-import { getMasterVolume, getMusicVolume, getSfxVolume } from './audio.js';
-import { t } from './i18n.js';
+import {
+  getMasterVolume,
+  getMusicVolume,
+  getSfxVolume,
+  isSoundOn,
+  isMusicOn,
+  isVibrationOn,
+} from './audio.js';
+import { t, getLang } from './i18n.js';
 
 const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.3" ry="4.4"/><ellipse cx="5.1" cy="10.2" rx="2.2" ry="2.9" transform="rotate(-22 5.1 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.2" ry="3" transform="rotate(-7 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.2" ry="3" transform="rotate(7 14.7 5.9)"/><ellipse cx="18.9" cy="10.2" rx="2.2" ry="2.9" transform="rotate(22 18.9 10.2)"/></svg>`;
 
@@ -22,14 +29,48 @@ export function volumeHTML() {
     </div>`;
 }
 
-export function motionHTML(g) {
+export function soundTogglesHTML() {
   return `
-    <div class="volume-panel motion-panel">
-      <label class="volume-row motion-row">
-        <input type="checkbox" data-reduce-motion ${g.reduceMotionPref ? 'checked' : ''}>
-        Меньше движения
-      </label>
+    <div class="settings-section">
+      <span class="picker-label">Звук и вибрация</span>
+      <div class="toggle-grid">
+        <label class="toggle-row"><input type="checkbox" data-toggle="sound" ${isSoundOn() ? 'checked' : ''}> Звук</label>
+        <label class="toggle-row"><input type="checkbox" data-toggle="music" ${isMusicOn() ? 'checked' : ''}> Музыка</label>
+        <label class="toggle-row"><input type="checkbox" data-toggle="vibration" ${isVibrationOn() ? 'checked' : ''}> Вибрация</label>
+      </div>
+      ${volumeHTML()}
     </div>`;
+}
+
+export function settingsHTML(g) {
+  const contrast = typeof document !== 'undefined' && document.body.classList.contains('theme-contrast');
+  const lang = getLang();
+  return `
+    <div class="overlay-kicker">Настройки</div>
+    <h2 class="overlay-title" id="overlayTitle">Настройки</h2>
+    ${g.state === 'paused' ? '<p class="overlay-hint">Идёт забег: режим, поле и управление можно сменить после него.</p>' : ''}
+    <div class="settings-body">
+      ${modePickerHTML(g)}
+      ${soundTogglesHTML()}
+      <div class="settings-section">
+        <span class="picker-label">Экран и язык</span>
+        <div class="toggle-grid">
+          <label class="toggle-row"><input type="checkbox" data-reduce-motion ${g.reduceMotionPref ? 'checked' : ''}> Меньше движения</label>
+          <label class="toggle-row"><input type="checkbox" data-toggle="contrast" ${contrast ? 'checked' : ''}> Контрастная тема</label>
+        </div>
+        <div class="mode-row" role="group" aria-label="Язык">
+          <button class="mode-btn${lang === 'ru' ? ' is-active' : ''}" type="button" data-lang-choice="ru" aria-pressed="${lang === 'ru'}">RU</button>
+          <button class="mode-btn${lang === 'en' ? ' is-active' : ''}" type="button" data-lang-choice="en" aria-pressed="${lang === 'en'}">EN</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <span class="picker-label">Данные</span>
+        <p class="mode-hint">Телеметрия: ${getSummary().runs} забегов, средний счёт ${getSummary().avgScore}.</p>
+        <button class="btn btn--ghost btn--compact" type="button" data-action="export-telemetry">Экспорт телеметрии</button>
+      </div>
+    </div>
+    <button class="btn btn--ghost" type="button" data-action="close-popup">Готово</button>
+    <p class="overlay-hint">Esc — закрыть</p>`;
 }
 
 export function modePickerHTML(g) {
@@ -73,6 +114,7 @@ export function modePickerHTML(g) {
       <div class="mode-row" role="group" aria-label="Управление">
         <button class="mode-btn${g.controlMode === 'joystick' ? ' is-active' : ''}" type="button" data-control="joystick" aria-pressed="${g.controlMode === 'joystick'}">Джойстик</button>
         <button class="mode-btn${g.controlMode === 'swipe' ? ' is-active' : ''}" type="button" data-control="swipe" aria-pressed="${g.controlMode === 'swipe'}">Свайпы</button>
+        <button class="mode-btn${g.controlMode === 'buttons' ? ' is-active' : ''}" type="button" data-control="buttons" aria-pressed="${g.controlMode === 'buttons'}">Кнопки</button>
       </div>
     </div>`;
 }
@@ -131,25 +173,22 @@ export function overlayTemplate(g, type, data = {}) {
         <h2 class="overlay-title" id="overlayTitle">Кот не доиграл</h2>
         <p class="overlay-text">Незавершённый забег: «${MODES[g.savedRun.mode].name}», ${g.savedRun.score} очков. Продолжи с того же места или начни новый.</p>
         <button class="btn btn--primary" type="button" data-action="continue">Продолжить</button>
-        ${modePickerHTML(g)}
-        ${volumeHTML()}
-        ${motionHTML(g)}
-        <button class="btn btn--ghost" type="button" data-action="shop">Магазин (${g.coins})</button>
-        <button class="btn btn--ghost" type="button" data-action="export-telemetry">Экспорт телеметрии</button>
-        <button class="btn btn--ghost" type="button" data-action="start">${t('newGame')}</button>
+        <div class="overlay-actions">
+          <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
+          <button class="btn btn--ghost" type="button" data-action="open-shop">Магазин (${g.coins})</button>
+          <button class="btn btn--ghost" type="button" data-action="start">${t('newGame')}</button>
+        </div>
         <p class="overlay-hint">Enter — продолжить</p>`;
     }
     return `
       <div class="overlay-kicker">${PAW_SVG}Мяу! Пора перекусить</div>
       <h2 class="overlay-title" id="overlayTitle">Кот голоден</h2>
       <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
-      ${modePickerHTML(g)}
-      ${volumeHTML()}
-      ${motionHTML(g)}
-      <p class="overlay-hint">Телеметрия: ${getSummary().runs} забегов, ср. счёт ${getSummary().avgScore}</p>
-      <button class="btn btn--ghost" type="button" data-action="shop">Магазин (${g.coins})</button>
-      <button class="btn btn--ghost" type="button" data-action="export-telemetry">Экспорт телеметрии</button>
       <button class="btn btn--primary" type="button" data-action="start">${t('play')} <span aria-hidden="true">→</span></button>
+      <div class="overlay-actions">
+        <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
+        <button class="btn btn--ghost" type="button" data-action="open-shop">Магазин (${g.coins})</button>
+      </div>
       <p class="overlay-hint">или нажми Enter</p>`;
   }
 
@@ -160,6 +199,7 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-text">Длинный кот решил прилечь. Рыбки подождут.</p>
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="resume">Продолжить</button>
+        <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
         <button class="btn btn--ghost" type="button" data-action="restart">Начать заново</button>
       </div>
       <p class="overlay-hint">Пробел или P — продолжить</p>`;
@@ -191,8 +231,12 @@ export function overlayTemplate(g, type, data = {}) {
       <h2 class="overlay-title" id="overlayTitle">Магазин</h2>
       <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.</p>
       <div class="shop-list">${items}</div>
-      <button class="btn btn--ghost" type="button" data-action="resume">Закрыть</button>
+      <button class="btn btn--ghost" type="button" data-action="close-popup">Закрыть</button>
       <p class="overlay-hint">Esc — закрыть</p>`;
+  }
+
+  if (type === 'settings') {
+    return settingsHTML(g);
   }
 
   if (type === 'won') {
@@ -201,8 +245,10 @@ export function overlayTemplate(g, type, data = {}) {
       <h2 class="overlay-title" id="overlayTitle">Кот занял всё поле!</h2>
       <p class="overlay-text">Всё поле в коте. Дальше расти уже некуда — только любоваться.</p>
       ${chips}
-      ${modePickerHTML(g)}
-      <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+      <div class="overlay-actions">
+        <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+        <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
+      </div>
       <p class="overlay-hint">Enter — сыграть снова</p>`;
   }
 
@@ -216,8 +262,10 @@ export function overlayTemplate(g, type, data = {}) {
       <h2 class="overlay-title" id="overlayTitle">Время вышло!</h2>
       <p class="overlay-text">${recordText}</p>
       ${chips}
-      ${modePickerHTML(g)}
-      <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+      <div class="overlay-actions">
+        <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+        <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
+      </div>
       <p class="overlay-hint">Enter — сыграть снова</p>`;
   }
 
@@ -226,7 +274,9 @@ export function overlayTemplate(g, type, data = {}) {
     <h2 class="overlay-title" id="overlayTitle">Кот запутался!</h2>
     <p class="overlay-text">${recordText}</p>
     ${chips}
-    ${modePickerHTML(g)}
-    <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+    <div class="overlay-actions">
+      <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+      <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
+    </div>
     <p class="overlay-hint">Enter — сыграть снова</p>`;
 }

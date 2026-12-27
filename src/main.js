@@ -167,11 +167,8 @@ const canvasWrap = document.getElementById('canvasWrap');
 const overlay = document.getElementById('overlay');
 const overlayContent = document.getElementById('overlayContent');
 const pauseBtn = document.getElementById('pauseBtn');
-const soundBtn = document.getElementById('soundBtn');
-const musicBtn = document.getElementById('musicBtn');
-const vibBtn = document.getElementById('vibBtn');
-const contrastBtn = document.getElementById('contrastBtn');
-const langBtn = document.getElementById('langBtn');
+const settingsBtn = document.getElementById('settingsBtn');
+const touchHint = document.getElementById('touchHint');
 const bestEl = document.getElementById('bestEl');
 const statsEl = document.getElementById('statsEl');
 const timerStat = document.getElementById('timerStat');
@@ -186,6 +183,11 @@ const achCount = document.getElementById('achCount');
 const historyList = document.getElementById('historyList');
 const helpGroups = document.getElementById('helpGroups');
 const dpadButtons = [...document.querySelectorAll('.dpad-btn')];
+const infoTabs = [...document.querySelectorAll('[data-info-tab]')];
+const infoPanels = [...document.querySelectorAll('[data-info-panel]')];
+
+let currentOverlay = { type: null, data: {} };
+let popupBack = null;
 
 initRender(canvas);
 
@@ -995,7 +997,13 @@ function inputDir(dir) {
 function showOverlay(type, delay = 0, data = {}) {
   clearTimeout(game.overlayTimer);
   const reveal = () => {
+    currentOverlay = { type, data };
+    if (type !== 'shop' && type !== 'settings') popupBack = null;
     overlayContent.innerHTML = overlayTemplate(game, type, data);
+    overlayContent.classList.toggle('is-settings', type === 'settings');
+    const isPopup = type === 'shop' || type === 'settings';
+    overlay.classList.toggle('is-popup', isPopup);
+    document.body.classList.toggle('popup-open', isPopup);
     overlay.inert = false;
     overlay.setAttribute('aria-hidden', 'false');
     overlay.setAttribute('role', 'dialog');
@@ -1011,9 +1019,32 @@ function showOverlay(type, delay = 0, data = {}) {
   }
 }
 
+function openPopup(type) {
+  if (game.state === 'running') {
+    pauseGame();
+    popupBack = { type: 'paused', data: {} };
+    showOverlay(type);
+    return;
+  }
+  if (currentOverlay.type !== 'shop' && currentOverlay.type !== 'settings') {
+    popupBack = { ...currentOverlay };
+  }
+  showOverlay(type);
+}
+
+function closePopup() {
+  const fallbackType = game.state === 'running' ? 'paused' : game.state;
+  const back = popupBack && popupBack.type ? popupBack : { type: fallbackType, data: {} };
+  popupBack = null;
+  showOverlay(back.type || 'ready', 0, back.data);
+}
+
 function hideOverlay() {
   clearTimeout(game.overlayTimer);
-  overlay.classList.remove('is-visible');
+  currentOverlay = { type: null, data: {} };
+  popupBack = null;
+  overlay.classList.remove('is-visible', 'is-popup');
+  document.body.classList.remove('popup-open');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.removeAttribute('role');
   overlay.removeAttribute('aria-modal');
@@ -1025,6 +1056,38 @@ function hideOverlay() {
 }
 
 overlayContent.addEventListener('input', (event) => {
+  const settingToggle = event.target.closest('[data-toggle]');
+  if (settingToggle) {
+    const kind = settingToggle.dataset.toggle;
+    if (kind === 'sound') {
+      setSoundOn(settingToggle.checked);
+      saveSound(settingToggle.checked);
+      if (settingToggle.checked) {
+        getAudioCtx();
+        if (game.state === 'running') startMusic();
+      } else {
+        stopMusic();
+      }
+    } else if (kind === 'music') {
+      setMusicOn(settingToggle.checked);
+      saveMusic(settingToggle.checked);
+      if (settingToggle.checked) {
+        getAudioCtx();
+        if (game.state === 'running') startMusic();
+      } else {
+        stopMusic();
+      }
+    } else if (kind === 'vibration') {
+      setVibrationOn(settingToggle.checked);
+      saveVibration(settingToggle.checked);
+      if (settingToggle.checked) vibrate(25);
+    } else if (kind === 'contrast') {
+      document.body.classList.toggle('theme-contrast', settingToggle.checked);
+      saveContrast(settingToggle.checked);
+      applyContrastUI();
+    }
+    return;
+  }
   const motionToggle = event.target.closest('[data-reduce-motion]');
   if (motionToggle) {
     game.reduceMotionPref = motionToggle.checked;
@@ -1050,6 +1113,15 @@ overlayContent.addEventListener('input', (event) => {
 });
 
 overlayContent.addEventListener('click', (event) => {
+  const langChoice = event.target.closest('[data-lang-choice]');
+  if (langChoice) {
+    const next = langChoice.dataset.langChoice;
+    setLang(next);
+    saveLang(next);
+    applyLangUI();
+    showOverlay('settings');
+    return;
+  }
   const charButton = event.target.closest('[data-character]');
   if (charButton) {
     setCharacter(charButton.dataset.character);
@@ -1119,8 +1191,12 @@ overlayContent.addEventListener('click', (event) => {
     resumeGame();
   } else if (action === 'continue') {
     continueRun();
-  } else if (action === 'shop') {
-    showOverlay('shop');
+  } else if (action === 'open-shop' || action === 'shop') {
+    openPopup('shop');
+  } else if (action === 'open-settings') {
+    openPopup('settings');
+  } else if (action === 'close-popup') {
+    closePopup();
   } else if (action === 'export-telemetry') {
     const blob = new Blob([telemetryExport()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1180,44 +1256,55 @@ function setBow(next) {
 }
 
 function setControlMode(next) {
-  if (next !== 'joystick' && next !== 'swipe') return;
+  if (next !== 'joystick' && next !== 'swipe' && next !== 'buttons') return;
   if (game.state === 'running' || game.state === 'paused') return;
   if (game.controlMode === next) return;
   game.controlMode = next;
   saveControlMode(next);
+  applyControlUI();
   syncModePicker(overlayContent, game);
   tone(620, 0, 0.08, { volume: 0.035 });
 }
 
+function applyControlUI() {
+  const hints = {
+    joystick: 'Веди пальцем по полю — как джойстиком',
+    swipe: 'Свайпай по полю в нужную сторону',
+    buttons: 'Нажимай кнопки под полем или стрелки клавиатуры',
+  };
+  document.body.classList.toggle('control-buttons', game.controlMode === 'buttons');
+  document.body.classList.toggle('control-swipe', game.controlMode === 'swipe');
+  document.body.classList.toggle('control-joystick', game.controlMode === 'joystick');
+  if (touchHint) touchHint.textContent = hints[game.controlMode] || hints.joystick;
+}
+
+function applyLangUI() {
+  document.documentElement.lang = getLang();
+}
+
 function applySoundUI() {
-  soundBtn.classList.toggle('is-muted', !isSoundOn());
-  const label = isSoundOn() ? 'Выключить звук' : 'Включить звук';
-  soundBtn.setAttribute('aria-label', label);
-  soundBtn.title = label;
+  document.querySelectorAll('[data-toggle="sound"]').forEach((el) => {
+    el.checked = isSoundOn();
+  });
 }
 
 function applyMusicUI() {
-  musicBtn.classList.toggle('is-muted', !isMusicOn());
-  const label = isMusicOn() ? 'Выключить музыку' : 'Включить музыку';
-  musicBtn.setAttribute('aria-label', label);
-  musicBtn.title = label;
+  document.querySelectorAll('[data-toggle="music"]').forEach((el) => {
+    el.checked = isMusicOn();
+  });
 }
 
 function applyVibrateUI() {
-  vibBtn.classList.toggle('is-muted', !isVibrationOn());
-  const label = isVibrationOn() ? 'Выключить вибрацию' : 'Включить вибрацию';
-  vibBtn.setAttribute('aria-label', label);
-  vibBtn.title = label;
+  document.querySelectorAll('[data-toggle="vibration"]').forEach((el) => {
+    el.checked = isVibrationOn();
+  });
 }
 
 function applyContrastUI() {
   const on = document.body.classList.contains('theme-contrast');
-  const label = on ? 'Обычная тема' : 'Контрастная тема';
-  if (contrastBtn) {
-    contrastBtn.setAttribute('aria-label', label);
-    contrastBtn.title = label;
-    contrastBtn.classList.toggle('is-active', on);
-  }
+  document.querySelectorAll('[data-toggle="contrast"]').forEach((el) => {
+    el.checked = on;
+  });
 }
 
 const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -1315,6 +1402,12 @@ window.addEventListener('keydown', (event) => {
     // Let the browser activate a focused button normally.
     if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA') return;
 
+    // In popups Enter should not start a new run.
+    if (currentOverlay.type === 'shop' || currentOverlay.type === 'settings') {
+      if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') event.preventDefault();
+      return;
+    }
+
     if (code === 'Space') event.preventDefault();
 
     if (game.state === 'running') {
@@ -1326,6 +1419,12 @@ window.addEventListener('keydown', (event) => {
     } else {
       startNewRun();
     }
+    return;
+  }
+
+  if (code === 'Escape' && (currentOverlay.type === 'shop' || currentOverlay.type === 'settings')) {
+    event.preventDefault();
+    closePopup();
     return;
   }
 
@@ -1374,66 +1473,25 @@ window.addEventListener('keydown', (event) => {
 
 pauseBtn.addEventListener('click', () => pauseGame());
 
-soundBtn.addEventListener('click', (event) => {
-  setSoundOn(!isSoundOn());
-  saveSound(isSoundOn());
-  applySoundUI();
-  if (isSoundOn()) {
-    getAudioCtx();
-    tone(660, 0, 0.1, { endFreq: 880, volume: 0.045 });
-    if (game.state === 'running') startMusic();
-  } else {
-    stopMusic();
-  }
-  // Mouse users should not keep focus on the sound button.
-  if (event.detail > 0) soundBtn.blur();
-});
-
-musicBtn.addEventListener('click', (event) => {
-  setMusicOn(!isMusicOn());
-  saveMusic(isMusicOn());
-  applyMusicUI();
-  if (isMusicOn()) {
-    getAudioCtx();
-    tone(784, 0, 0.09, { volume: 0.04 });
-    if (game.state === 'running') startMusic();
-  } else {
-    stopMusic();
-  }
-  if (event.detail > 0) musicBtn.blur();
-});
-
-vibBtn.addEventListener('click', (event) => {
-  setVibrationOn(!isVibrationOn());
-  saveVibration(isVibrationOn());
-  applyVibrateUI();
-  if (isVibrationOn()) vibrate(25);
-  if (event.detail > 0) vibBtn.blur();
-});
-
-if (contrastBtn) {
-  contrastBtn.addEventListener('click', (event) => {
-    const on = !document.body.classList.contains('theme-contrast');
-    document.body.classList.toggle('theme-contrast', on);
-    saveContrast(on);
-    applyContrastUI();
-    if (event.detail > 0) contrastBtn.blur();
+if (settingsBtn) {
+  settingsBtn.addEventListener('click', (event) => {
+    openPopup('settings');
+    if (event.detail > 0) settingsBtn.blur();
   });
 }
 
-if (langBtn) {
-  langBtn.addEventListener('click', (event) => {
-    const next = getLang() === 'ru' ? 'en' : 'ru';
-    setLang(next);
-    saveLang(next);
-    langBtn.textContent = next === 'ru' ? 'RU' : 'EN';
-    // Re-render overlay to apply language.
-    if (game.state === 'ready' || game.state === 'paused' || game.state === 'over' || game.state === 'won' || game.state === 'time') {
-      showOverlay(game.state === 'ready' ? 'ready' : game.state);
-    }
-    if (event.detail > 0) langBtn.blur();
+infoTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    infoTabs.forEach((other) => {
+      const on = other === tab;
+      other.classList.toggle('is-active', on);
+      other.setAttribute('aria-selected', String(on));
+    });
+    infoPanels.forEach((panel) => {
+      panel.classList.toggle('is-active', panel.dataset.infoPanel === tab.dataset.infoTab);
+    });
   });
-}
+});
 
 dpadButtons.forEach((button) => {
   button.addEventListener('pointerdown', (event) => {
@@ -1472,6 +1530,7 @@ function removeJoystick() {
 
 canvas.addEventListener('pointerdown', (event) => {
   if (game.state !== 'running') return;
+  if (game.controlMode === 'buttons') return;
   event.preventDefault();
   if (game.controlMode === 'swipe') {
     game.swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -1603,7 +1662,8 @@ game.reduceMotionPref = loadReducedMotion();
 updateReducedMotion();
 if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('change', updateReducedMotion);
 loadLang();
-if (langBtn) langBtn.textContent = getLang() === 'ru' ? 'RU' : 'EN';
+applyLangUI();
+applyControlUI();
 renderAchievements();
 renderHistory();
 renderHelp();

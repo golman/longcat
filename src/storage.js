@@ -119,7 +119,7 @@ const CONTROL_KEY = 'longcat-snake-control';
 export function loadControlMode() {
   try {
     const saved = localStorage.getItem(CONTROL_KEY);
-    return saved === 'swipe' || saved === 'joystick' ? saved : 'joystick';
+    return saved === 'swipe' || saved === 'joystick' || saved === 'buttons' ? saved : 'joystick';
   } catch {
     return 'joystick';
   }
