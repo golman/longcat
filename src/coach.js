@@ -5,12 +5,8 @@ import { saveTipsSeen } from './storage.js';
 
 let coachTimer = null;
 
-export function showCoachTip(id) {
-  const tip = tipFor(id, game.tipsSeen);
-  if (!tip) return;
-  game.tipsSeen = markTipSeen(game.tipsSeen, id);
-  saveTipsSeen(game.tipsSeen);
-  coachTip.textContent = tip.text;
+function showCoachText(text) {
+  coachTip.textContent = text;
   coachTip.hidden = false;
   coachTip.classList.remove('is-visible');
   void coachTip.offsetWidth;
@@ -20,6 +16,19 @@ export function showCoachTip(id) {
     coachTip.classList.remove('is-visible');
     coachTip.hidden = true;
   }, 4500);
+}
+
+export function showCoachTip(id) {
+  const tip = tipFor(id, game.tipsSeen);
+  if (!tip) return;
+  game.tipsSeen = markTipSeen(game.tipsSeen, id);
+  saveTipsSeen(game.tipsSeen);
+  showCoachText(tip.text);
+}
+
+/** Разовое сообщение в подсказке, без запоминания как «просмотренной» подсказки. */
+export function showCoachMessage(text) {
+  showCoachText(text);
 }
 
 export function hideCoachTip() {

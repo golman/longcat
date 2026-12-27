@@ -6,6 +6,7 @@
 
 import {
   BASE_INTERVAL,
+  BOSS_KINDS,
   CELL,
   DIRS,
   FIELDS,
@@ -96,7 +97,7 @@ import { showOverlay, hideOverlay } from './overlay-ui.js';import {
   pauseBtn,
   bestEl,
 } from './dom.js';
-import { setupCanvas } from './canvas-setup.js';import { showCoachTip, hideCoachTip } from './coach.js';import { unlock } from './achievements-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';export function spawnFood() {
+import { setupCanvas } from './canvas-setup.js';import { showCoachMessage, showCoachTip, hideCoachTip } from './coach.js';import { unlock } from './achievements-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';export function spawnFood() {
   return pickSpawnCell({
     cols: game.cols,
     rows: game.rows,
@@ -477,6 +478,22 @@ export function completeDaily() {
 }
 
 
+/** Имя босса и напоминание о цели в начале забега «Босс». */
+function announceBoss() {
+  if (game.mode !== 'boss' || !game.boss) return;
+  const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
+  showCoachMessage(`Босс: ${kind.name}. Съешь 13 рыбок и не врезайся в него!`);
+  const head = game.segments[0];
+  game.floaters.push({
+    x: (head.x + 0.5) * CELL,
+    y: (head.y + 0.5) * CELL - 46,
+    life: 0,
+    max: 2.2,
+    text: `Босс: ${kind.name}`,
+    big: true,
+  });
+}
+
 export function startNewRun() {
   clearTimeout(game.overlayTimer);
   clearTimeout(game.shakeTimer);
@@ -493,6 +510,7 @@ export function startNewRun() {
   startMusic();
   recordEvent('run_start', { mode: game.mode, field: game.field });
   if (game.history.length === 0) showCoachTip('first-run');
+  announceBoss();
 }
 
 /** Сохраняет идущий или поставленный на паузу забег в localStorage. */
@@ -583,6 +601,7 @@ export function continueRun() {
   duckMusic(false);
   soundResume();
   startMusic();
+  announceBoss();
 }
 
 export function resumeGame() {
