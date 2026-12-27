@@ -1,5 +1,4 @@
 import {
-  MODES,
   MOVER_MIN_EATEN,
   MOVER_SPAWN_GAP,
   MOVER_STEP_MS,
@@ -323,9 +322,8 @@ export function moverCountTarget(eaten, maxMovers, mode = null) {
   let allowMovers = true;
   if (typeof mode === 'boolean') {
     allowMovers = mode;
-  } else if (typeof mode === 'string') {
-    if (mode === 'calm' || mode === 'peaceful') allowMovers = false;
-    else if (MODES[mode] && MODES[mode].movers === false) allowMovers = false;
+  } else if (mode === 'calm') {
+    allowMovers = false;
   }
   if (!allowMovers) return 0;
   const max = Math.max(0, Math.floor(Number(maxMovers) || 0));
