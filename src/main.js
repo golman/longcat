@@ -1654,10 +1654,43 @@ document.addEventListener('visibilitychange', () => {
 // Последний шанс сохранить забег перед закрытием или перезагрузкой вкладки.
 window.addEventListener('pagehide', persistRun);
 
-// Регистрация service worker для офлайн-режима (PWA).
+// Регистрация service worker для офлайн-режима (PWA) и обновления приложения.
+let swRegistration = null;
+
+function showUpdatePrompt() {
+  if (document.getElementById('updateBanner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'updateBanner';
+  banner.className = 'update-banner';
+  banner.innerHTML = '<span>Доступна новая версия игры.</span><button type="button" class="btn btn--primary btn--compact" data-action="update-app">Обновить</button>';
+  document.body.appendChild(banner);
+  const button = banner.querySelector('[data-action="update-app"]');
+  if (button) {
+    button.addEventListener('click', () => {
+      if (swRegistration && swRegistration.waiting) {
+        swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+      setTimeout(() => window.location.reload(), 500);
+    });
+  }
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((registration) => {
+      swRegistration = registration;
+      if (registration.waiting) showUpdatePrompt();
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdatePrompt();
+          }
+        });
+      });
+    }).catch(() => {});
   });
 }
 

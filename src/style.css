@@ -2039,6 +2039,30 @@ body.control-buttons .touch-hint {
   accent-color: var(--ink, #1f2722);
 }
 
+/* ---------- Баннер обновления приложения ---------- */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 250, 240, 0.2);
+  background: var(--green);
+  color: var(--paper-light);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  font-size: 0.9rem;
+}
+
+.update-banner .btn--compact {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+
 /* ---------- High-contrast theme ---------- */
 body.theme-contrast {
   --paper: #ffffff;
