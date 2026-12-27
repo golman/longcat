@@ -132,6 +132,7 @@ canvas {
 }
 
 .topbar-tag {
+  order: -1;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 0.6rem;
@@ -354,6 +355,7 @@ canvas {
   display: block;
   width: fit-content;
   max-width: 100%;
+  margin-top: 16px;
 }
 
 .tagline {
@@ -368,7 +370,7 @@ canvas {
 
 .squiggle {
   font-weight: 700;
-  padding-bottom: 8px;
+  padding-bottom: 3px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='7' viewBox='0 0 24 7'%3E%3Cpath d='M0 4 Q6 0 12 4 T24 4' fill='none' stroke='%23e9553c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
     left bottom / 24px 7px repeat-x;
 }
@@ -1530,7 +1532,11 @@ body.control-buttons .touch-hint {
   }
 
   .topbar-tag {
-    display: none;
+    order: 1;
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin-top: 4px;
   }
 
   .topbar-right {
