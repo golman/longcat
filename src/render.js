@@ -816,36 +816,108 @@ function drawBoss(b) {
   const headCy = (b.head.py + (b.head.y - b.head.py) * k + 0.5) * CELL;
   const tailCx = (b.tail.px + (b.tail.x - b.tail.px) * k + 0.5) * CELL;
   const tailCy = (b.tail.py + (b.tail.y - b.tail.py) * k + 0.5) * CELL;
-  for (const [cx, cy] of [[headCx, headCy], [tailCx, tailCy]]) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
-    ctx.beginPath();
-    ctx.ellipse(0, 10.5, 12, 3.6, 0, 0, TAU);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, 0, 12, 0, TAU);
-    ctx.fillStyle = '#c0392b';
-    ctx.fill();
-    ctx.strokeStyle = COLORS.ink;
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-    ctx.restore();
-  }
+  const enraged = b.stepMs <= 600;
+
+  // Тень.
   ctx.save();
-  ctx.translate(headCx, headCy - 14);
-  ctx.fillStyle = '#f4b63f';
+  ctx.translate(0, 4.5);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(12, 34, 28, 0.3)';
+  ctx.lineWidth = CELL * 0.5 + 4;
   ctx.beginPath();
-  ctx.moveTo(-8, 4);
-  ctx.lineTo(-5, -6);
-  ctx.lineTo(0, 0);
-  ctx.lineTo(5, -6);
-  ctx.lineTo(8, 4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = COLORS.ink;
-  ctx.lineWidth = 1.5;
+  ctx.moveTo(tailCx, tailCy);
+  ctx.lineTo(headCx, headCy);
   ctx.stroke();
+  ctx.restore();
+
+  // Тело: чёрная линия с белой обводкой.
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = CELL * 0.5 + 4;
+  ctx.beginPath();
+  ctx.moveTo(tailCx, tailCy);
+  ctx.lineTo(headCx, headCy);
+  ctx.stroke();
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = CELL * 0.5;
+  ctx.beginPath();
+  ctx.moveTo(tailCx, tailCy);
+  ctx.lineTo(headCx, headCy);
+  ctx.stroke();
+  ctx.restore();
+
+  // Задняя часть (тело): чёрный круг с белой обводкой.
+  ctx.save();
+  ctx.translate(tailCx, tailCy);
+  ctx.beginPath();
+  ctx.arc(0, 0, CELL * 0.34, 0, TAU);
+  ctx.fillStyle = '#000000';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.restore();
+
+  // Голова.
+  ctx.save();
+  ctx.translate(headCx, headCy);
+  ctx.rotate(Math.atan2(b.dy, b.dx));
+
+  // Уши.
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(-0.12 * CELL, side * 0.5 * CELL);
+    ctx.lineTo(0.08 * CELL, side * 0.92 * CELL);
+    ctx.lineTo(0.28 * CELL, side * 0.5 * CELL);
+    ctx.closePath();
+    ctx.fillStyle = '#000000';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Внутренность уха.
+    ctx.beginPath();
+    ctx.moveTo(-0.02 * CELL, side * 0.58 * CELL);
+    ctx.lineTo(0.08 * CELL, side * 0.78 * CELL);
+    ctx.lineTo(0.18 * CELL, side * 0.58 * CELL);
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  }
+
+  // Голова: чёрный круг с белой обводкой.
+  ctx.beginPath();
+  ctx.arc(0, 0, CELL * 0.42, 0, TAU);
+  ctx.fillStyle = '#000000';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  // Глаза.
+  const eyeColor = enraged ? '#ff3b30' : '#ffffff';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(0.06 * CELL, side * 0.2 * CELL, CELL * 0.11, 0, TAU);
+    ctx.fillStyle = eyeColor;
+    ctx.fill();
+    if (!enraged) {
+      ctx.beginPath();
+      ctx.arc(0.06 * CELL, side * 0.2 * CELL, CELL * 0.05, 0, TAU);
+      ctx.fillStyle = '#000000';
+      ctx.fill();
+    }
+  }
+
+  // Нос.
+  ctx.beginPath();
+  ctx.arc(0.34 * CELL, 0, CELL * 0.06, 0, TAU);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
   ctx.restore();
 }
 
