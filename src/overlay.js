@@ -29,13 +29,13 @@ function volumeHTML() {
     </div>`;
 }
 
-export function settingsHTML(g) {
+function settingsHTML(g) {
   const contrast = document.body.classList.contains('theme-contrast');
   const lang = getLang();
   const summary = getSummary();
   return `
     <div class="overlay-kicker">Настройки</div>
-    <h2 class="overlay-title" id="overlayTitle">Настройки</h2>
+    <h2 class="overlay-title" id="popupTitle">Настройки</h2>
     ${g.state === 'paused' ? '<p class="overlay-hint">Идёт забег: режим, поле и управление можно сменить после него.</p>' : ''}
     <div class="settings-body">
       ${modePickerHTML(g)}
@@ -67,6 +67,40 @@ export function settingsHTML(g) {
     </div>
     <button class="btn btn--ghost" type="button" data-action="close-popup">Готово</button>
     <p class="overlay-hint">Esc — закрыть</p>`;
+}
+
+function shopHTML(g) {
+  const items = SHOP_ITEMS.map((item) => {
+    const owned = g.owned.includes(item.id);
+    const active = g.activeCosmetic === item.id;
+    let action;
+    if (!owned) {
+      action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" ${g.coins < item.cost ? 'disabled' : ''}>${item.cost} монет</button>`;
+    } else if (active) {
+      action = `<button class="btn btn--ghost" type="button" data-equip="${item.id}">Активно ✓</button>`;
+    } else {
+      action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">Надеть</button>`;
+    }
+    return `
+      <div class="shop-item${active ? ' is-active' : ''}">
+        <div class="shop-item__info">
+          <strong>${item.name}</strong>
+          <span>${item.desc}</span>
+        </div>
+        ${action}
+      </div>`;
+  }).join('');
+  return `
+    <div class="overlay-kicker">Магазин</div>
+    <h2 class="overlay-title" id="popupTitle">Магазин</h2>
+    <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.</p>
+    <div class="shop-list">${items}</div>
+    <button class="btn btn--ghost" type="button" data-action="close-popup">Закрыть</button>
+    <p class="overlay-hint">Esc — закрыть</p>`;
+}
+
+export function popupTemplate(g, type) {
+  return type === 'settings' ? settingsHTML(g) : shopHTML(g);
 }
 
 export function modePickerHTML(g) {
@@ -199,40 +233,6 @@ export function overlayTemplate(g, type, data = {}) {
         <button class="btn btn--ghost" type="button" data-action="restart">Начать заново</button>
       </div>
       <p class="overlay-hint">Пробел или P — продолжить</p>`;
-  }
-
-  if (type === 'shop') {
-    const items = SHOP_ITEMS.map((item) => {
-      const owned = g.owned.includes(item.id);
-      const active = g.activeCosmetic === item.id;
-      let action;
-      if (!owned) {
-        action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" ${g.coins < item.cost ? 'disabled' : ''}>${item.cost} монет</button>`;
-      } else if (active) {
-        action = `<button class="btn btn--ghost" type="button" data-equip="${item.id}">Активно ✓</button>`;
-      } else {
-        action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">Надеть</button>`;
-      }
-      return `
-        <div class="shop-item${active ? ' is-active' : ''}">
-          <div class="shop-item__info">
-            <strong>${item.name}</strong>
-            <span>${item.desc}</span>
-          </div>
-          ${action}
-        </div>`;
-    }).join('');
-    return `
-      <div class="overlay-kicker">Магазин</div>
-      <h2 class="overlay-title" id="overlayTitle">Магазин</h2>
-      <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.</p>
-      <div class="shop-list">${items}</div>
-      <button class="btn btn--ghost" type="button" data-action="close-popup">Закрыть</button>
-      <p class="overlay-hint">Esc — закрыть</p>`;
-  }
-
-  if (type === 'settings') {
-    return settingsHTML(g);
   }
 
   if (type === 'won') {

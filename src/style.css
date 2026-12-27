@@ -468,13 +468,34 @@ button {
   transition: opacity 0.22s ease, visibility 0s linear 0s;
 }
 
-.overlay.is-popup {
-  position: fixed;
-  z-index: 40;
+/* ---------- Popups (<dialog>) ---------- */
+.popup {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  margin: auto;
+  padding: clamp(18px, 4vw, 30px);
+  border: 2px solid rgba(255, 250, 240, 0.2);
+  border-radius: 24px;
+  background: var(--green);
+  color: var(--paper-light);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
 }
 
-.popup-open .stage-sticker {
-  visibility: hidden;
+.popup::backdrop {
+  background: rgba(11, 35, 29, 0.72);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.popup .overlay-card {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.popup[open] .overlay-card {
+  animation: card-in 0.3s cubic-bezier(0.18, 0.9, 0.3, 1.16) both;
 }
 
 .overlay-card {
@@ -1742,10 +1763,6 @@ body.control-buttons .touch-hint {
 }
 
 /* ---------- Settings popup ---------- */
-.overlay-card.is-settings {
-  max-width: 460px;
-}
-
 .settings-body {
   width: 100%;
   margin-top: 16px;
@@ -1816,7 +1833,7 @@ body.control-buttons .touch-hint {
   align-self: flex-start;
 }
 
-.overlay-card.is-settings > .btn {
+.popup .overlay-card > .btn {
   margin-top: 16px;
 }
 

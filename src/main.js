@@ -150,7 +150,7 @@ import {
   vibrate,
 } from './audio.js';
 import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from './render.js';
-import { overlayTemplate, syncModePicker } from './overlay.js';
+import { overlayTemplate, popupTemplate, syncModePicker } from './overlay.js';
 import { helpHTML } from './help.js';
 import { getLang, setLang, loadLang, saveLang } from './i18n.js';
 import { loadTelemetry, recordEvent, getSummary, telemetryExport } from './telemetry.js';
@@ -161,6 +161,8 @@ const canvas = document.getElementById('game');
 const canvasWrap = document.getElementById('canvasWrap');
 const overlay = document.getElementById('overlay');
 const overlayContent = document.getElementById('overlayContent');
+const popup = document.getElementById('popup');
+const popupContent = document.getElementById('popupContent');
 const pauseBtn = document.getElementById('pauseBtn');
 const settingsBtn = document.getElementById('settingsBtn');
 const touchHint = document.getElementById('touchHint');
@@ -180,10 +182,6 @@ const helpGroups = document.getElementById('helpGroups');
 const dpadButtons = [...document.querySelectorAll('.dpad-btn')];
 const infoTabs = [...document.querySelectorAll('[data-info-tab]')];
 const infoPanels = [...document.querySelectorAll('[data-info-panel]')];
-
-let currentOverlay = { type: null, data: {} };
-let popupBack = null;
-const isPopupType = (type) => type === 'shop' || type === 'settings';
 
 initRender(canvas);
 
@@ -993,13 +991,7 @@ function inputDir(dir) {
 function showOverlay(type, delay = 0, data = {}) {
   clearTimeout(game.overlayTimer);
   const reveal = () => {
-    currentOverlay = { type, data };
-    const isPopup = isPopupType(type);
-    if (!isPopup) popupBack = null;
     overlayContent.innerHTML = overlayTemplate(game, type, data);
-    overlayContent.classList.toggle('is-settings', type === 'settings');
-    overlay.classList.toggle('is-popup', isPopup);
-    document.body.classList.toggle('popup-open', isPopup);
     overlay.inert = false;
     overlay.setAttribute('aria-hidden', 'false');
     overlay.setAttribute('role', 'dialog');
@@ -1017,22 +1009,21 @@ function showOverlay(type, delay = 0, data = {}) {
 
 function openPopup(type) {
   if (game.state === 'running') pauseGame();
-  if (!isPopupType(currentOverlay.type)) popupBack = { ...currentOverlay };
-  showOverlay(type);
+  popupContent.innerHTML = popupTemplate(game, type);
+  if (!popup.open) popup.showModal();
 }
 
 function closePopup() {
-  const back = popupBack || { type: game.state === 'paused' ? 'paused' : 'ready', data: {} };
-  popupBack = null;
-  showOverlay(back.type, 0, back.data);
+  if (popup.open) popup.close();
 }
+
+popup.addEventListener('close', () => {
+  popupContent.innerHTML = '';
+});
 
 function hideOverlay() {
   clearTimeout(game.overlayTimer);
-  currentOverlay = { type: null, data: {} };
-  popupBack = null;
-  overlay.classList.remove('is-visible', 'is-popup');
-  document.body.classList.remove('popup-open');
+  overlay.classList.remove('is-visible');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.removeAttribute('role');
   overlay.removeAttribute('aria-modal');
@@ -1043,7 +1034,7 @@ function hideOverlay() {
   }
 }
 
-overlayContent.addEventListener('input', (event) => {
+popupContent.addEventListener('input', (event) => {
   const settingToggle = event.target.closest('[data-toggle]');
   if (settingToggle) {
     const kind = settingToggle.dataset.toggle;
@@ -1096,14 +1087,14 @@ overlayContent.addEventListener('input', (event) => {
   getAudioCtx();
 });
 
-overlayContent.addEventListener('click', (event) => {
+function handleClick(event) {
   const langChoice = event.target.closest('[data-lang-choice]');
   if (langChoice) {
     const next = langChoice.dataset.langChoice;
     setLang(next);
     saveLang(next);
     applyLangUI();
-    showOverlay('settings');
+    openPopup('settings');
     return;
   }
   const charButton = event.target.closest('[data-character]');
@@ -1148,7 +1139,7 @@ overlayContent.addEventListener('click', (event) => {
       saveOwned(game.owned);
       saveActiveCosmetic(id);
       recordEvent('purchase', { id });
-      showOverlay('shop');
+      openPopup('shop');
     }
     buyButton.blur();
     return;
@@ -1160,7 +1151,7 @@ overlayContent.addEventListener('click', (event) => {
     if (game.owned.includes(id)) {
       game.activeCosmetic = game.activeCosmetic === id ? null : id;
       saveActiveCosmetic(game.activeCosmetic);
-      showOverlay('shop');
+      openPopup('shop');
     }
     equipButton.blur();
     return;
@@ -1190,7 +1181,10 @@ overlayContent.addEventListener('click', (event) => {
     link.click();
     URL.revokeObjectURL(url);
   }
-});
+}
+
+overlayContent.addEventListener('click', handleClick);
+popupContent.addEventListener('click', handleClick);
 
 /* ---------- Settings ---------- */
 
@@ -1203,7 +1197,7 @@ function setMode(next) {
   game.timeRemaining = MODES[next].time;
   game.timerText = '';
   updateUI();
-  syncModePicker(overlayContent, game);
+  syncModePicker(popupContent, game);
   tone(620, 0, 0.08, { volume: 0.035 });
 }
 
@@ -1216,7 +1210,7 @@ function setField(next) {
   setupCanvas();
   if (game.state === 'ready') resetRound();
   updateUI();
-  syncModePicker(overlayContent, game);
+  syncModePicker(popupContent, game);
   tone(520, 0, 0.08, { volume: 0.035 });
 }
 
@@ -1225,7 +1219,7 @@ function setCharacter(next) {
   if (game.state === 'running' || game.state === 'paused') return;
   game.character = next;
   saveCharacter(next);
-  syncModePicker(overlayContent, game);
+  syncModePicker(popupContent, game);
   tone(700, 0, 0.08, { volume: 0.035 });
 }
 
@@ -1235,7 +1229,7 @@ function setBow(next) {
   if (game.bow === on) return;
   game.bow = on;
   saveBow(on);
-  syncModePicker(overlayContent, game);
+  syncModePicker(popupContent, game);
   tone(740, 0, 0.08, { volume: 0.035 });
 }
 
@@ -1246,7 +1240,7 @@ function setControlMode(next) {
   game.controlMode = next;
   saveControlMode(next);
   applyControlUI();
-  syncModePicker(overlayContent, game);
+  syncModePicker(popupContent, game);
   tone(620, 0, 0.08, { volume: 0.035 });
 }
 
@@ -1351,6 +1345,8 @@ function frame(now) {
 /* ---------- Input ---------- */
 
 window.addEventListener('keydown', (event) => {
+  // The open dialog handles its own keys and closes on Escape.
+  if (popup.open) return;
   const code = event.code;
   const dir = KEY_DIRS[code];
   const isActivate = code === 'Space' || code === 'Enter' || code === 'NumpadEnter';
@@ -1366,12 +1362,6 @@ window.addEventListener('keydown', (event) => {
     // Let the browser activate a focused button normally.
     if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA') return;
 
-    // In popups Enter should not start a new run.
-    if (isPopupType(currentOverlay.type)) {
-      if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') event.preventDefault();
-      return;
-    }
-
     if (code === 'Space') event.preventDefault();
 
     if (game.state === 'running') {
@@ -1383,12 +1373,6 @@ window.addEventListener('keydown', (event) => {
     } else {
       startNewRun();
     }
-    return;
-  }
-
-  if (code === 'Escape' && isPopupType(currentOverlay.type)) {
-    event.preventDefault();
-    closePopup();
     return;
   }
 
