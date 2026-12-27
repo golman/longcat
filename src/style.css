@@ -56,11 +56,22 @@ button {
   flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   box-sizing: border-box;
-  overflow-x: hidden;
 }
 
-html, body {
-  overflow-x: hidden;
+.brand,
+.topbar-right,
+.shop-item__info,
+.panel,
+.stage-wrap,
+.info,
+.settings-body,
+.mode-picker {
+  min-width: 0;
+}
+
+img,
+canvas {
+  max-width: 100%;
 }
 
 /* ---------- Header ---------- */
@@ -74,7 +85,6 @@ html, body {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  overflow-x: hidden;
 }
 
 .brand {
@@ -1521,6 +1531,14 @@ body.control-buttons .touch-hint {
     gap: 8px;
   }
 
+  .settings-open span:not(.shop-coins) {
+    display: none;
+  }
+
+  .settings-open {
+    padding: 8px;
+  }
+
   .settings-open {
     padding: 7px 12px;
     font-size: 0.62rem;
@@ -1800,6 +1818,13 @@ body.control-buttons .touch-hint {
 
   .shop-item {
     padding: 10px;
+    flex-wrap: wrap;
+  }
+
+  .shop-item .btn,
+  .shop-owned {
+    width: 100%;
+    justify-content: center;
   }
 
   .shop-item .btn {
