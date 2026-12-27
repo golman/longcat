@@ -14,6 +14,7 @@ export const bestEl = document.getElementById('bestEl');
 export const achList = document.getElementById('achList');
 export const achCount = document.getElementById('achCount');
 export const historyList = document.getElementById('historyList');
+export const leaderboardList = document.getElementById('leaderboardList');
 export const helpGroups = document.getElementById('helpGroups');
 export const dpadButtons = [...document.querySelectorAll('.dpad-btn')];
 export const infoTabs = [...document.querySelectorAll('[data-info-tab]')];

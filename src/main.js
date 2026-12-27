@@ -119,7 +119,7 @@ import { showOverlay } from './overlay-ui.js';import { setupCanvas } from './can
   tick,
   inputDir
 } from './game-flow.js';
-import { renderAchievements, updateAchievementsUI } from './achievements-ui.js';import { renderHelp } from './help-ui.js';import { renderHistory } from './history-ui.js';
+import { renderAchievements, updateAchievementsUI } from './achievements-ui.js';import { renderHelp } from './help-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';
 initRender(canvas);
 
 /* ---------- Canvas setup ---------- */
@@ -963,6 +963,7 @@ applyLangUI();
 applyControlUI();
 renderAchievements();
 renderHistory();
+renderLeaderboard();
 renderHelp();
 resetRound();
 updateUI();

@@ -95,7 +95,7 @@ import { showOverlay, hideOverlay } from './overlay-ui.js';import {
   pauseBtn,
   bestEl,
 } from './dom.js';
-import { setupCanvas } from './canvas-setup.js';import { showCoachTip, hideCoachTip } from './coach.js';import { unlock } from './achievements-ui.js';import { renderHistory } from './history-ui.js';export function spawnFood() {
+import { setupCanvas } from './canvas-setup.js';import { showCoachTip, hideCoachTip } from './coach.js';import { unlock } from './achievements-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';export function spawnFood() {
   return pickSpawnCell({
     cols: game.cols,
     rows: game.rows,
@@ -626,6 +626,7 @@ export function endRun(reason) {
   );
   saveHistory(game.history);
   renderHistory();
+  renderLeaderboard();
   showOverlay(game.state, 280, { isRecord });
 }
 
