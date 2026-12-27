@@ -173,6 +173,7 @@ const popup = document.getElementById('popup');
 const popupContent = document.getElementById('popupContent');
 const pauseBtn = document.getElementById('pauseBtn');
 const settingsBtn = document.getElementById('settingsBtn');
+const shopBtn = document.getElementById('shopBtn');
 const installBtn = document.getElementById('installBtn');
 const touchHint = document.getElementById('touchHint');
 const coachTip = document.getElementById('coachTip');
@@ -1592,6 +1593,12 @@ if (settingsBtn) {
   settingsBtn.addEventListener('click', (event) => {
     openPopup('settings');
     if (event.detail > 0) settingsBtn.blur();
+  });
+}
+if (shopBtn) {
+  shopBtn.addEventListener('click', (event) => {
+    openPopup('shop');
+    if (event.detail > 0) shopBtn.blur();
   });
 }
 

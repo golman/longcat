@@ -263,6 +263,7 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-text">Длинный кот решил прилечь. Рыбки подождут.</p>
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="resume">Продолжить</button>
+        <button class="btn btn--ghost" type="button" data-action="open-shop">Магазин (${g.coins})</button>
         <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
         <button class="btn btn--ghost" type="button" data-action="restart">Начать заново</button>
       </div>
@@ -277,6 +278,7 @@ export function overlayTemplate(g, type, data = {}) {
       ${chips}
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+        <button class="btn btn--ghost" type="button" data-action="open-shop">Магазин (${g.coins})</button>
         <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
         <button class="btn btn--ghost" type="button" data-action="share">Поделиться</button>
       </div>
@@ -295,6 +297,7 @@ export function overlayTemplate(g, type, data = {}) {
       ${chips}
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+        <button class="btn btn--ghost" type="button" data-action="open-shop">Магазин (${g.coins})</button>
         <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
         <button class="btn btn--ghost" type="button" data-action="share">Поделиться</button>
       </div>
@@ -308,8 +311,9 @@ export function overlayTemplate(g, type, data = {}) {
     ${chips}
     <div class="overlay-actions">
       <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
-              <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
-        <button class="btn btn--ghost" type="button" data-action="share">Поделиться</button>
-      </div>
+      <button class="btn btn--ghost" type="button" data-action="open-shop">Магазин (${g.coins})</button>
+      <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
+      <button class="btn btn--ghost" type="button" data-action="share">Поделиться</button>
+    </div>
     <p class="overlay-hint">Enter — сыграть снова</p>`;
 }

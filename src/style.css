@@ -159,6 +159,22 @@ button {
   outline-offset: 3px;
 }
 
+.shop-coins {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tomato);
+  color: #fffaf0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6rem;
+  line-height: 1;
+}
+
 /* ---------- Layout ---------- */
 
 .layout {

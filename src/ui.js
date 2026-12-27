@@ -22,6 +22,7 @@ const dailyCard = document.getElementById('dailyCard');
 const dailyStreak = document.getElementById('dailyStreak');
 
 const scoreEl = document.getElementById('scoreEl');
+const shopCoins = document.getElementById('shopCoins');
 const bestEl = document.getElementById('bestEl');
 const lengthEl = document.getElementById('lengthEl');
 const speedBars = [...document.querySelectorAll('#speedBars i')];
@@ -124,5 +125,6 @@ export function updateUI() {
   recEaten.textContent = String(game.records.mostEaten);
   updateDailyUI();
   updateLevelUI();
+  if (shopCoins) shopCoins.textContent = String(game.coins);
   uiHooks.updateAchievements?.();
 }
