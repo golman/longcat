@@ -522,6 +522,44 @@ export function takeQueuedTurn(queue, direction) {
   return { queue: rest, direction: next };
 }
 
+/**
+ * Куда повернуть коту, если щит принял удар.
+ * Сначала ищет свободный путь: буферный поворот, повороты на 90°, разворот.
+ * Если все пути заняты вещами или пылесосами, щит ломает ближайшую помеху.
+ * Возвращает { direction, queue, remove } или null, если выхода нет.
+ */
+export function shieldEscape({ segments, direction, queue = [], cols, rows, obstacles = [], movers = [] }) {
+  const head = segments[0];
+  const collides = (dir) =>
+    collisionReason({ segments, direction: dir, cols, rows, obstacles, movers, grows: false });
+  const queued = takeQueuedTurn(queue, direction);
+  const turns = [
+    { x: -direction.y, y: direction.x },
+    { x: direction.y, y: -direction.x },
+    { x: -direction.x, y: -direction.y },
+  ];
+  const seen = new Set();
+  const candidates = [];
+  for (const dir of [queued.direction, ...turns]) {
+    const key = `${dir.x},${dir.y}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    candidates.push(dir);
+  }
+
+  for (const dir of candidates) {
+    if (!collides(dir)) return { direction: dir, queue: queued.queue, remove: null };
+  }
+  for (const dir of candidates) {
+    if (collides(dir) !== 'obstacle') continue;
+    const x = head.x + dir.x;
+    const y = head.y + dir.y;
+    const blocked = obstacles.some((o) => o.x === x && o.y === y) || movers.some((m) => m.x === x && m.y === y);
+    if (blocked) return { direction: dir, queue: queued.queue, remove: { x, y } };
+  }
+  return null;
+}
+
 /* ---------- Очки и комбо ---------- */
 
 /** Множитель за золотую рыбку: 1, 2 или 3 (не больше трёх). */

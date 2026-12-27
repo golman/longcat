@@ -62,6 +62,7 @@ import {
   queueDirection,
   removeMazeWalls,
   sanitizeSavedRun,
+  shieldEscape,
   snapshotRun,
   spawnMover,
   spawnObstacle,
@@ -799,16 +800,6 @@ function tick() {
     specialFood: game.specialFood,
   });
 
-  const collisionFor = (dir) =>
-    collisionReason({
-      segments: game.segments,
-      direction: dir,
-      cols: game.cols,
-      rows: game.rows,
-      obstacles: game.obstacles,
-      movers: game.movers,
-      grows: false,
-    });
   const reason = collisionReason({
     segments: game.segments,
     direction: game.direction,
@@ -819,17 +810,28 @@ function tick() {
     grows: eats.any,
   });
   if (reason && game.shield) {
-    game.shield = false;
-    const queued = takeQueuedTurn(game.turnQueue, game.direction);
-    game.turnQueue = queued.queue;
-    let nextDir = queued.direction;
-    if (collisionFor(nextDir)) {
-      const safe = [DIRS.up, DIRS.down, DIRS.left, DIRS.right].find(
-        (d) => !(d.x === -game.direction.x && d.y === -game.direction.y) && !collisionFor(d),
-      );
-      if (safe) nextDir = safe;
+    const escape = shieldEscape({
+      segments: game.segments,
+      direction: game.direction,
+      queue: game.turnQueue,
+      cols: game.cols,
+      rows: game.rows,
+      obstacles: game.obstacles,
+      movers: game.movers,
+    });
+    if (!escape) {
+      endRun(reason);
+      return;
     }
-    game.direction = nextDir;
+    game.shield = false;
+    game.turnQueue = escape.queue;
+    game.direction = escape.direction;
+    if (escape.remove) {
+      const { x, y } = escape.remove;
+      game.obstacles = game.obstacles.filter((o) => o.x !== x || o.y !== y);
+      game.movers = game.movers.filter((m) => m.x !== x || m.y !== y);
+      spawnBurst(x, y, false);
+    }
     const head = game.segments[0];
     game.floaters.push({
       x: (head.x + 0.5) * CELL,

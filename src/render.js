@@ -1440,6 +1440,27 @@ function drawCat(alpha, t) {
 
   drawBodyPattern(pts, who);
   drawHead(pts[0], game.direction, t, who, game.eatFlash);
+  if (game.shield) drawShieldBubble(pts[0], t);
+}
+
+/** Полупрозрачный пузырь вокруг головы: показывает, что щит активен. */
+function drawShieldBubble(p, t) {
+  const pulse = game.reduceMotion ? 1 : 0.75 + 0.25 * Math.sin(t * 4.2);
+  const r = CELL * 0.74;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, TAU);
+  ctx.fillStyle = `rgba(176, 208, 255, ${0.08 + pulse * 0.08})`;
+  ctx.fill();
+  ctx.strokeStyle = `rgba(214, 232, 255, ${0.55 + pulse * 0.35})`;
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-r * 0.38, -r * 0.38, 3.4, 0, TAU);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawParticles() {
