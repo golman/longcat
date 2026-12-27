@@ -91,7 +91,7 @@ function settingsHTML(g) {
 }
 
 function shopHTML(g) {
-  const items = SHOP_ITEMS.map((item) => {
+  const renderItem = (item) => {
     const owned = g.owned.includes(item.id);
     const active = g.activeCosmetic === item.id;
     const selectedCharacter = item.character && g.character === item.id;
@@ -122,7 +122,7 @@ function shopHTML(g) {
         </div>
         ${action}
       </div>`;
-  }).join('');
+  };
   const defaultCharacter = `
     <div class="shop-item${g.character === 'cat' ? ' is-active' : ''}">
       <div class="shop-item__info">
@@ -131,11 +131,25 @@ function shopHTML(g) {
       </div>
       ${g.character === 'cat' ? '<span class="shop-owned">Выбран ✓</span>' : '<button class="btn btn--primary" type="button" data-select-character="cat">Выбрать</button>'}
     </div>`;
+  const sections = [
+    { title: 'Персонажи', html: defaultCharacter + SHOP_ITEMS.filter((i) => i.character).map(renderItem).join('') },
+    { title: 'Украшения', html: SHOP_ITEMS.filter((i) => !i.character && !i.perk).map(renderItem).join('') },
+    { title: 'Бонусы', html: SHOP_ITEMS.filter((i) => i.perk).map(renderItem).join('') },
+  ].filter((s) => s.html.trim());
+  const groups = sections
+    .map(
+      (s) => `
+      <div class="shop-category">
+        <span class="shop-category__title">${s.title}</span>
+        <div class="shop-category__items">${s.html}</div>
+      </div>`
+    )
+    .join('');
   return `
     <div class="overlay-kicker">Магазин</div>
     <h2 class="overlay-title" id="popupTitle">Магазин</h2>
     <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.</p>
-    <div class="shop-list">${defaultCharacter}${items}</div>
+    <div class="shop-list">${groups}</div>
     <button class="btn btn--ghost" type="button" data-action="close-popup">Закрыть</button>
     <p class="overlay-hint">Esc — закрыть</p>`;
 }
