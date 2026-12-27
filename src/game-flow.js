@@ -1,6 +1,3 @@
-import '@fontsource-variable/unbounded';
-import '@fontsource-variable/manrope';
-import './style.css';
 
 /* ============================================================
    Longcat Snake — классическая «Змейка» с длинным котом.
