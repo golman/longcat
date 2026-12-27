@@ -131,20 +131,6 @@ canvas {
   min-width: 0;
 }
 
-.topbar-tag {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.6rem;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(31, 39, 34, 0.28);
-  color: var(--ink-soft);
-  background: rgba(255, 250, 240, 0.55);
-  white-space: nowrap;
-}
-
 .settings-open {
   display: inline-flex;
   align-items: center;
@@ -1527,10 +1513,6 @@ body.control-buttons .touch-hint {
   .topbar {
     width: calc(100% - 28px);
     padding: 14px 0 6px;
-  }
-
-  .topbar-tag {
-    display: none;
   }
 
   .topbar-right {
