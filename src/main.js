@@ -161,6 +161,7 @@ import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from '
 import { overlayTemplate, popupTemplate, syncModePicker } from './overlay.js';
 import { helpHTML } from './help.js';
 import { markTipSeen, tipFor } from './tips.js';
+import { escapeHtml } from './escape.js';
 import { getLang, setLang, loadLang, saveLang } from './i18n.js';
 import { loadTelemetry, recordEvent, getSummary, telemetryExport } from './telemetry.js';
 
@@ -212,7 +213,7 @@ window.addEventListener('resize', setupCanvas);
 function renderAchievements() {
   achList.innerHTML = ACHIEVEMENTS.map(
     (a) =>
-      `<li class="ach" data-ach="${a.id}"><span class="ach-mark" aria-hidden="true"></span><div><strong>${a.name}</strong><span>${a.desc}</span><em class="ach-progress" data-progress="${a.id}"></em></div></li>`,
+      `<li class="ach" data-ach="${a.id}"><span class="ach-mark" aria-hidden="true"></span><div><strong>${escapeHtml(a.name)}</strong><span>${escapeHtml(a.desc)}</span><em class="ach-progress" data-progress="${a.id}"></em></div></li>`,
   ).join('');
   updateAchievementsUI();
 }
@@ -265,7 +266,7 @@ function renderHistory() {
   historyList.innerHTML = game.history
     .map((run) => {
       const modeName = MODES[run.mode] ? MODES[run.mode].name : run.mode;
-      return `<li class="history-item"><span class="history-mode">${modeName}</span><strong class="history-score">${run.score}</strong><span class="history-meta">длина ${run.length} · рыбок ${run.eaten} · ${formatRunDate(run.date)}</span></li>`;
+      return `<li class="history-item"><span class="history-mode">${escapeHtml(modeName)}</span><strong class="history-score">${run.score}</strong><span class="history-meta">длина ${run.length} · рыбок ${run.eaten} · ${escapeHtml(formatRunDate(run.date))}</span></li>`;
     })
     .join('');
 }

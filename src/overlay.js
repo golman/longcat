@@ -15,6 +15,7 @@ import {
   isVibrationOn,
 } from './audio.js';
 import { t, getLang } from './i18n.js';
+import { escapeHtml } from './escape.js';
 
 const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.3" ry="4.4"/><ellipse cx="5.1" cy="10.2" rx="2.2" ry="2.9" transform="rotate(-22 5.1 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.2" ry="3" transform="rotate(-7 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.2" ry="3" transform="rotate(7 14.7 5.9)"/><ellipse cx="18.9" cy="10.2" rx="2.2" ry="2.9" transform="rotate(22 18.9 10.2)"/></svg>`;
 
@@ -76,7 +77,7 @@ function settingsHTML(g) {
       </div>
       <div class="settings-section">
         <span class="picker-label">Задача дня</span>
-        <p class="mode-hint">${g.dailyTask.text}</p>
+        <p class="mode-hint">${escapeHtml(g.dailyTask.text)}</p>
         <p class="mode-hint">Прогресс: ${dailyProgressValue} / ${g.dailyTask.target}${g.dailyDone ? ' ✓' : ''}</p>
         <p class="mode-hint">Серия: ${dailyStreakValue} ${daysWord(dailyStreakValue)}</p>
       </div>
@@ -117,8 +118,8 @@ function shopHTML(g) {
     return `
       <div class="shop-item${active ? ' is-active' : ''}">
         <div class="shop-item__info">
-          <div class="shop-item__head"><strong>${item.name}</strong>${preview}</div>
-          <span>${item.desc}</span>
+          <div class="shop-item__head"><strong>${escapeHtml(item.name)}</strong>${preview}</div>
+          <span>${escapeHtml(item.desc)}</span>
         </div>
         ${action}
       </div>`;
@@ -161,23 +162,23 @@ export function modePickerHTML(g) {
   const pills = Object.entries(MODES)
     .map(
       ([key, m]) =>
-        `<button class="mode-btn${key === g.mode ? ' is-active' : ''}" type="button" data-mode="${key}" aria-pressed="${key === g.mode}">${m.name}</button>`,
+        `        <button class="mode-btn${key === g.mode ? ' is-active' : ''}" type="button" data-mode="${key}" aria-pressed="${key === g.mode}">${escapeHtml(m.name)}</button>`,
     )
     .join('');
   const fieldPills = Object.entries(FIELDS)
     .map(
       ([key, f]) =>
-        `<button class="mode-btn${key === g.field ? ' is-active' : ''}" type="button" data-field="${key}" aria-pressed="${key === g.field}">${f.name}</button>`,
+        `        <button class="mode-btn${key === g.field ? ' is-active' : ''}" type="button" data-field="${key}" aria-pressed="${key === g.field}">${escapeHtml(f.name)}</button>`,
     )
     .join('');
   return `
     <div class="mode-picker">
       <span class="picker-label">Режим</span>
       <div class="mode-row" role="group" aria-label="Режим игры">${pills}</div>
-      <p class="mode-hint">${MODES[g.mode].hint}</p>
+      <p class="mode-hint">${escapeHtml(MODES[g.mode].hint)}</p>
       <span class="picker-label picker-label--field">Поле</span>
       <div class="mode-row" role="group" aria-label="Размер поля">${fieldPills}</div>
-      <p class="mode-hint field-hint">${FIELDS[g.field].hint}</p>
+      <p class="mode-hint field-hint">${escapeHtml(FIELDS[g.field].hint)}</p>
       <span class="picker-label picker-label--control">Управление</span>
       <div class="mode-row" role="group" aria-label="Управление">
         <button class="mode-btn${g.controlMode === 'joystick' ? ' is-active' : ''}" type="button" data-control="joystick" aria-pressed="${g.controlMode === 'joystick'}">Джойстик</button>
@@ -223,10 +224,10 @@ export function overlayTemplate(g, type, data = {}) {
       return `
         <div class="overlay-kicker">${PAW_SVG}Забег ждёт</div>
         <h2 class="overlay-title" id="overlayTitle">Кот не доиграл</h2>
-        <p class="overlay-text">Незавершённый забег: «${MODES[g.savedRun.mode].name}», ${g.savedRun.score} очков. Продолжи с того же места или начни новый.</p>
+        <p class="overlay-text">Незавершённый забег: «${escapeHtml(MODES[g.savedRun.mode].name)}», ${g.savedRun.score} очков. Продолжи с того же места или начни новый.</p>
         <div class="overlay-motivation">
           <p class="overlay-text overlay-motivation__record">Лучший счёт: ${g.best} очков. Рекорды: классика ${g.bests.classic}, без спешки ${g.bests.relax}, на время ${g.bests.timed}; самая длинная кошка ${g.records.longest}; рыбок за забег ${g.records.mostEaten}.</p>
-          <p class="overlay-text overlay-motivation__daily">Задача дня: ${g.dailyTask.text} — ${g.dailyDone ? 'выполнено' : `0 / ${g.dailyTask.target}`}. Серия: ${currentStreak(g.streak, todayKey())} ${daysWord(currentStreak(g.streak, todayKey()))}.</p>
+          <p class="overlay-text overlay-motivation__daily">Задача дня: ${escapeHtml(g.dailyTask.text)} — ${g.dailyDone ? 'выполнено' : `0 / ${g.dailyTask.target}`}. Серия: ${currentStreak(g.streak, todayKey())} ${daysWord(currentStreak(g.streak, todayKey()))}.</p>
         </div>
         <button class="btn btn--primary" type="button" data-action="continue">Продолжить</button>
         <div class="overlay-actions">
@@ -242,7 +243,7 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
       <div class="overlay-motivation">
         <p class="overlay-text overlay-motivation__record">Лучший счёт: ${g.best} очков. Рекорды: классика ${g.bests.classic}, без спешки ${g.bests.relax}, на время ${g.bests.timed}; самая длинная кошка ${g.records.longest}; рыбок за забег ${g.records.mostEaten}.</p>
-        <p class="overlay-text overlay-motivation__daily">Задача дня: ${g.dailyTask.text} — ${g.dailyDone ? 'выполнено' : `0 / ${g.dailyTask.target}`}. Серия: ${currentStreak(g.streak, todayKey())} ${daysWord(currentStreak(g.streak, todayKey()))}.</p>
+        <p class="overlay-text overlay-motivation__daily">Задача дня: ${escapeHtml(g.dailyTask.text)} — ${g.dailyDone ? 'выполнено' : `0 / ${g.dailyTask.target}`}. Серия: ${currentStreak(g.streak, todayKey())} ${daysWord(currentStreak(g.streak, todayKey()))}.</p>
       </div>
       <button class="btn btn--primary" type="button" data-action="start">${t('play')} <span aria-hidden="true">→</span></button>
       <div class="overlay-actions">
