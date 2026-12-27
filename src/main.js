@@ -34,6 +34,7 @@ import { applyFieldSpec, game } from './state.js';
 import { createRng } from './rng.js';
 import { updateTimerUI, updateDailyUI, updateUI, updateLevelUI, uiHooks } from './ui.js';
 import {
+  achievementProgress,
   addRunToHistory,
   collisionReason,
   comboAfterFish,
@@ -87,6 +88,7 @@ import {
   loadMasterVolume,
   loadMusicVolume,
   loadSfxVolume,
+  loadReducedMotion,
   loadRecords,
   loadSavedRun,
   loadSound,
@@ -109,6 +111,7 @@ import {
   saveMasterVolume,
   saveMusicVolume,
   saveSfxVolume,
+  saveReducedMotion,
   saveRecords,
   saveSavedRun,
   saveSound,
@@ -155,7 +158,7 @@ import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from '
 import { overlayTemplate, syncModePicker } from './overlay.js';
 import { helpHTML } from './help.js';
 import { getLang, setLang, loadLang, saveLang, t } from './i18n.js';
-import { loadTelemetry, recordEvent, getSummary } from './telemetry.js';
+import { loadTelemetry, recordEvent, getSummary, telemetryExport } from './telemetry.js';
 
 /* ---------- DOM ---------- */
 
@@ -201,14 +204,42 @@ window.addEventListener('resize', setupCanvas);
 function renderAchievements() {
   achList.innerHTML = ACHIEVEMENTS.map(
     (a) =>
-      `<li class="ach" data-ach="${a.id}"><span class="ach-mark" aria-hidden="true"></span><div><strong>${a.name}</strong><span>${a.desc}</span></div></li>`,
+      `<li class="ach" data-ach="${a.id}"><span class="ach-mark" aria-hidden="true"></span><div><strong>${a.name}</strong><span>${a.desc}</span><em class="ach-progress" data-progress="${a.id}"></em></div></li>`,
   ).join('');
   updateAchievementsUI();
 }
 
+function achievementState() {
+  return {
+    eaten: game.eaten,
+    goldenEaten: game.goldenEaten,
+    tasted: game.achState.tasted,
+    length: game.segments.length,
+    mode: game.mode,
+    score: game.score,
+    dailyDone: game.dailyDone,
+    streak: currentStreak(game.streak, todayKey()),
+    bestAtStart: game.bestAtStart,
+    fishCombo: game.fishCombo,
+    goldenCombo: game.goldenCombo,
+  };
+}
+
 function updateAchievementsUI() {
+  const state = achievementState();
   achList.querySelectorAll('.ach').forEach((item) => {
-    item.classList.toggle('is-open', game.achState.unlocked.includes(item.dataset.ach));
+    const id = item.dataset.ach;
+    const open = game.achState.unlocked.includes(id);
+    item.classList.toggle('is-open', open);
+    const progress = item.querySelector('.ach-progress');
+    if (progress) {
+      if (open) {
+        progress.textContent = '✓';
+      } else {
+        const p = achievementProgress(id, state);
+        progress.textContent = `${p.current}/${p.target}`;
+      }
+    }
   });
   achCount.textContent = `${game.achState.unlocked.length} / ${ACHIEVEMENTS.length}`;
 }
@@ -585,6 +616,7 @@ function completeDaily() {
   soundDaily();
   updateDailyUI();
   recordEvent('daily_complete');
+  if (currentStreak(game.streak, todayKey()) >= 3) unlock('streak3');
   unlock('daily');
 }
 
@@ -725,9 +757,11 @@ function endRun(reason) {
     game.hitFlash = 1;
     clearTimeout(game.shakeTimer);
     canvasWrap.classList.remove('is-shaking');
-    void canvasWrap.offsetWidth;
-    canvasWrap.classList.add('is-shaking');
-    game.shakeTimer = setTimeout(() => canvasWrap.classList.remove('is-shaking'), 380);
+    if (!game.reduceMotion) {
+      void canvasWrap.offsetWidth;
+      canvasWrap.classList.add('is-shaking');
+      game.shakeTimer = setTimeout(() => canvasWrap.classList.remove('is-shaking'), 380);
+    }
     soundCrash();
   }
 
@@ -735,7 +769,15 @@ function endRun(reason) {
   // Награда монетами за забег.
   game.coins += Math.max(1, Math.floor(game.score / 10));
   saveCoins(game.coins);
-  recordEvent('run_end', { mode: game.mode, score: game.score, length: game.segments.length, eaten: game.eaten });
+  recordEvent('run_end', {
+    mode: game.mode,
+    score: game.score,
+    length: game.segments.length,
+    eaten: game.eaten,
+    level: game.level,
+    reason,
+    time: Math.round(game.runTime),
+  });
   // Забег окончен — продолжать нечего.
   game.savedRun = null;
   clearSavedRun();
@@ -761,6 +803,16 @@ function tick() {
     specialFood: game.specialFood,
   });
 
+  const collisionFor = (dir) =>
+    collisionReason({
+      segments: game.segments,
+      direction: dir,
+      cols: game.cols,
+      rows: game.rows,
+      obstacles: game.obstacles,
+      movers: game.movers,
+      grows: false,
+    });
   const reason = collisionReason({
     segments: game.segments,
     direction: game.direction,
@@ -772,6 +824,16 @@ function tick() {
   });
   if (reason && game.shield) {
     game.shield = false;
+    const queued = takeQueuedTurn(game.turnQueue, game.direction);
+    game.turnQueue = queued.queue;
+    let nextDir = queued.direction;
+    if (collisionFor(nextDir)) {
+      const safe = [DIRS.up, DIRS.down, DIRS.left, DIRS.right].find(
+        (d) => !(d.x === -game.direction.x && d.y === -game.direction.y) && !collisionFor(d),
+      );
+      if (safe) nextDir = safe;
+    }
+    game.direction = nextDir;
     const head = game.segments[0];
     game.floaters.push({
       x: (head.x + 0.5) * CELL,
@@ -782,6 +844,7 @@ function tick() {
       big: false,
     });
     tone(880, 0, 0.12, { volume: 0.05, type: 'sine' });
+    persistRun();
     return;
   }
   if (reason) {
@@ -890,6 +953,8 @@ function tick() {
 
     bumpBest();
     if (game.segments.length >= 15) unlock('length15');
+    if (game.segments.length >= 20) unlock('length20');
+    if (game.fishCombo >= 3 && game.goldenCombo >= 3) unlock('combos');
     if (game.mode === 'relax' && game.score >= 50) unlock('relax50');
     if (game.mode === 'timed' && game.score >= 100) unlock('sprint100');
     if (game.bestAtStart > 0 && game.score > game.bestAtStart) unlock('record');
@@ -960,6 +1025,13 @@ function hideOverlay() {
 }
 
 overlayContent.addEventListener('input', (event) => {
+  const motionToggle = event.target.closest('[data-reduce-motion]');
+  if (motionToggle) {
+    game.reduceMotionPref = motionToggle.checked;
+    saveReducedMotion(game.reduceMotionPref);
+    updateReducedMotion();
+    return;
+  }
   const slider = event.target.closest('.volume-slider');
   if (!slider) return;
   const kind = slider.dataset.volume;
@@ -1049,6 +1121,14 @@ overlayContent.addEventListener('click', (event) => {
     continueRun();
   } else if (action === 'shop') {
     showOverlay('shop');
+  } else if (action === 'export-telemetry') {
+    const blob = new Blob([telemetryExport()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'longcat-telemetry.json';
+    link.click();
+    URL.revokeObjectURL(url);
   }
 });
 
@@ -1138,6 +1218,13 @@ function applyContrastUI() {
     contrastBtn.title = label;
     contrastBtn.classList.toggle('is-active', on);
   }
+}
+
+const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+function updateReducedMotion() {
+  game.reduceMotion = Boolean(game.reduceMotionPref || (motionQuery && motionQuery.matches));
+  document.body.classList.toggle('reduce-motion', game.reduceMotion);
 }
 
 /* ---------- Main loop ---------- */
@@ -1464,6 +1551,7 @@ if ('serviceWorker' in navigator) {
 uiHooks.completeDaily = completeDaily;
 uiHooks.checkLevel = checkLevel;
 uiHooks.bumpBest = bumpBest;
+uiHooks.updateAchievements = updateAchievementsUI;
 
 setRunningCheck(() => game.state === 'running');
 
@@ -1511,6 +1599,9 @@ applyMusicUI();
 applyVibrateUI();
 if (loadContrast()) document.body.classList.add('theme-contrast');
 applyContrastUI();
+game.reduceMotionPref = loadReducedMotion();
+updateReducedMotion();
+if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('change', updateReducedMotion);
 loadLang();
 if (langBtn) langBtn.textContent = getLang() === 'ru' ? 'RU' : 'EN';
 renderAchievements();

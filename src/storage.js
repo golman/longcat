@@ -16,6 +16,7 @@ const MUSIC_VOL_KEY = 'longcat-snake-music-volume';
 const SFX_VOL_KEY = 'longcat-snake-sfx-volume';
 const VIB_KEY = 'longcat-snake-vibration';
 const CONTRAST_KEY = 'longcat-snake-contrast';
+const REDUCE_KEY = 'longcat-snake-reduce-motion';
 const COINS_KEY = 'longcat-snake-coins';
 const OWNED_KEY = 'longcat-snake-owned';
 const ACTIVE_KEY = 'longcat-snake-active-cosmetic';
@@ -377,6 +378,22 @@ export function loadVibration() {
     return localStorage.getItem(VIB_KEY) !== 'off';
   } catch {
     return true;
+  }
+}
+
+export function loadReducedMotion() {
+  try {
+    return localStorage.getItem(REDUCE_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function saveReducedMotion(on) {
+  try {
+    localStorage.setItem(REDUCE_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
   }
 }
 

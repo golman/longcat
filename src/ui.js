@@ -1,17 +1,16 @@
-import { MODES, CELL, SPEED_WORDS } from './config.js';
+import { MODES, SPEED_WORDS } from './config.js';
 import { game } from './state.js';
 import {
   dailyValueFor,
   currentStreak,
   daysWord,
-  nextStreak,
   levelGoal,
   levelProgress,
   isLevelComplete,
   speedLevel,
   isDailyComplete,
 } from './rules.js';
-import { saveDailyDone, saveStreak, todayKey } from './storage.js';
+import { todayKey } from './storage.js';
 
 const timerStat = document.getElementById('timerStat');
 const timerEl = document.getElementById('timerEl');
@@ -43,6 +42,7 @@ export const uiHooks = {
   completeDaily: null,
   checkLevel: null,
   bumpBest: null,
+  updateAchievements: null,
 };
 
 export function updateTimerUI() {
@@ -124,4 +124,5 @@ export function updateUI() {
   recEaten.textContent = String(game.records.mostEaten);
   updateDailyUI();
   updateLevelUI();
+  uiHooks.updateAchievements?.();
 }

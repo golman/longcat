@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { ACHIEVEMENTS, SPECIAL_TYPES } from '../src/config.js';
+import { achievementProgress } from '../src/rules.js';
+
+test('у каждого достижения есть разумный прогресс', () => {
+  for (const a of ACHIEVEMENTS) {
+    const empty = achievementProgress(a.id);
+    assert.ok(empty.target > 0, `${a.id}: цель должна быть положительной`);
+    assert.equal(empty.current, 0, `${a.id}: без прогресса текущее значение 0`);
+    const full = achievementProgress(a.id, {
+      eaten: 1,
+      goldenEaten: 1,
+      tasted: [...SPECIAL_TYPES],
+      length: 30,
+      mode: a.id === 'sprint100' ? 'timed' : 'relax',
+      score: 150,
+      dailyDone: true,
+      streak: 5,
+      bestAtStart: 10,
+      fishCombo: 4,
+      goldenCombo: 4,
+    });
+    assert.ok(full.current <= full.target, `${a.id}: прогресс не больше цели`);
+    assert.equal(full.current, full.target, `${a.id}: при полных данных прогресс достигает цели`);
+  }
+});
+
+test('гурман считает все типы лакомств', () => {
+  assert.deepEqual(achievementProgress('gourmet', { tasted: ['berry', 'mouse'] }), {
+    current: 2,
+    target: SPECIAL_TYPES.length,
+  });
+});
+
+test('прогресс длины и комбо растёт по шагам', () => {
+  assert.deepEqual(achievementProgress('length15', { length: 9 }), { current: 9, target: 15 });
+  assert.deepEqual(achievementProgress('length20', { length: 25 }), { current: 20, target: 20 });
+  assert.deepEqual(achievementProgress('combos', { fishCombo: 2, goldenCombo: 1 }), {
+    current: 3,
+    target: 6,
+  });
+});
+
+test('рекорд и серия дней учитывают старт забега', () => {
+  assert.deepEqual(achievementProgress('record', { bestAtStart: 0, score: 50 }), {
+    current: 0,
+    target: 1,
+  });
+  assert.deepEqual(achievementProgress('record', { bestAtStart: 10, score: 50 }), {
+    current: 1,
+    target: 1,
+  });
+  assert.deepEqual(achievementProgress('streak3', { streak: 2 }), { current: 2, target: 3 });
+});
+
+test('очки в режимах считаются только в своём режиме', () => {
+  assert.deepEqual(achievementProgress('relax50', { mode: 'classic', score: 80 }), {
+    current: 0,
+    target: 50,
+  });
+  assert.deepEqual(achievementProgress('relax50', { mode: 'relax', score: 80 }), {
+    current: 50,
+    target: 50,
+  });
+  assert.deepEqual(achievementProgress('sprint100', { mode: 'timed', score: 40 }), {
+    current: 40,
+    target: 100,
+  });
+});

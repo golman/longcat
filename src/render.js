@@ -37,7 +37,7 @@ export function spawnBurst(gx, gy, golden = false) {
   const colors = golden
     ? ['#ffe788', '#ffd45e', '#fff6c9', '#ffb02e', '#ffffff']
     : ['#f6b73c', '#e9553c', '#fff4de', '#ffd77a', '#f3b2ad'];
-  const count = golden ? 20 : 12;
+  const count = game.reduceMotion ? 0 : golden ? 20 : 12;
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * TAU;
     const speed = (golden ? 70 : 55) + Math.random() * (golden ? 170 : 135);
@@ -55,6 +55,7 @@ export function spawnBurst(gx, gy, golden = false) {
 }
 
 export function spawnFadeSparkles(gx, gy) {
+  if (game.reduceMotion) return;
   const cx = (gx + 0.5) * CELL;
   const cy = (gy + 0.5) * CELL;
   for (let i = 0; i < 8; i++) {

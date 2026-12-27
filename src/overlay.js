@@ -22,6 +22,14 @@ export function volumeHTML() {
     </div>`;
 }
 
+export function motionHTML(g) {
+  return `
+    <label class="volume-row motion-row">
+      <input type="checkbox" data-reduce-motion ${g.reduceMotionPref ? 'checked' : ''}>
+      Меньше движения
+    </label>`;
+}
+
 export function modePickerHTML(g) {
   const charPills = Object.entries(CHARACTERS)
     .map(
@@ -123,7 +131,9 @@ export function overlayTemplate(g, type, data = {}) {
         <button class="btn btn--primary" type="button" data-action="continue">Продолжить</button>
         ${modePickerHTML(g)}
         ${volumeHTML()}
+        ${motionHTML(g)}
         <button class="btn btn--ghost" type="button" data-action="shop">Магазин (${g.coins})</button>
+        <button class="btn btn--ghost" type="button" data-action="export-telemetry">Экспорт телеметрии</button>
         <button class="btn btn--ghost" type="button" data-action="start">${t('newGame')}</button>
         <p class="overlay-hint">Enter — продолжить</p>`;
     }
@@ -133,8 +143,10 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-text">Собирай рыбок, расти и не врезайся в стены, вещи или хвост. На каждом уровне — новая цель. Подробности — в разделе «Как играть».</p>
       ${modePickerHTML(g)}
       ${volumeHTML()}
+      ${motionHTML(g)}
       <p class="overlay-hint">Телеметрия: ${getSummary().runs} забегов, ср. счёт ${getSummary().avgScore}</p>
       <button class="btn btn--ghost" type="button" data-action="shop">Магазин (${g.coins})</button>
+      <button class="btn btn--ghost" type="button" data-action="export-telemetry">Экспорт телеметрии</button>
       <button class="btn btn--primary" type="button" data-action="start">${t('play')} <span aria-hidden="true">→</span></button>
       <p class="overlay-hint">или нажми Enter</p>`;
   }
