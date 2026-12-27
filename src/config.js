@@ -128,6 +128,18 @@ export const CHARACTERS = {
     patch: true,
     legColor: '#20261f',
   },
+  space: {
+    name: 'Космокот',
+    hint: 'Кот в космическом окрасе.',
+    body: '#d7e6ff',
+    inner: '#9bb7ff',
+    nose: '#6f8cff',
+    tailTip: '#9bb7ff',
+    pattern: 'stripes',
+    stripe: '#8aa6e8',
+    ears: 'cat',
+    patch: false,
+  },
 };
 
 // Кот с бантиком — отдельный персонаж, доступный в магазине.
@@ -235,6 +247,7 @@ export const SHOP_ITEMS = [
   { id: 'cat_bow', name: 'Кот с бантом', desc: 'Кот с бантиком.', cost: 900, character: true },
   { id: 'dog', name: 'Такса', desc: 'Длинная такса с висячими ушами.', cost: 1200, character: true },
   { id: 'panda', name: 'Панда', desc: 'Панда с чёрными ушами и пятнами.', cost: 1800, character: true },
+  { id: 'space', name: 'Космокот', desc: 'Кот в космическом окрасе.', cost: 2100, character: true },
   { id: 'trail_gold', name: 'Золотой след', desc: 'Хвост оставляет золотые искорки.', cost: 600, preview: 'gold' },
   { id: 'hat_crown', name: 'Корона', desc: 'Кот носит корону.', cost: 1400, preview: 'crown' },
   { id: 'theme_neon', name: 'Неон', desc: 'Яркая неоновая раскраска.', cost: 2400, preview: 'neon' },

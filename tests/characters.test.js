@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { CHARACTERS } from '../src/config.js';
 import { characterColors, hasBow } from '../src/rules.js';
 
-test('четыре персонажа: кот, кот с бантом, такса и панда', () => {
-  assert.deepEqual(Object.keys(CHARACTERS), ['cat', 'dog', 'panda', 'cat_bow']);
+test('пять персонажей: кот, кот с бантом, такса, панда и космокот', () => {
+  assert.deepEqual(Object.keys(CHARACTERS), ['cat', 'dog', 'panda', 'space', 'cat_bow']);
 });
 
 test('у каждого персонажа есть имя, подсказка, цвета, уши и узор на спине', () => {
@@ -27,6 +27,7 @@ test('особые приметы: бантик у кота, пятно у та�
   assert.equal(Boolean(CHARACTERS.dog.spot), true);
   assert.equal(Boolean(CHARACTERS.cat.spot), false);
   assert.equal(Boolean(CHARACTERS.panda.spot), false);
+  assert.equal(hasBow('space', true), false);
   assert.equal(CHARACTERS.panda.patch, true);
   assert.equal(CHARACTERS.dog.patch, false);
 });
