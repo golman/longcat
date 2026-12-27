@@ -850,7 +850,15 @@ function drawTail(pts, t, who) {
   };
 
   const gold = game.activeCosmetic === 'trail_gold';
-  strokeTail(COLORS.ink, 11.5);
+  if (gold) {
+    ctx.save();
+    ctx.shadowColor = '#f4b63f';
+    ctx.shadowBlur = 12;
+    strokeTail(COLORS.ink, 11.5);
+    ctx.restore();
+  } else {
+    strokeTail(COLORS.ink, 11.5);
+  }
   strokeTail(gold ? '#f4b63f' : who.body, 7.5);
 
   ctx.beginPath();
@@ -859,11 +867,11 @@ function drawTail(pts, t, who) {
   ctx.fill();
 
   if (gold) {
-    for (let i = 0; i < 3; i++) {
-      const k = (t * 0.9 + i / 3) % 1;
+    for (let i = 0; i < 4; i++) {
+      const k = (t * 0.9 + i / 4) % 1;
       const sx = start.x + (end.x - start.x) * k;
       const sy = start.y + (end.y - start.y) * k;
-      drawSparkle(sx, sy, 2.6 + k * 1.8, 0.8 * (1 - k), t + i);
+      drawSparkle(sx, sy, 3.4 + k * 2.2, 0.9 * (1 - k), t + i);
     }
   }
 }
@@ -1201,7 +1209,7 @@ function drawPandaWhiteEye(x, y, r) {
 
 function drawCrown(r) {
   ctx.save();
-  ctx.translate(-0.62 * r, 0);
+  ctx.translate(-0.38 * r, 0);
   ctx.fillStyle = '#f4b63f';
   ctx.strokeStyle = COLORS.ink;
   ctx.lineWidth = 2;
