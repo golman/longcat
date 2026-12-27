@@ -60,6 +60,7 @@ import {
   saveCoins,
   saveDailyDone,
   saveField,
+  saveGhost,
   saveHistory,
   saveMode,
   saveRecords,
@@ -417,6 +418,8 @@ export function resetRound() {
   game.fishCombo = comboAfterFishMiss();
   game.runTime = 0;
   game.swipeStart = null;
+  game.runPath = [{ x: hx, y: hy }];
+  game.ghostIndex = 0;
   game.patternSeed = Math.floor(game.rng() * 0x7fffffff);
   canvasWrap.classList.remove('is-shaking');
   game.obstacles = [];
@@ -618,7 +621,11 @@ export function endRun(reason) {
   game.savedRun = null;
   clearSavedRun();
   const isRecord = game.score > 0 && game.score > game.bestAtStart;
-  if (isRecord) soundRecord();
+  if (isRecord) {
+    soundRecord();
+    saveGhost(game.runPath);
+    game.ghostPath = [...game.runPath];
+  }
   game.history = addRunToHistory(
     game.history,
     { mode: game.mode, score: game.score, length: game.segments.length, eaten: game.eaten },
@@ -693,6 +700,8 @@ export function tick() {
   }
 
   game.segments.unshift({ x: nx, y: ny });
+  game.runPath.push({ x: nx, y: ny });
+  game.ghostIndex += 1;
   if (!game.mazePassed && passedGate(game.maze, game.segments[0])) {
     game.mazePassed = true;
     spawnBurst(nx, ny, false);

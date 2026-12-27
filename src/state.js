@@ -82,6 +82,9 @@ export const game = {
   // Эффекты и служебное
   particles: [],
   floaters: [],
+  runPath: [],
+  ghostPath: [],
+  ghostIndex: 0,
   eatFlash: 0,
   hitFlash: 0,
   overlayTimer: null,

@@ -27,6 +27,7 @@ const HISTORY_KEY = 'longcat-snake-history';
 const RECORDS_KEY = 'longcat-snake-records';
 const ACH_KEY = 'longcat-snake-achievements';
 const RUN_KEY = 'longcat-snake-run';
+const GHOST_KEY = 'longcat-snake-ghost';
 const TIPS_KEY = 'longcat-snake-tips';
 
 function loadNumber(key, fallback) {
@@ -292,6 +293,28 @@ export function clearSavedRun() {
   }
 }
 
+export function loadGhost() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(GHOST_KEY) || 'null');
+    if (Array.isArray(saved)) {
+      return saved
+        .filter((p) => p && typeof p.x === 'number' && typeof p.y === 'number')
+        .map((p) => ({ x: Math.floor(p.x), y: Math.floor(p.y) }));
+    }
+  } catch {
+    /* ignore */
+  }
+  return [];
+}
+
+export function saveGhost(path) {
+  try {
+    if (Array.isArray(path)) localStorage.setItem(GHOST_KEY, JSON.stringify(path));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function loadSound() {
   try {
     return localStorage.getItem(SOUND_KEY) !== 'off';
@@ -501,7 +524,7 @@ export function saveTipsSeen(ids) {
 
 /** Удаляет весь сохранённый прогресс и настройки. */
 export function clearAllProgress() {
-  const keys = ['longcat-snake-achievements', 'longcat-snake-active-cosmetic', 'longcat-snake-best', 'longcat-snake-bow', 'longcat-snake-character', 'longcat-snake-coins', 'longcat-snake-contrast', 'longcat-snake-control', 'longcat-snake-daily', 'longcat-snake-field', 'longcat-snake-history', 'longcat-snake-master-volume', 'longcat-snake-mode', 'longcat-snake-music', 'longcat-snake-music-volume', 'longcat-snake-owned', 'longcat-snake-records', 'longcat-snake-reduce-motion', 'longcat-snake-run', 'longcat-snake-sfx-volume', 'longcat-snake-sound', 'longcat-snake-streak', 'longcat-snake-tips', 'longcat-snake-vibration'];
+  const keys = ['longcat-snake-achievements', 'longcat-snake-active-cosmetic', 'longcat-snake-best', 'longcat-snake-bow', 'longcat-snake-character', 'longcat-snake-coins', 'longcat-snake-contrast', 'longcat-snake-control', 'longcat-snake-daily', 'longcat-snake-field', 'longcat-snake-ghost', 'longcat-snake-history', 'longcat-snake-master-volume', 'longcat-snake-mode', 'longcat-snake-music', 'longcat-snake-music-volume', 'longcat-snake-owned', 'longcat-snake-records', 'longcat-snake-reduce-motion', 'longcat-snake-run', 'longcat-snake-sfx-volume', 'longcat-snake-sound', 'longcat-snake-streak', 'longcat-snake-tips', 'longcat-snake-vibration'];
   for (const key of keys) {
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }

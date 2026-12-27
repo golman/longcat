@@ -1548,6 +1548,21 @@ export function draw(now) {
   if (game.goldenFish) drawFood(game.goldenFish, t, true);
   drawParticles();
   if (game.segments.length > 0) drawCat(getAlpha(), t);
+  if (Array.isArray(game.ghostPath) && game.ghostPath.length) {
+    const gi = Math.min(game.ghostIndex, game.ghostPath.length - 1);
+    const start = Math.max(0, gi - 14);
+    for (let i = start; i <= gi; i++) {
+      const p = game.ghostPath[i];
+      if (!p) continue;
+      const fade = (i - start + 1) / (gi - start + 1);
+      ctx.globalAlpha = 0.12 + 0.18 * fade;
+      ctx.fillStyle = '#7a9b92';
+      ctx.beginPath();
+      ctx.arc((p.x + 0.5) * CELL, (p.y + 0.5) * CELL, CELL * 0.22, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
   drawFloaters();
 
   if (game.hitFlash > 0) {

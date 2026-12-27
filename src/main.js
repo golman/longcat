@@ -37,6 +37,7 @@ import {
   loadCharacter,
   loadDailyDone,
   loadField,
+  loadGhost,
   loadHistory,
   loadMode,
   loadMusic,
@@ -927,6 +928,7 @@ setMusicVolume(loadMusicVolume());
 setSfxVolume(loadSfxVolume());
 game.records = loadRecords();
 game.history = loadHistory();
+game.ghostPath = loadGhost();
 game.achState = loadAch();
 game.tipsSeen = loadTipsSeen();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
