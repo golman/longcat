@@ -1191,12 +1191,6 @@ async function handleClick(event) {
     charButton.blur();
     return;
   }
-  const bowButton = event.target.closest('[data-bow]');
-  if (bowButton) {
-    setBow(bowButton.dataset.bow === 'on');
-    bowButton.blur();
-    return;
-  }
   const fieldButton = event.target.closest('[data-field]');
   if (fieldButton) {
     setField(fieldButton.dataset.field);
@@ -1403,15 +1397,6 @@ function setCharacter(next) {
   tone(700, 0, 0.08, { volume: 0.035 });
 }
 
-function setBow(next) {
-  if (game.state === 'running' || game.state === 'paused') return;
-  const on = Boolean(next);
-  if (game.bow === on) return;
-  game.bow = on;
-  saveBow(on);
-  syncModePicker(popupContent, game);
-  tone(740, 0, 0.08, { volume: 0.035 });
-}
 
 function setControlMode(next) {
   if (next !== 'joystick' && next !== 'swipe' && next !== 'buttons') return;
