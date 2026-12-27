@@ -37,7 +37,6 @@ import {
   loadCharacter,
   loadDailyDone,
   loadField,
-  loadGhost,
   loadHistory,
   loadMode,
   loadMusic,
@@ -928,7 +927,6 @@ setMusicVolume(loadMusicVolume());
 setSfxVolume(loadSfxVolume());
 game.records = loadRecords();
 game.history = loadHistory();
-game.ghostPath = loadGhost();
 game.achState = loadAch();
 game.tipsSeen = loadTipsSeen();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
@@ -974,11 +972,3 @@ requestAnimationFrame((now) => {
   game.lastTime = now;
   requestAnimationFrame(frame);
 });
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {
-      /* service worker is optional */
-    });
-  });
-}
