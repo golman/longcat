@@ -1450,7 +1450,7 @@ body.control-buttons .touch-hint {
   }
 
   .layout {
-    width: calc(100% - 28px);
+    width: calc(100% - 16px);
     gap: 18px;
     padding-top: 8px;
   }
@@ -1470,9 +1470,7 @@ body.control-buttons .touch-hint {
   }
 
   .lead {
-    margin-top: 12px;
-    font-size: 0.92rem;
-    line-height: 1.5;
+    display: none;
   }
 
   .stage-wrap {
@@ -1487,7 +1485,7 @@ body.control-buttons .touch-hint {
   }
 
   .stage-frame {
-    padding: 7px;
+    padding: 6px;
     border-radius: 24px;
     box-shadow: 6px 8px 0 rgba(31, 39, 34, 0.14);
   }
@@ -1674,6 +1672,120 @@ body.control-buttons .touch-hint {
     min-height: 40px;
     padding: 9px 15px;
     font-size: 0.7rem;
+  }
+}
+
+/* ---------- Удобство на телефоне: крупные кнопки и читаемый текст ---------- */
+@media (max-width: 760px), (pointer: coarse) {
+  .settings-open {
+    min-height: 44px;
+  }
+
+  .pause-fab {
+    width: 44px;
+    height: 44px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn--compact {
+    min-height: 44px;
+  }
+
+  .mode-btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.68rem;
+  }
+
+  .info-tab {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.7rem;
+  }
+
+  .shop-item {
+    padding: 10px;
+  }
+
+  .shop-item .btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.7rem;
+  }
+
+  .shop-item__info strong {
+    font-size: 0.78rem;
+  }
+
+  .shop-item__info span {
+    font-size: 0.8rem;
+  }
+
+  .shop-owned {
+    padding: 8px 12px;
+    font-size: 0.66rem;
+  }
+
+  .toggle-row {
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+
+  .toggle-row input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mode-hint {
+    font-size: 0.8rem;
+  }
+
+  .stat-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+  }
+
+  .speed-label {
+    font-size: 0.62rem;
+  }
+
+  .speed-text {
+    font-size: 0.82rem;
+  }
+
+  .daily-title {
+    font-size: 0.66rem;
+  }
+
+  .daily-status {
+    font-size: 0.6rem;
+    padding: 5px 10px;
+  }
+
+  .daily-text {
+    font-size: 0.92rem;
+  }
+
+  .daily-progress,
+  .daily-streak {
+    font-size: 0.82rem;
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(2, 60px);
+  }
+
+  .dpad-btn svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .overlay-hint {
+    font-size: 0.72rem;
   }
 }
 
@@ -1885,4 +1997,13 @@ body.theme-contrast {
   --line: rgba(0, 0, 0, 0.55);
   background-image: none;
   background-color: #ffffff;
+}
+
+/* Кнопка экспорта в настройках тоже должна быть удобной на телефоне. */
+@media (max-width: 760px), (pointer: coarse) {
+  .popup .btn--compact {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.72rem;
+  }
 }

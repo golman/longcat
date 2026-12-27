@@ -32,6 +32,7 @@ import {
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';
 import { createRng } from './rng.js';
+import { joystickDirection, swipeDirection } from './touch.js';
 import { updateTimerUI, updateDailyUI, updateUI, updateLevelUI, uiHooks } from './ui.js';
 import {
   achievementProgress,
@@ -1509,23 +1510,31 @@ canvas.addEventListener('pointerdown', (event) => {
 });
 
 window.addEventListener('pointermove', (event) => {
-  if (!activeJoystick || event.pointerId !== activeJoystick.pointerId) return;
-  const rect = canvasWrap.getBoundingClientRect();
-  const x = event.clientX - rect.left - activeJoystick.origin.x;
-  const y = event.clientY - rect.top - activeJoystick.origin.y;
-  const dist = Math.hypot(x, y);
-  const r = Math.min(dist, JOYSTICK_RADIUS);
-  const angle = Math.atan2(y, x);
-  const sx = Math.cos(angle) * r;
-  const sy = Math.sin(angle) * r;
-  activeJoystick.stick.style.transform = 'translate(' + sx + 'px, ' + sy + 'px)';
-  if (dist >= 10) {
-    if (Math.abs(x) > Math.abs(y)) {
-      inputDir(x > 0 ? DIRS.right : DIRS.left);
-    } else {
-      inputDir(y > 0 ? DIRS.down : DIRS.up);
-    }
+  if (activeJoystick && event.pointerId === activeJoystick.pointerId) {
+    const rect = canvasWrap.getBoundingClientRect();
+    const x = event.clientX - rect.left - activeJoystick.origin.x;
+    const y = event.clientY - rect.top - activeJoystick.origin.y;
+    const dist = Math.hypot(x, y);
+    const r = Math.min(dist, JOYSTICK_RADIUS);
+    const angle = Math.atan2(y, x);
+    const sx = Math.cos(angle) * r;
+    const sy = Math.sin(angle) * r;
+    activeJoystick.stick.style.transform = 'translate(' + sx + 'px, ' + sy + 'px)';
+    const dirName = joystickDirection(x, y);
+    if (dirName) inputDir(DIRS[dirName]);
+    return;
   }
+  // Режим свайпов: направление меняется сразу при движении пальца,
+  // палец не обязательно отпускать. Начало жеста сдвигается за пальцем.
+  if (game.controlMode !== 'swipe' || game.state !== 'running') return;
+  const swipe = game.swipeStart;
+  if (!swipe || event.pointerId !== swipe.id) return;
+  const dx = event.clientX - swipe.x;
+  const dy = event.clientY - swipe.y;
+  const dirName = swipeDirection(dx, dy);
+  if (!dirName) return;
+  inputDir(DIRS[dirName]);
+  game.swipeStart = { id: swipe.id, x: event.clientX, y: event.clientY };
 });
 
 window.addEventListener('pointerup', (event) => {
@@ -1540,12 +1549,8 @@ window.addEventListener('pointerup', (event) => {
   const dy = event.clientY - swipe.y;
   game.swipeStart = null;
   if (game.state !== 'running') return;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
-  if (Math.abs(dx) > Math.abs(dy)) {
-    inputDir(dx > 0 ? DIRS.right : DIRS.left);
-  } else {
-    inputDir(dy > 0 ? DIRS.down : DIRS.up);
-  }
+  const dirName = swipeDirection(dx, dy);
+  if (dirName) inputDir(DIRS[dirName]);
 });
 
 window.addEventListener('pointercancel', () => {
