@@ -52,6 +52,9 @@ export const game = {
   maze: null,
   mazePassed: false,
 
+  // Босс (режим «Босс»): крупная движущаяся помеха.
+  boss: null,
+
   // Змейка и предметы
   segments: [],
   movers: [],

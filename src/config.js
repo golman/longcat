@@ -219,6 +219,14 @@ export const MODES = {
     speedUp: true,
     time: 0,
   },
+  boss: {
+    name: 'Босс',
+    hint: '13 рыбок и босс на поле. Увернись и победи!',
+    speedUp: true,
+    time: 0,
+    movers: false,
+    boss: true,
+  },
 };
 
 export const COLORS = {
