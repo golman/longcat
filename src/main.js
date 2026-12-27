@@ -1259,30 +1259,32 @@ async function handleClick(event) {
   } else if (action === 'share') {
     const text = `Я набрал ${game.score} очков в Longcat Snake!`;
     const url = 'https://golman.github.io/longcat/';
-    let shared = false;
-    if (navigator.share && navigator.canShare) {
+    let file = null;
+    try {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (blob) file = new File([blob], 'longcat-score.png', { type: 'image/png' });
+    } catch (e) {
+      file = null;
+    }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-        if (blob) {
-          const file = new File([blob], 'longcat-score.png', { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: 'Longcat Snake', text, url, files: [file] });
-            shared = true;
-          }
-        }
+        await navigator.share({ title: 'Longcat Snake', text, url, files: [file] });
+        button.blur();
+        return;
       } catch (e) {
-        shared = false;
+        /* fall through */
       }
     }
-    if (!shared && navigator.share) {
+    if (navigator.share) {
       try {
         await navigator.share({ title: 'Longcat Snake', text, url });
-        shared = true;
+        button.blur();
+        return;
       } catch (e) {
-        shared = false;
+        /* fall through */
       }
     }
-    if (!shared && navigator.clipboard) {
+    if (navigator.clipboard) {
       try {
         await navigator.clipboard.writeText(`${text} ${url}`);
         button.textContent = 'Скопировано!';
