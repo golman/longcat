@@ -94,9 +94,14 @@ function shopHTML(g) {
   const items = SHOP_ITEMS.map((item) => {
     const owned = g.owned.includes(item.id);
     const active = g.activeCosmetic === item.id;
+    const selectedCharacter = item.character && g.character === item.id;
     let action;
     if (!owned) {
       action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" ${g.coins < item.cost ? 'disabled' : ''}>${item.cost} монет</button>`;
+    } else if (item.character) {
+      action = selectedCharacter
+        ? '<span class="shop-owned">Выбран ✓</span>'
+        : `<button class="btn btn--primary" type="button" data-select-character="${item.id}">Выбрать</button>`;
     } else if (item.perk) {
       action = '<span class="shop-owned">Куплено ✓</span>';
     } else if (active) {
@@ -104,9 +109,11 @@ function shopHTML(g) {
     } else {
       action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">Надеть</button>`;
     }
-    const preview = item.perk
-      ? '<span class="shop-preview shop-preview--perk">бонус</span>'
-      : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
+    const preview = item.character
+      ? '<span class="shop-preview shop-preview--perk">герой</span>'
+      : item.perk
+        ? '<span class="shop-preview shop-preview--perk">бонус</span>'
+        : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
     return `
       <div class="shop-item${active ? ' is-active' : ''}">
         <div class="shop-item__info">
@@ -131,6 +138,7 @@ export function popupTemplate(g, type) {
 
 export function modePickerHTML(g) {
   const charPills = Object.entries(CHARACTERS)
+    .filter(([key]) => key === 'cat' || g.owned.includes(key))
     .map(
       ([key, c]) =>
         `<button class="mode-btn${key === g.character ? ' is-active' : ''}" type="button" data-character="${key}" aria-pressed="${key === g.character}">${c.name}</button>`,

@@ -1221,14 +1221,31 @@ async function handleClick(event) {
     if (item && !game.owned.includes(id) && game.coins >= item.cost) {
       game.coins -= item.cost;
       game.owned.push(id);
-      game.activeCosmetic = id;
       saveCoins(game.coins);
       saveOwned(game.owned);
-      saveActiveCosmetic(id);
+      if (item.character) {
+        game.character = id;
+        saveCharacter(id);
+      } else {
+        game.activeCosmetic = id;
+        saveActiveCosmetic(id);
+      }
       recordEvent('purchase', { id });
       openPopup('shop');
     }
     buyButton.blur();
+    return;
+  }
+
+  const selectCharacterButton = event.target.closest('[data-select-character]');
+  if (selectCharacterButton) {
+    const id = selectCharacterButton.dataset.selectCharacter;
+    if (game.owned.includes(id) && CHARACTERS[id]) {
+      game.character = id;
+      saveCharacter(id);
+      openPopup('shop');
+    }
+    selectCharacterButton.blur();
     return;
   }
 
@@ -1363,6 +1380,7 @@ function setField(next) {
 
 function setCharacter(next) {
   if (!CHARACTERS[next] || next === game.character) return;
+  if (next !== 'cat' && !game.owned.includes(next)) return;
   if (game.state === 'running' || game.state === 'paused') return;
   game.character = next;
   saveCharacter(next);
@@ -1830,6 +1848,10 @@ game.coins = loadCoins();
 game.owned = loadOwned();
 game.activeCosmetic = loadActiveCosmetic();
 if (game.activeCosmetic && !game.owned.includes(game.activeCosmetic)) game.activeCosmetic = null;
+if (game.character !== 'cat' && !game.owned.includes(game.character)) {
+  game.character = 'cat';
+  saveCharacter('cat');
+}
 loadTelemetry();
 if (!game.savedRun) clearSavedRun();
 
