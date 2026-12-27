@@ -1257,26 +1257,12 @@ async function handleClick(event) {
   } else if (action === 'open-settings') {
     openPopup('settings');
   } else if (action === 'share') {
-    const text = `Я набрал ${game.score} очков в Longcat Snake! Рекорд: ${game.best}.`;
+    const text = `Я набрал ${game.score} очков в Longcat Snake!`;
     const url = 'https://golman.github.io/longcat/';
     let shared = false;
     if (navigator.share && navigator.canShare) {
       try {
-        const bar = 44;
-        const out = document.createElement('canvas');
-        out.width = canvas.width;
-        out.height = canvas.height + bar;
-        const ctx = out.getContext('2d');
-        ctx.fillStyle = '#163f35';
-        ctx.fillRect(0, 0, out.width, out.height);
-        ctx.drawImage(canvas, 0, 0);
-        ctx.fillStyle = 'rgba(11, 35, 29, 0.88)';
-        ctx.fillRect(0, canvas.height, canvas.width, bar);
-        ctx.fillStyle = '#fffaf0';
-        ctx.font = `bold ${Math.max(14, Math.round(canvas.width / 22))}px sans-serif`;
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, 12, canvas.height + bar / 2);
-        const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         if (blob) {
           const file = new File([blob], 'longcat-score.png', { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
