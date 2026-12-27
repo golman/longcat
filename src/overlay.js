@@ -16,7 +16,7 @@ import { t, getLang } from './i18n.js';
 
 const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.3" ry="4.4"/><ellipse cx="5.1" cy="10.2" rx="2.2" ry="2.9" transform="rotate(-22 5.1 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.2" ry="3" transform="rotate(-7 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.2" ry="3" transform="rotate(7 14.7 5.9)"/><ellipse cx="18.9" cy="10.2" rx="2.2" ry="2.9" transform="rotate(22 18.9 10.2)"/></svg>`;
 
-export function volumeHTML() {
+function volumeHTML() {
   const master = Math.round(getMasterVolume() * 100);
   const music = Math.round(getMusicVolume() * 100);
   const sfx = Math.round(getSfxVolume() * 100);
@@ -29,29 +29,25 @@ export function volumeHTML() {
     </div>`;
 }
 
-export function soundTogglesHTML() {
-  return `
-    <div class="settings-section">
-      <span class="picker-label">Звук и вибрация</span>
-      <div class="toggle-grid">
-        <label class="toggle-row"><input type="checkbox" data-toggle="sound" ${isSoundOn() ? 'checked' : ''}> Звук</label>
-        <label class="toggle-row"><input type="checkbox" data-toggle="music" ${isMusicOn() ? 'checked' : ''}> Музыка</label>
-        <label class="toggle-row"><input type="checkbox" data-toggle="vibration" ${isVibrationOn() ? 'checked' : ''}> Вибрация</label>
-      </div>
-      ${volumeHTML()}
-    </div>`;
-}
-
 export function settingsHTML(g) {
-  const contrast = typeof document !== 'undefined' && document.body.classList.contains('theme-contrast');
+  const contrast = document.body.classList.contains('theme-contrast');
   const lang = getLang();
+  const summary = getSummary();
   return `
     <div class="overlay-kicker">Настройки</div>
     <h2 class="overlay-title" id="overlayTitle">Настройки</h2>
     ${g.state === 'paused' ? '<p class="overlay-hint">Идёт забег: режим, поле и управление можно сменить после него.</p>' : ''}
     <div class="settings-body">
       ${modePickerHTML(g)}
-      ${soundTogglesHTML()}
+      <div class="settings-section">
+        <span class="picker-label">Звук и вибрация</span>
+        <div class="toggle-grid">
+          <label class="toggle-row"><input type="checkbox" data-toggle="sound" ${isSoundOn() ? 'checked' : ''}> Звук</label>
+          <label class="toggle-row"><input type="checkbox" data-toggle="music" ${isMusicOn() ? 'checked' : ''}> Музыка</label>
+          <label class="toggle-row"><input type="checkbox" data-toggle="vibration" ${isVibrationOn() ? 'checked' : ''}> Вибрация</label>
+        </div>
+        ${volumeHTML()}
+      </div>
       <div class="settings-section">
         <span class="picker-label">Экран и язык</span>
         <div class="toggle-grid">
@@ -65,7 +61,7 @@ export function settingsHTML(g) {
       </div>
       <div class="settings-section">
         <span class="picker-label">Данные</span>
-        <p class="mode-hint">Телеметрия: ${getSummary().runs} забегов, средний счёт ${getSummary().avgScore}.</p>
+        <p class="mode-hint">Телеметрия: ${summary.runs} забегов, средний счёт ${summary.avgScore}.</p>
         <button class="btn btn--ghost btn--compact" type="button" data-action="export-telemetry">Экспорт телеметрии</button>
       </div>
     </div>

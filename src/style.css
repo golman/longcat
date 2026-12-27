@@ -159,51 +159,6 @@ button {
   outline-offset: 3px;
 }
 
-.sound-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  background: var(--paper-light);
-  box-shadow: 3px 3px 0 var(--ink);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.sound-btn svg {
-  width: 21px;
-  height: 21px;
-}
-
-.sound-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-
-.sound-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
-.sound-btn .icon-off {
-  display: none;
-}
-
-.sound-btn.is-muted .icon-on {
-  display: none;
-}
-
-.sound-btn.is-muted .icon-off {
-  display: block;
-}
-
-.sound-btn.is-muted {
-  color: var(--ink-soft);
-  background: #ece2ce;
-}
-
 /* ---------- Layout ---------- */
 
 .layout {
@@ -766,7 +721,6 @@ button {
 }
 
 .btn:focus-visible,
-.sound-btn:focus-visible,
 .pause-fab:focus-visible {
   outline: 3px solid var(--paper-light);
   outline-offset: 3px;
@@ -1901,8 +1855,4 @@ body.theme-contrast {
   --line: rgba(0, 0, 0, 0.55);
   background-image: none;
   background-color: #ffffff;
-}
-body.theme-contrast .sound-btn.is-active,
-body.theme-contrast .sound-btn {
-  border-color: #000;
 }

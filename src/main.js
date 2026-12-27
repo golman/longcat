@@ -121,9 +121,7 @@ import {
 } from './storage.js';
 import {
   getAudioCtx,
-  isMusicOn,
   isSoundOn,
-  isVibrationOn,
   setMusicOn,
   setRunningCheck,
   setSoundOn,
@@ -131,9 +129,6 @@ import {
   setMasterVolume,
   setMusicVolume,
   setSfxVolume,
-  getMasterVolume,
-  getMusicVolume,
-  getSfxVolume,
   duckMusic,
   soundAchievement,
   soundCrash,
@@ -157,7 +152,7 @@ import {
 import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from './render.js';
 import { overlayTemplate, syncModePicker } from './overlay.js';
 import { helpHTML } from './help.js';
-import { getLang, setLang, loadLang, saveLang, t } from './i18n.js';
+import { getLang, setLang, loadLang, saveLang } from './i18n.js';
 import { loadTelemetry, recordEvent, getSummary, telemetryExport } from './telemetry.js';
 
 /* ---------- DOM ---------- */
@@ -188,6 +183,7 @@ const infoPanels = [...document.querySelectorAll('[data-info-panel]')];
 
 let currentOverlay = { type: null, data: {} };
 let popupBack = null;
+const isPopupType = (type) => type === 'shop' || type === 'settings';
 
 initRender(canvas);
 
@@ -998,10 +994,10 @@ function showOverlay(type, delay = 0, data = {}) {
   clearTimeout(game.overlayTimer);
   const reveal = () => {
     currentOverlay = { type, data };
-    if (type !== 'shop' && type !== 'settings') popupBack = null;
+    const isPopup = isPopupType(type);
+    if (!isPopup) popupBack = null;
     overlayContent.innerHTML = overlayTemplate(game, type, data);
     overlayContent.classList.toggle('is-settings', type === 'settings');
-    const isPopup = type === 'shop' || type === 'settings';
     overlay.classList.toggle('is-popup', isPopup);
     document.body.classList.toggle('popup-open', isPopup);
     overlay.inert = false;
@@ -1020,23 +1016,15 @@ function showOverlay(type, delay = 0, data = {}) {
 }
 
 function openPopup(type) {
-  if (game.state === 'running') {
-    pauseGame();
-    popupBack = { type: 'paused', data: {} };
-    showOverlay(type);
-    return;
-  }
-  if (currentOverlay.type !== 'shop' && currentOverlay.type !== 'settings') {
-    popupBack = { ...currentOverlay };
-  }
+  if (game.state === 'running') pauseGame();
+  if (!isPopupType(currentOverlay.type)) popupBack = { ...currentOverlay };
   showOverlay(type);
 }
 
 function closePopup() {
-  const fallbackType = game.state === 'running' ? 'paused' : game.state;
-  const back = popupBack && popupBack.type ? popupBack : { type: fallbackType, data: {} };
+  const back = popupBack || { type: game.state === 'paused' ? 'paused' : 'ready', data: {} };
   popupBack = null;
-  showOverlay(back.type || 'ready', 0, back.data);
+  showOverlay(back.type, 0, back.data);
 }
 
 function hideOverlay() {
@@ -1059,32 +1047,28 @@ overlayContent.addEventListener('input', (event) => {
   const settingToggle = event.target.closest('[data-toggle]');
   if (settingToggle) {
     const kind = settingToggle.dataset.toggle;
-    if (kind === 'sound') {
-      setSoundOn(settingToggle.checked);
-      saveSound(settingToggle.checked);
-      if (settingToggle.checked) {
-        getAudioCtx();
-        if (game.state === 'running') startMusic();
+    const on = settingToggle.checked;
+    if (kind === 'sound' || kind === 'music') {
+      if (kind === 'sound') {
+        setSoundOn(on);
+        saveSound(on);
       } else {
-        stopMusic();
+        setMusicOn(on);
+        saveMusic(on);
       }
-    } else if (kind === 'music') {
-      setMusicOn(settingToggle.checked);
-      saveMusic(settingToggle.checked);
-      if (settingToggle.checked) {
+      if (on) {
         getAudioCtx();
         if (game.state === 'running') startMusic();
       } else {
         stopMusic();
       }
     } else if (kind === 'vibration') {
-      setVibrationOn(settingToggle.checked);
-      saveVibration(settingToggle.checked);
-      if (settingToggle.checked) vibrate(25);
+      setVibrationOn(on);
+      saveVibration(on);
+      if (on) vibrate(25);
     } else if (kind === 'contrast') {
-      document.body.classList.toggle('theme-contrast', settingToggle.checked);
-      saveContrast(settingToggle.checked);
-      applyContrastUI();
+      document.body.classList.toggle('theme-contrast', on);
+      saveContrast(on);
     }
     return;
   }
@@ -1191,7 +1175,7 @@ overlayContent.addEventListener('click', (event) => {
     resumeGame();
   } else if (action === 'continue') {
     continueRun();
-  } else if (action === 'open-shop' || action === 'shop') {
+  } else if (action === 'open-shop') {
     openPopup('shop');
   } else if (action === 'open-settings') {
     openPopup('settings');
@@ -1266,43 +1250,23 @@ function setControlMode(next) {
   tone(620, 0, 0.08, { volume: 0.035 });
 }
 
+const CONTROL_HINTS = {
+  joystick: 'Веди пальцем по полю — как джойстиком',
+  swipe: 'Свайпай по полю в нужную сторону',
+  buttons: 'Нажимай кнопки под полем или стрелки клавиатуры',
+};
+
 function applyControlUI() {
-  const hints = {
-    joystick: 'Веди пальцем по полю — как джойстиком',
-    swipe: 'Свайпай по полю в нужную сторону',
-    buttons: 'Нажимай кнопки под полем или стрелки клавиатуры',
-  };
   document.body.classList.toggle('control-buttons', game.controlMode === 'buttons');
-  document.body.classList.toggle('control-swipe', game.controlMode === 'swipe');
-  document.body.classList.toggle('control-joystick', game.controlMode === 'joystick');
-  if (touchHint) touchHint.textContent = hints[game.controlMode] || hints.joystick;
+  if (touchHint) touchHint.textContent = CONTROL_HINTS[game.controlMode];
 }
 
 function applyLangUI() {
   document.documentElement.lang = getLang();
 }
 
-function applySoundUI() {
-  document.querySelectorAll('[data-toggle="sound"]').forEach((el) => {
-    el.checked = isSoundOn();
-  });
-}
-
-function applyMusicUI() {
-  document.querySelectorAll('[data-toggle="music"]').forEach((el) => {
-    el.checked = isMusicOn();
-  });
-}
-
-function applyVibrateUI() {
-  document.querySelectorAll('[data-toggle="vibration"]').forEach((el) => {
-    el.checked = isVibrationOn();
-  });
-}
-
-function applyContrastUI() {
-  const on = document.body.classList.contains('theme-contrast');
-  document.querySelectorAll('[data-toggle="contrast"]').forEach((el) => {
+function syncToggle(kind, on) {
+  document.querySelectorAll(`[data-toggle="${kind}"]`).forEach((el) => {
     el.checked = on;
   });
 }
@@ -1403,7 +1367,7 @@ window.addEventListener('keydown', (event) => {
     if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA') return;
 
     // In popups Enter should not start a new run.
-    if (currentOverlay.type === 'shop' || currentOverlay.type === 'settings') {
+    if (isPopupType(currentOverlay.type)) {
       if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') event.preventDefault();
       return;
     }
@@ -1422,7 +1386,7 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
-  if (code === 'Escape' && (currentOverlay.type === 'shop' || currentOverlay.type === 'settings')) {
+  if (code === 'Escape' && isPopupType(currentOverlay.type)) {
     event.preventDefault();
     closePopup();
     return;
@@ -1446,8 +1410,8 @@ window.addEventListener('keydown', (event) => {
     saveSound(next);
     setMusicOn(next);
     saveMusic(next);
-    applySoundUI();
-    applyMusicUI();
+    syncToggle('sound', next);
+    syncToggle('music', next);
     if (next) {
       getAudioCtx();
       if (game.state === 'running') startMusic();
@@ -1653,11 +1617,7 @@ if (game.dailyDone) {
 }
 
 overlay.inert = true;
-applySoundUI();
-applyMusicUI();
-applyVibrateUI();
 if (loadContrast()) document.body.classList.add('theme-contrast');
-applyContrastUI();
 game.reduceMotionPref = loadReducedMotion();
 updateReducedMotion();
 if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('change', updateReducedMotion);
