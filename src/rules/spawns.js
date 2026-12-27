@@ -1,0 +1,456 @@
+import {
+  BASE_INTERVAL,
+  CELL,
+  CHARACTERS,
+  COINS_PER_POINT,
+  COINS_RUN_BASE,
+  DAILY_TASKS,
+  FIELDS,
+  GATE_KIND,
+  GOLD_CHANCE,
+  GOLD_GUARANTEE,
+  GOLD_LIFETIME,
+  GOLD_LURE_CHANCE,
+  GOLD_LURE_GUARANTEE,
+  GOLD_LURE_LIFETIME_MULT,
+  GOLD_LURE_MIN_EATEN,
+  GOLD_MIN_EATEN,
+  GOLD_POINTS,
+  HISTORY_LIMIT,
+  LEVEL_GOALS,
+  MIN_INTERVAL,
+  MODES,
+  MOVER_MIN_EATEN,
+  MOVER_SPAWN_GAP,
+  MOVER_STEP_MS,
+  MOVER_TURN_CHANCE,
+  OBSTACLE_GROW_EVERY,
+  OBSTACLE_MIN_EATEN,
+  OBSTACLE_TYPES,
+  POINTS,
+  SPECIAL_POINTS,
+  SPECIAL_TYPES,
+  SLOW_FACTOR,
+  SPEED_STEP,
+} from '../config.js';
+
+
+/* ---------- Спавн предметов и вещей ---------- */
+
+/** Свободные клетки поля: без кота, вещей, рыбок и лакомств. */
+export function freeCells({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+} = {}) {
+  const occupied = new Set();
+  const mark = (p) => {
+    if (p) occupied.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  obstacles.forEach(mark);
+  movers.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  const cells = [];
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (!occupied.has(y * cols + x)) cells.push({ x, y });
+    }
+  }
+  return cells;
+}
+
+/**
+ * Свободные клетки, достижимые от головы кота обходом по свободным клеткам.
+ * Нужно, чтобы еда и предметы не появлялись в зонах, отрезанных хвостом или вещами.
+ */
+export function reachableCells({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+} = {}) {
+  const blocked = new Set();
+  const mark = (p) => {
+    if (p) blocked.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  obstacles.forEach(mark);
+  movers.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+
+  const head = segments[0];
+  if (!head) return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood });
+
+  const visited = new Set();
+  const queue = [head];
+  visited.add(head.y * cols + head.x);
+  const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const d of dirs) {
+      const nx = cur.x + d.x;
+      const ny = cur.y + d.y;
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+      const key = ny * cols + nx;
+      if (blocked.has(key) || visited.has(key)) continue;
+      visited.add(key);
+      queue.push({ x: nx, y: ny });
+    }
+  }
+  return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter((c) =>
+    visited.has(c.y * cols + c.x),
+  );
+}
+
+/** Проверка, достижима ли клетка от головы кота. */
+export function isReachable(state, cell) {
+  if (!cell) return false;
+  return reachableCells(state).some((c) => c.x === cell.x && c.y === cell.y);
+}
+
+function pickFrom(cells, random) {
+  if (cells.length === 0) return null;
+  const index = Math.min(cells.length - 1, Math.max(0, Math.floor(random() * cells.length)));
+  return { ...cells[index] };
+}
+
+// Предметы стараемся ставить не у самых краёв поля, а ближе к центру.
+const SPAWN_EDGE_MARGIN = 2;
+
+/** Выбирает клетку подальше от краёв, а если таких нет — любую из списка. */
+function pickNotAtEdge(cells, cols, rows, random) {
+  for (let margin = SPAWN_EDGE_MARGIN; margin >= 1; margin--) {
+    const inner = cells.filter(
+      (c) => c.x >= margin && c.y >= margin && c.x < cols - margin && c.y < rows - margin,
+    );
+    if (inner.length > 0) return pickFrom(inner, random);
+  }
+  return pickFrom(cells, random);
+}
+
+/** Случайная свободная клетка или null, если поле заполнено. */
+export function pickFreeCell(state, random = Math.random) {
+  return pickFrom(reachableCells(state), random);
+}
+
+/**
+ * Клетка для рыбки или лакомства: сначала достижимая от головы,
+ * а если такой нет — любая свободная, чтобы на поле всегда была еда.
+ * Среди подходящих клеток выбирается не у края поля.
+ */
+export function pickSpawnCell(state, random = Math.random) {
+  const reachable = reachableCells(state);
+  const cells = reachable.length > 0 ? reachable : freeCells(state);
+  return pickNotAtEdge(cells, state.cols, state.rows, random);
+}
+
+/**
+ * Размещает вещи на поле: не на стартовой строке и с зазором в одну клетку.
+ * kinds задаёт вид вещи по порядку, дальше вид выбирается случайно.
+ */
+export function placeObstacles({ cols, rows, count, kinds = [], random = Math.random }) {
+  const taken = new Set();
+  const startY = Math.floor(rows / 2);
+  // Стартовая строка свободна: коту всегда есть куда идти.
+  for (let x = 0; x < cols; x++) taken.add(startY * cols + x);
+  const obstacles = [];
+  let guard = 0;
+  while (obstacles.length < count && guard < 600) {
+    guard += 1;
+    const x = Math.floor(random() * cols);
+    const y = Math.floor(random() * rows);
+    let clear = true;
+    for (let dy = -1; dy <= 1 && clear; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const cx = x + dx;
+        const cy = y + dy;
+        if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) continue;
+        if (taken.has(cy * cols + cx)) {
+          clear = false;
+          break;
+        }
+      }
+    }
+    if (!clear) continue;
+    taken.add(y * cols + x);
+    const kind =
+      obstacles.length < kinds.length ? kinds[obstacles.length] : kinds[Math.floor(random() * kinds.length)];
+    obstacles.push({ x, y, kind, seed: random() });
+  }
+  return obstacles;
+}
+
+/* ---------- Вещи появляются по ходу забега ---------- */
+
+/** Сколько вещей должно быть на поле при таком числе съеденного. */
+export function obstacleTarget(
+  eaten,
+  maxItems,
+  every = OBSTACLE_GROW_EVERY,
+  minEaten = OBSTACLE_MIN_EATEN,
+) {
+  const max = Math.max(0, Math.floor(Number(maxItems) || 0));
+  if (max === 0) return 0;
+  const step = Math.max(1, Math.floor(Number(every) || 1));
+  const min = Math.max(0, Math.floor(Number(minEaten) || 0));
+  const count = Math.max(0, Math.floor(Number(eaten) || 0));
+  if (count < min) return 0;
+  return Math.min(max, 1 + Math.floor((count - min) / step));
+}
+
+/**
+ * Новая вещь на поле. Клетка должна быть свободна и далеко от головы,
+ * чтобы вещь не появилась прямо перед носом кота.
+ */
+export function spawnObstacle({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+  maze = null,
+  kinds = OBSTACLE_TYPES,
+  random = Math.random,
+} = {}) {
+  const head = segments[0];
+  // Проход лабиринта и ворота не заваливаем: иначе стену не обойти.
+  const isMazeWay = (c) =>
+    Boolean(
+      maze &&
+        ((c.x === maze.passage.x && c.y === maze.passage.y) || (c.x === maze.gate.x && c.y === maze.gate.y)),
+    );
+  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
+    (c) => (!head || Math.max(Math.abs(c.x - head.x), Math.abs(c.y - head.y)) > 2) && !isMazeWay(c),
+  );
+  const cell = pickNotAtEdge(cells, cols, rows, random);
+  if (!cell) return null;
+  const kind = kinds[Math.min(kinds.length - 1, Math.floor(random() * kinds.length))];
+  return { x: cell.x, y: cell.y, kind, seed: random() };
+}
+
+/* ---------- Лабиринт из коробок ---------- */
+
+/**
+ * Стена из коробок поперёк поля. В стене два прохода: обычный и закрытые ворота.
+ * Линия стены не проходит через кота. Возвращает { orient, index, passage, gate, obstacles }
+ * или null, если свободной линии нет. Сами ворота кладёт на поле вызывающий код.
+ */
+export function placeMaze({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+  random = Math.random,
+} = {}) {
+  const blocked = new Set();
+  const mark = (p) => {
+    if (p) blocked.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  movers.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  const taken = new Set(obstacles.map((o) => o.y * cols + o.x));
+
+  const snakeRows = new Set(segments.map((s) => s.y));
+  const snakeCols = new Set(segments.map((s) => s.x));
+  const lines = [];
+  for (let y = 1; y < rows - 1; y++) if (!snakeRows.has(y)) lines.push({ orient: 'h', index: y });
+  for (let x = 1; x < cols - 1; x++) if (!snakeCols.has(x)) lines.push({ orient: 'v', index: x });
+  for (let i = lines.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [lines[i], lines[j]] = [lines[j], lines[i]];
+  }
+  // Стена не встаёт вплотную к голове кота, если есть другая линия.
+  const head = segments[0];
+  const nearHead = (line) => {
+    if (!head) return 0;
+    const at = line.orient === 'h' ? head.y : head.x;
+    return Math.abs(at - line.index) <= 1 ? 1 : 0;
+  };
+  lines.sort((a, b) => nearHead(a) - nearHead(b));
+
+  for (const line of lines) {
+    const len = line.orient === 'h' ? cols : rows;
+    const pointAt = (i) => (line.orient === 'h' ? { x: i, y: line.index } : { x: line.index, y: i });
+    const free = [];
+    for (let i = 1; i < len - 1; i++) {
+      const p = pointAt(i);
+      const key = p.y * cols + p.x;
+      if (!blocked.has(key) && !taken.has(key)) free.push(i);
+    }
+    // Два прохода на расстоянии хотя бы три клетки.
+    const pairs = [];
+    for (let a = 0; a < free.length; a++) {
+      for (let b = a + 1; b < free.length; b++) {
+        if (free[b] - free[a] >= 3) pairs.push([free[a], free[b]]);
+      }
+    }
+    if (pairs.length === 0) continue;
+    const [passageIndex, gateIndex] = pairs[Math.min(pairs.length - 1, Math.floor(random() * pairs.length))];
+    const passage = pointAt(passageIndex);
+    const gate = pointAt(gateIndex);
+    const boxes = [];
+    for (let i = 0; i < len; i++) {
+      if (i === passageIndex || i === gateIndex) continue;
+      const p = pointAt(i);
+      const key = p.y * cols + p.x;
+      if (blocked.has(key) || taken.has(key)) continue;
+      boxes.push({ x: p.x, y: p.y, kind: 'box', seed: random(), maze: true });
+    }
+    return { orient: line.orient, index: line.index, passage, gate, obstacles: boxes };
+  }
+  return null;
+}
+
+/** Убирает ворота с поля: возвращает вещи без клетки ворот. */
+export function openGate(obstacles, gate) {
+  if (!gate) return obstacles;
+  return obstacles.filter((o) => !(o.x === gate.x && o.y === gate.y));
+}
+
+/** Прошёл ли кот сквозь открытые ворота лабиринта. */
+export function passedGate(maze, cell) {
+  return Boolean(maze && maze.opened && cell && cell.x === maze.gate.x && cell.y === maze.gate.y);
+}
+
+/** Убирает коробки лабиринта с поля. */
+export function removeMazeWalls(obstacles) {
+  return obstacles.filter((o) => !o.maze);
+}
+
+/* ---------- Робот-пылесос: движущаяся помеха ---------- */
+
+/** Сколько пылесосов должно ездить по полю при таком числе съеденного. */
+export function moverCountTarget(eaten, maxMovers, mode = null) {
+  let allowMovers = true;
+  if (typeof mode === 'boolean') {
+    allowMovers = mode;
+    mode = null;
+  } else if (typeof mode === 'string') {
+    if (mode === 'calm' || mode === 'peaceful') allowMovers = false;
+    else if (MODES[mode] && MODES[mode].movers === false) allowMovers = false;
+  }
+  if (!allowMovers) return 0;
+  const max = Math.max(0, Math.floor(Number(maxMovers) || 0));
+  if (max === 0) return 0;
+  const count = Math.max(0, Math.floor(Number(eaten) || 0));
+  if (count < MOVER_MIN_EATEN) return 0;
+  return Math.min(max, 1 + Math.floor((count - MOVER_MIN_EATEN) / MOVER_SPAWN_GAP));
+}
+
+const MOVER_DIRS = [
+  { x: 1, y: 0 },
+  { x: -1, y: 0 },
+  { x: 0, y: 1 },
+  { x: 0, y: -1 },
+];
+
+/** Новый пылесос на поле: свободная клетка подальше от головы кота. */
+export function spawnMover({
+  cols,
+  rows,
+  segments = [],
+  obstacles = [],
+  movers = [],
+  food = null,
+  goldenFish = null,
+  specialFood = null,
+  stepMs = MOVER_STEP_MS,
+  random = Math.random,
+} = {}) {
+  const head = segments[0];
+  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
+    (c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 5,
+  );
+  const cell = pickNotAtEdge(cells, cols, rows, random);
+  if (!cell) return null;
+  const dir = MOVER_DIRS[Math.min(MOVER_DIRS.length - 1, Math.floor(random() * MOVER_DIRS.length))];
+  return {
+    x: cell.x,
+    y: cell.y,
+    px: cell.x,
+    py: cell.y,
+    dx: dir.x,
+    dy: dir.y,
+    kind: 'vacuum',
+    stepMs,
+    acc: 0,
+    seed: random(),
+  };
+}
+
+/**
+ * Один шаг пылесоса. Он ездит по полю, поворачивает на свободных перекрёстках
+ * и у препятствий, а если все пути заняты — разворачивается или ждёт.
+ * В кота, вещи, предметы и других пылесосов не въезжает. Возвращает новый объект.
+ */
+export function stepMover(
+  mover,
+  { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null, random = Math.random } = {},
+) {
+  const blocked = new Set();
+  const mark = (p) => {
+    if (p) blocked.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  obstacles.forEach(mark);
+  movers.forEach((m) => {
+    if (m !== mover) mark(m);
+  });
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  const can = (x, y) => x >= 0 && x < cols && y >= 0 && y < rows && !blocked.has(y * cols + x);
+  const free = (dir) => can(mover.x + dir.x, mover.y + dir.y);
+
+  const forward = { x: mover.dx, y: mover.dy };
+  const turns = [
+    { x: -mover.dy || 0, y: mover.dx || 0 },
+    { x: mover.dy || 0, y: -mover.dx || 0 },
+  ].filter(free);
+  const pickTurn = () => turns[Math.min(turns.length - 1, Math.floor(random() * turns.length))];
+  const reverse = { x: -mover.dx || 0, y: -mover.dy || 0 };
+
+  let next = null;
+  if (free(forward)) {
+    next = turns.length > 0 && random() < MOVER_TURN_CHANCE ? pickTurn() : forward;
+  } else if (turns.length > 0) {
+    next = pickTurn();
+  } else if (free(reverse)) {
+    next = reverse;
+  }
+  if (!next) return { ...mover, px: mover.x, py: mover.y, acc: 0 };
+  return {
+    ...mover,
+    px: mover.x,
+    py: mover.y,
+    x: mover.x + next.x,
+    y: mover.y + next.y,
+    dx: next.x,
+    dy: next.y,
+    acc: 0,
+  };
+}
