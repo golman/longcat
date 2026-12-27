@@ -10,6 +10,14 @@ import {
   DAILY_TASKS,
   FIELDS,
   GATE_KIND,
+  GOLD_CHANCE,
+  GOLD_GUARANTEE,
+  GOLD_LIFETIME,
+  GOLD_LURE_CHANCE,
+  GOLD_LURE_GUARANTEE,
+  GOLD_LURE_LIFETIME_MULT,
+  GOLD_LURE_MIN_EATEN,
+  GOLD_MIN_EATEN,
   GOLD_POINTS,
   HISTORY_LIMIT,
   LEVEL_GOALS,
@@ -27,6 +35,30 @@ import {
   SLOW_FACTOR,
   SPEED_STEP,
 } from './config.js';
+
+/* ---------- Золотая приманка ---------- */
+
+/** Есть ли у игрока постоянный бонус «Золотая приманка». */
+export function hasGoldenLure(owned = []) {
+  return owned.includes('golden_lure');
+}
+
+/** Сколько миллисекунд живёт золотая рыбка с учётом приманки. */
+export function goldenLifetime(owned = []) {
+  return hasGoldenLure(owned) ? Math.round(GOLD_LIFETIME * GOLD_LURE_LIFETIME_MULT) : GOLD_LIFETIME;
+}
+
+/** Шанс, гарантия и порог появления золотой рыбки с учётом приманки. */
+export function goldenSpawnRules(owned = []) {
+  if (hasGoldenLure(owned)) {
+    return {
+      minEaten: GOLD_LURE_MIN_EATEN,
+      chance: GOLD_LURE_CHANCE,
+      guarantee: GOLD_LURE_GUARANTEE,
+    };
+  }
+  return { minEaten: GOLD_MIN_EATEN, chance: GOLD_CHANCE, guarantee: GOLD_GUARANTEE };
+}
 
 /* ---------- Столкновения ---------- */
 

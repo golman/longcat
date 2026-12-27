@@ -12,6 +12,11 @@ export const GOLD_LIFETIME = 6500;
 export const GOLD_MIN_EATEN = 3;
 export const GOLD_CHANCE = 0.35;
 export const GOLD_GUARANTEE = 6;
+// «Золотая приманка» из магазина: чаще, дольше и с видимым кольцом.
+export const GOLD_LURE_LIFETIME_MULT = 1.5;
+export const GOLD_LURE_MIN_EATEN = 1;
+export const GOLD_LURE_CHANCE = 0.55;
+export const GOLD_LURE_GUARANTEE = 3;
 export const OBSTACLE_TYPES = ['box', 'pillow', 'bowl', 'yarn'];
 export const SPECIAL_LIFETIME = 8000;
 export const SPECIAL_MIN_EATEN = 2;
@@ -205,5 +210,5 @@ export const SHOP_ITEMS = [
   { id: 'hat_crown', name: 'Корона', desc: 'Кот носит корону.', cost: 1400 },
   { id: 'theme_neon', name: 'Неон', desc: 'Яркая неоновая раскраска.', cost: 2400 },
   { id: 'start_shield', name: 'Щит на старте', desc: 'Каждый новый забег начинается со щитом.', cost: 3200, perk: true },
-  { id: 'golden_lure', name: 'Золотая приманка', desc: 'Золотая рыбка появляется чаще и живёт дольше.', cost: 4200, perk: true },
+  { id: 'golden_lure', name: 'Золотая приманка', desc: 'Золотая рыбка появляется чаще, живёт дольше и светится кольцом приманки.', cost: 4200, perk: true },
 ];

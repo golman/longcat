@@ -15,10 +15,6 @@ import {
   DIRS,
   FIELDS,
   GATE_KIND,
-  GOLD_CHANCE,
-  GOLD_GUARANTEE,
-  GOLD_LIFETIME,
-  GOLD_MIN_EATEN,
   KEY_DIRS,
   LEVEL_BONUS,
   MODES,
@@ -48,6 +44,9 @@ import {
   eatReward,
   eatsAt,
   formatRunDate,
+  goldenLifetime,
+  goldenSpawnRules,
+  hasGoldenLure,
   intervalAfterEat,
   isLevelComplete,
   levelGoal,
@@ -345,21 +344,32 @@ function expireSpecialFood() {
   game.fishCombo = comboAfterFishMiss();
 }
 
-function goldenLifetime() {
-  return game.owned.includes('golden_lure') ? Math.round(GOLD_LIFETIME * 1.5) : GOLD_LIFETIME;
+/** Заметная подпись и искры, когда приманка привела золотую рыбку. */
+function announceGoldenLure(spot) {
+  if (!hasGoldenLure(game.owned)) return;
+  spawnBurst(spot.x, spot.y, true);
+  game.floaters.push({
+    x: (spot.x + 0.5) * CELL,
+    y: (spot.y + 0.5) * CELL - 14,
+    life: 0,
+    max: 1.5,
+    text: 'Золотая приманка!',
+    big: false,
+  });
 }
 
 function forceGoldenFish() {
   if (game.goldenFish) {
-    game.goldenRemaining = goldenLifetime();
+    game.goldenRemaining = goldenLifetime(game.owned);
     return;
   }
   const spot = spawnGoldenFish();
   if (!spot) return;
   game.goldenFish = spot;
-  game.goldenRemaining = goldenLifetime();
+  game.goldenRemaining = goldenLifetime(game.owned);
   game.goldenStreak = 0;
   soundGoldenAppear();
+  announceGoldenLure(spot);
 }
 
 function currentGoal() {
@@ -527,19 +537,17 @@ function growWorld() {
 function maybeSpawnGoldenFish() {
   if (game.goldenFish) return;
   game.goldenStreak += 1;
-  const lure = game.owned.includes('golden_lure');
-  const minEaten = lure ? 1 : GOLD_MIN_EATEN;
-  const chance = lure ? 0.55 : GOLD_CHANCE;
-  const guarantee = lure ? 3 : GOLD_GUARANTEE;
+  const { minEaten, chance, guarantee } = goldenSpawnRules(game.owned);
   if (game.eaten < minEaten) return;
   // A random chance each fish, with a guaranteed appearance after a few tries.
   if (game.goldenStreak < guarantee && game.rng() >= chance) return;
   const spot = spawnGoldenFish();
   if (!spot) return;
   game.goldenFish = spot;
-  game.goldenRemaining = goldenLifetime();
+  game.goldenRemaining = goldenLifetime(game.owned);
   game.goldenStreak = 0;
   soundGoldenAppear();
+  announceGoldenLure(spot);
 }
 
 function expireGoldenFish() {

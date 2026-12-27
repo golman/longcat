@@ -2,10 +2,12 @@
    Longcat Snake — отрисовка поля, кота, предметов и эффектов
    ============================================================ */
 
-import { CELL, COLORS, GATE_KIND, GOLD_LIFETIME, SPECIAL_LIFETIME, TAU } from './config.js';
+import { CELL, COLORS, GATE_KIND, SPECIAL_LIFETIME, TAU } from './config.js';
 import {
   characterColors,
+  goldenLifetime,
   hasBow,
+  hasGoldenLure,
   legAnchors,
   pandaSections,
   pandaSpots,
@@ -165,13 +167,14 @@ function drawFood(f, t, golden = false) {
   const bob = Math.sin(t * (golden ? 4.1 : 3.4)) * (golden ? 1.9 : 1.6);
   const pulse = 0.5 + 0.5 * Math.sin(t * (golden ? 5.4 : 4.2));
   const urgent = golden && game.goldenRemaining < 1500;
+  const lure = golden && hasGoldenLure(game.owned);
 
   // Warm halo so the fish is easy to spot.
-  const haloRadius = golden ? 27 : 20;
+  const haloRadius = golden ? (lure ? 34 : 27) : 20;
   const halo = ctx.createRadialGradient(cx, cy, 2, cx, cy, haloRadius);
   if (golden) {
-    halo.addColorStop(0, `rgba(255, 214, 92, ${0.4 + pulse * 0.2})`);
-    halo.addColorStop(0.6, `rgba(255, 196, 64, ${0.16 + pulse * 0.08})`);
+    halo.addColorStop(0, `rgba(255, 214, 92, ${(lure ? 0.5 : 0.4) + pulse * 0.2})`);
+    halo.addColorStop(0.6, `rgba(255, 196, 64, ${(lure ? 0.24 : 0.16) + pulse * 0.08})`);
     halo.addColorStop(1, 'rgba(255, 214, 92, 0)');
   } else {
     halo.addColorStop(0, `rgba(244, 182, 63, ${0.24 + pulse * 0.1})`);
@@ -261,22 +264,45 @@ function drawFood(f, t, golden = false) {
     drawSparkle(cx + 11, cy - 10 + bob * 0.6, 3.2 + sparkle * 1.8, 0.45 + sparkle * 0.55, t * 0.6);
   }
 
+  // «Золотая приманка»: вокруг рыбки кружат искры и пульсирует кольцо.
+  if (lure) {
+    const spin = game.reduceMotion ? 0.4 : t * 1.5;
+    for (let i = 0; i < 6; i++) {
+      const angle = spin + (i * TAU) / 6;
+      const sx = cx + Math.cos(angle) * 21;
+      const sy = cy + Math.sin(angle) * 21 * 0.84;
+      const twinkle = 0.55 + 0.45 * Math.sin(t * 5 + i * 1.3);
+      ctx.fillStyle = `rgba(255, 236, 150, ${0.45 + twinkle * 0.5})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.8 + twinkle * 1.2, 0, TAU);
+      ctx.fill();
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22.5, 0, TAU);
+    ctx.strokeStyle = `rgba(255, 224, 120, ${0.3 + pulse * 0.28})`;
+    ctx.lineWidth = 1.7;
+    ctx.setLineDash([4, 5]);
+    ctx.lineDashOffset = game.reduceMotion ? 0 : -t * 12;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Countdown ring for the golden fish.
   if (golden) {
-    const lifetime = game.owned.includes('golden_lure') ? GOLD_LIFETIME * 1.5 : GOLD_LIFETIME;
-    const fraction = Math.max(0, Math.min(1, game.goldenRemaining / lifetime));
-    const ringRadius = 15.6;
+    const fraction = Math.max(0, Math.min(1, game.goldenRemaining / goldenLifetime(game.owned)));
+    const ringRadius = lure ? 17 : 15.6;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.arc(cx, cy, ringRadius, 0, TAU);
     ctx.strokeStyle = 'rgba(255, 243, 207, 0.24)';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = lure ? 2.8 : 2.4;
     ctx.stroke();
     if (fraction > 0) {
       ctx.beginPath();
       ctx.arc(cx, cy, ringRadius, -Math.PI / 2, -Math.PI / 2 + TAU * fraction);
-      ctx.strokeStyle = urgent ? '#ff9a5a' : '#ffe788';
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = urgent ? '#ff9a5a' : lure ? '#fff2b0' : '#ffe788';
+      ctx.lineWidth = lure ? 3.4 : 2.6;
       ctx.stroke();
     }
   }
