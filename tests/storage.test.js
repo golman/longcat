@@ -17,6 +17,7 @@ const {
   loadAch,
   saveOwned,
   loadOwned,
+  clearAllProgress,
 } = await import('../src/storage.js');
 
 test('storage: история сохраняется и загружается', () => {
@@ -47,4 +48,12 @@ test('storage: купленные предметы сохраняются спи
   store.clear();
   saveOwned(['trail_gold', 'hat_crown']);
   assert.deepEqual(loadOwned(), ['trail_gold', 'hat_crown']);
+});
+test('storage: clearAllProgress removes saved data', () => {
+  store.clear();
+  saveHistory([{ mode: 'classic', score: 10, length: 5, eaten: 2, date: '2026-01-01' }]);
+  saveStreak({ lastDoneDate: '2026-01-01', streak: 3 });
+  clearAllProgress();
+  assert.equal(store.size, 0);
+  assert.deepEqual(loadHistory(), []);
 });

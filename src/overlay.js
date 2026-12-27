@@ -64,6 +64,7 @@ function settingsHTML(g) {
         <span class="picker-label">Данные</span>
         <p class="mode-hint">Телеметрия: ${summary.runs} забегов, средний счёт ${summary.avgScore}.</p>
         <button class="btn btn--ghost btn--compact" type="button" data-action="export-telemetry">Экспорт телеметрии</button>
+        <button class="btn btn--ghost btn--compact" type="button" data-action="reset-progress">Сбросить прогресс</button>
       </div>
     </div>
     <button class="btn btn--ghost" type="button" data-action="close-popup">Готово</button>

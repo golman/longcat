@@ -491,3 +491,14 @@ export function saveTipsSeen(ids) {
     /* ignore */
   }
 }
+
+
+/** Удаляет весь сохранённый прогресс и настройки. */
+export function clearAllProgress() {
+  const keys = ['longcat-snake-achievements', 'longcat-snake-active-cosmetic', 'longcat-snake-best', 'longcat-snake-bow', 'longcat-snake-character', 'longcat-snake-coins', 'longcat-snake-contrast', 'longcat-snake-control', 'longcat-snake-daily', 'longcat-snake-field', 'longcat-snake-history', 'longcat-snake-master-volume', 'longcat-snake-mode', 'longcat-snake-music', 'longcat-snake-music-volume', 'longcat-snake-owned', 'longcat-snake-records', 'longcat-snake-reduce-motion', 'longcat-snake-run', 'longcat-snake-sfx-volume', 'longcat-snake-sound', 'longcat-snake-streak', 'longcat-snake-tips', 'longcat-snake-vibration'];
+  for (const key of keys) {
+    try { localStorage.removeItem(key); } catch { /* ignore */ }
+  }
+  try { localStorage.removeItem('longcat-snake-telemetry'); } catch { /* ignore */ }
+  try { localStorage.removeItem('longcat-snake-best'); } catch { /* ignore */ }
+}

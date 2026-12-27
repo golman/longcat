@@ -24,6 +24,7 @@ import { applyFieldSpec, game } from './state.js';import { createRng } from './r
   stepMover,
 } from './rules.js';
 import {
+  clearAllProgress,
   clearSavedRun,
   loadAch,
   loadActiveCosmetic,
@@ -379,6 +380,11 @@ async function handleClick(event) {
     link.download = 'longcat-telemetry.json';
     link.click();
     URL.revokeObjectURL(url);
+  } else if (action === 'reset-progress') {
+    if (confirm('Сбросить весь прогресс и настройки?')) {
+      clearAllProgress();
+      window.location.reload();
+    }
   }
 }
 
