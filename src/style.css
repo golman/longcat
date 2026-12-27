@@ -171,6 +171,11 @@ canvas {
   height: 19px;
 }
 
+.settings-open .btn-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
 .settings-open:hover {
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 var(--ink);
@@ -1531,7 +1536,7 @@ body.control-buttons .touch-hint {
     gap: 8px;
   }
 
-  .settings-open span:not(.shop-coins) {
+  .settings-open span:not(.shop-coins):not(.btn-icon) {
     display: none;
   }
 
