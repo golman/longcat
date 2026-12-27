@@ -130,6 +130,15 @@ export const CHARACTERS = {
   },
 };
 
+// Кот с бантиком — отдельный персонаж, доступный в магазине.
+CHARACTERS.cat_bow = {
+  ...CHARACTERS.cat,
+  ...CHARACTERS.cat.bowPalette,
+  name: 'Кот с бантом',
+  hint: 'Тот же кот, но с бантиком.',
+  bow: true,
+};
+
 export const FIELDS = {
   small: {
     name: 'Маленькое',
@@ -223,8 +232,9 @@ export const KEY_DIRS = {
 export const SPEED_WORDS = ['спокойная', 'бодрая', 'шустрая', 'кошачья', 'ураганная'];
 
 export const SHOP_ITEMS = [
-  { id: 'dog', name: 'Такса', desc: 'Длинная такса с висячими ушами. Открывает персонажа «Такса».', cost: 1200, character: true },
-  { id: 'panda', name: 'Панда', desc: 'Панда с чёрными ушами и пятнами. Открывает персонажа «Панда».', cost: 1800, character: true },
+  { id: 'cat_bow', name: 'Кот с бантом', desc: 'Кот с бантиком.', cost: 900, character: true },
+  { id: 'dog', name: 'Такса', desc: 'Длинная такса с висячими ушами.', cost: 1200, character: true },
+  { id: 'panda', name: 'Панда', desc: 'Панда с чёрными ушами и пятнами.', cost: 1800, character: true },
   { id: 'trail_gold', name: 'Золотой след', desc: 'Хвост оставляет золотые искорки.', cost: 600, preview: 'gold' },
   { id: 'hat_crown', name: 'Корона', desc: 'Кот носит корону.', cost: 1400, preview: 'crown' },
   { id: 'theme_neon', name: 'Неон', desc: 'Яркая неоновая раскраска.', cost: 2400, preview: 'neon' },

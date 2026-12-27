@@ -838,7 +838,7 @@ export function addRunToHistory(history, run, dateKey, limit = HISTORY_LIMIT) {
 /** Цвета животного: у кота с бантиком своя, отдельная расцветка. */
 export function characterColors(character, bowOn, characters = CHARACTERS) {
   const base = characters[character] || characters.cat;
-  if (character === 'cat' && bowOn && base.bowPalette) return { ...base, ...base.bowPalette };
+  if ((character === 'cat' && bowOn || base.bow) && base.bowPalette) return { ...base, ...base.bowPalette };
   return base;
 }
 
@@ -1003,7 +1003,7 @@ export function legAnchors(points, { spacing = CELL } = {}) {
 
 /** Бантик виден только у кота и только когда его включили в настройках. */
 export function hasBow(character, bowOn) {
-  return character === 'cat' && Boolean(bowOn);
+  return character === 'cat_bow' || (character === 'cat' && Boolean(bowOn));
 }
 
 /* ---------- Незавершённый забег ---------- */

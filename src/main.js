@@ -1225,7 +1225,9 @@ async function handleClick(event) {
       saveOwned(game.owned);
       if (item.character) {
         game.character = id;
+        game.bow = id === 'cat_bow';
         saveCharacter(id);
+        saveBow(game.bow);
       } else {
         game.activeCosmetic = id;
         saveActiveCosmetic(id);
@@ -1240,9 +1242,11 @@ async function handleClick(event) {
   const selectCharacterButton = event.target.closest('[data-select-character]');
   if (selectCharacterButton) {
     const id = selectCharacterButton.dataset.selectCharacter;
-    if (game.owned.includes(id) && CHARACTERS[id]) {
+    if ((id === 'cat' || game.owned.includes(id)) && CHARACTERS[id]) {
       game.character = id;
+      game.bow = id === 'cat_bow';
       saveCharacter(id);
+      saveBow(game.bow);
       openPopup('shop');
     }
     selectCharacterButton.blur();
@@ -1383,7 +1387,9 @@ function setCharacter(next) {
   if (next !== 'cat' && !game.owned.includes(next)) return;
   if (game.state === 'running' || game.state === 'paused') return;
   game.character = next;
+  game.bow = next === 'cat_bow';
   saveCharacter(next);
+  saveBow(game.bow);
   syncModePicker(popupContent, game);
   tone(700, 0, 0.08, { volume: 0.035 });
 }
@@ -1825,7 +1831,7 @@ setRunningCheck(() => game.state === 'running');
 game.mode = loadMode();
 game.field = loadField();
 game.character = loadCharacter();
-game.bow = loadBow();
+game.bow = game.character === 'cat_bow';
 game.controlMode = loadControlMode();
 game.rng = game.mode === 'daily' ? createRng(dailySeed()) : createRng();
 applyFieldSpec(FIELDS[game.field]);
@@ -1850,7 +1856,9 @@ game.activeCosmetic = loadActiveCosmetic();
 if (game.activeCosmetic && !game.owned.includes(game.activeCosmetic)) game.activeCosmetic = null;
 if (game.character !== 'cat' && !game.owned.includes(game.character)) {
   game.character = 'cat';
+  game.bow = false;
   saveCharacter('cat');
+  saveBow(false);
 }
 loadTelemetry();
 if (!game.savedRun) clearSavedRun();

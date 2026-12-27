@@ -123,11 +123,19 @@ function shopHTML(g) {
         ${action}
       </div>`;
   }).join('');
+  const defaultCharacter = `
+    <div class="shop-item${g.character === 'cat' ? ' is-active' : ''}">
+      <div class="shop-item__info">
+        <div class="shop-item__head"><strong>Кот</strong><span class="shop-preview shop-preview--perk">герой</span></div>
+        <span>Тот самый длинный кот.</span>
+      </div>
+      ${g.character === 'cat' ? '<span class="shop-owned">Выбран ✓</span>' : '<button class="btn btn--primary" type="button" data-select-character="cat">Выбрать</button>'}
+    </div>`;
   return `
     <div class="overlay-kicker">Магазин</div>
     <h2 class="overlay-title" id="popupTitle">Магазин</h2>
     <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.</p>
-    <div class="shop-list">${items}</div>
+    <div class="shop-list">${defaultCharacter}${items}</div>
     <button class="btn btn--ghost" type="button" data-action="close-popup">Закрыть</button>
     <p class="overlay-hint">Esc — закрыть</p>`;
 }
@@ -137,13 +145,6 @@ export function popupTemplate(g, type) {
 }
 
 export function modePickerHTML(g) {
-  const charPills = Object.entries(CHARACTERS)
-    .filter(([key]) => key === 'cat' || g.owned.includes(key))
-    .map(
-      ([key, c]) =>
-        `<button class="mode-btn${key === g.character ? ' is-active' : ''}" type="button" data-character="${key}" aria-pressed="${key === g.character}">${c.name}</button>`,
-    )
-    .join('');
   const pills = Object.entries(MODES)
     .map(
       ([key, m]) =>
@@ -164,16 +165,6 @@ export function modePickerHTML(g) {
       <span class="picker-label picker-label--field">Поле</span>
       <div class="mode-row" role="group" aria-label="Размер поля">${fieldPills}</div>
       <p class="mode-hint field-hint">${FIELDS[g.field].hint}</p>
-      <span class="picker-label picker-label--char">Персонаж</span>
-      <div class="mode-row" role="group" aria-label="Персонаж">${charPills}</div>
-      <p class="mode-hint char-hint">${CHARACTERS[g.character].hint}</p>
-      <div class="bow-picker"${g.character === 'cat' ? '' : ' hidden'}>
-        <span class="picker-label picker-label--bow">Бантик</span>
-        <div class="mode-row" role="group" aria-label="Бантик">
-          <button class="mode-btn${g.bow ? '' : ' is-active'}" type="button" data-bow="off" aria-pressed="${!g.bow}">Без бантика</button>
-          <button class="mode-btn${g.bow ? ' is-active' : ''}" type="button" data-bow="on" aria-pressed="${g.bow}">С бантиком</button>
-        </div>
-      </div>
       <span class="picker-label picker-label--control">Управление</span>
       <div class="mode-row" role="group" aria-label="Управление">
         <button class="mode-btn${g.controlMode === 'joystick' ? ' is-active' : ''}" type="button" data-control="joystick" aria-pressed="${g.controlMode === 'joystick'}">Джойстик</button>
@@ -198,22 +189,6 @@ export function syncModePicker(root, g) {
   if (hint) hint.textContent = MODES[g.mode].hint;
   const fieldHint = root.querySelector('.field-hint');
   if (fieldHint) fieldHint.textContent = FIELDS[g.field].hint;
-  root.querySelectorAll('[data-character]').forEach((btn) => {
-    const on = btn.dataset.character === g.character;
-    btn.classList.toggle('is-active', on);
-    btn.setAttribute('aria-pressed', String(on));
-  });
-  const charHint = root.querySelector('.char-hint');
-  if (charHint) charHint.textContent = CHARACTERS[g.character].hint;
-  const bowPicker = root.querySelector('.bow-picker');
-  if (bowPicker) {
-    bowPicker.hidden = g.character !== 'cat';
-    bowPicker.querySelectorAll('[data-bow]').forEach((btn) => {
-      const on = (btn.dataset.bow === 'on') === Boolean(g.bow);
-      btn.classList.toggle('is-active', on);
-      btn.setAttribute('aria-pressed', String(on));
-    });
-  }
   root.querySelectorAll('[data-control]').forEach((btn) => {
     const on = btn.dataset.control === g.controlMode;
     btn.classList.toggle('is-active', on);
