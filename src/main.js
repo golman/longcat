@@ -1262,20 +1262,20 @@ async function handleClick(event) {
     let shared = false;
     if (navigator.share && navigator.canShare) {
       try {
+        const bar = 44;
         const out = document.createElement('canvas');
         out.width = canvas.width;
-        out.height = canvas.height + Math.round(48 * (canvas.width / canvas.clientWidth || 1));
+        out.height = canvas.height + bar;
         const ctx = out.getContext('2d');
         ctx.fillStyle = '#163f35';
         ctx.fillRect(0, 0, out.width, out.height);
         ctx.drawImage(canvas, 0, 0);
-        const bar = 52;
         ctx.fillStyle = 'rgba(11, 35, 29, 0.88)';
         ctx.fillRect(0, canvas.height, canvas.width, bar);
         ctx.fillStyle = '#fffaf0';
-        ctx.font = `bold ${Math.max(14, Math.round(canvas.width / 24))}px sans-serif`;
+        ctx.font = `bold ${Math.max(14, Math.round(canvas.width / 22))}px sans-serif`;
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, 16, canvas.height + bar / 2);
+        ctx.fillText(text, 12, canvas.height + bar / 2);
         const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
         if (blob) {
           const file = new File([blob], 'longcat-score.png', { type: 'image/png' });
