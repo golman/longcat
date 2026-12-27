@@ -473,6 +473,7 @@ export function startNewRun() {
   soundStart();
   startMusic();
   recordEvent('run_start', { mode: game.mode, field: game.field });
+  if (game.history.length === 0) showCoachTip('first-run');
 }
 
 /** Сохраняет идущий или поставленный на паузу забег в localStorage. */
