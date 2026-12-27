@@ -808,8 +808,6 @@ export function tick() {
     if (game.fishCombo >= 3 && game.goldenCombo >= 3) unlock('combos');
     if (game.mode === 'relax' && game.score >= 50) unlock('relax50');
     if (game.mode === 'timed' && game.score >= 100) unlock('sprint100');
-    if (game.score >= 200) unlock('score200');
-    if (game.eaten >= 10) unlock('glutton10');
     if (game.bestAtStart > 0 && game.score > game.bestAtStart) unlock('record');
     if (game.segments.length > game.records.longest) {
       game.records.longest = game.segments.length;
