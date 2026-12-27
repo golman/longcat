@@ -1510,7 +1510,7 @@ function drawFloaters() {
   for (const f of game.floaters) {
     const k = Math.min(1, f.life / f.max);
     const alpha = 1 - k * k;
-    const y = f.y - 30 * (1 - Math.pow(1 - k, 2));
+    const y = game.reduceMotion ? f.y : f.y - 30 * (1 - Math.pow(1 - k, 2));
     ctx.font = `800 ${f.big ? 19 : 15}px "Unbounded Variable", "Arial Black", sans-serif`;
     ctx.globalAlpha = Math.max(0, alpha);
     ctx.lineWidth = 5;

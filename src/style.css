@@ -2054,6 +2054,17 @@ body.theme-contrast {
   background-color: #ffffff;
 }
 
+@media (prefers-contrast: more) {
+  :root {
+    --ink-soft: #3f433d;
+  }
+}
+
+body.theme-contrast .overlay,
+body.theme-contrast .popup::backdrop {
+  background: rgba(0, 0, 0, 0.88);
+}
+
 /* Кнопка экспорта в настройках тоже должна быть удобной на телефоне. */
 @media (max-width: 760px), (pointer: coarse) {
   .popup .btn--compact {

@@ -1054,6 +1054,9 @@ function inputDir(dir) {
 
 /* ---------- Overlay ---------- */
 
+let lastOverlayFocus = null;
+let lastPopupFocus = null;
+
 function showOverlay(type, delay = 0, data = {}) {
   clearTimeout(game.overlayTimer);
   const reveal = () => {
@@ -1064,7 +1067,12 @@ function showOverlay(type, delay = 0, data = {}) {
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'overlayTitle');
     overlay.classList.add('is-visible');
-    overlay.focus({ preventScroll: true });
+    lastOverlayFocus = document.activeElement;
+    const focusTarget = overlayContent.querySelector(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+    else overlay.focus({ preventScroll: true });
   };
   if (delay > 0) {
     game.overlayTimer = setTimeout(reveal, delay);
@@ -1075,6 +1083,7 @@ function showOverlay(type, delay = 0, data = {}) {
 
 function openPopup(type) {
   if (game.state === 'running') pauseGame();
+  lastPopupFocus = document.activeElement;
   popupContent.innerHTML = popupTemplate(game, type);
   if (!popup.open) popup.showModal();
 }
@@ -1085,6 +1094,10 @@ function closePopup() {
 
 popup.addEventListener('close', () => {
   popupContent.innerHTML = '';
+  if (lastPopupFocus && document.contains(lastPopupFocus)) {
+    lastPopupFocus.focus({ preventScroll: true });
+  }
+  lastPopupFocus = null;
 });
 
 function hideOverlay() {
@@ -1098,6 +1111,10 @@ function hideOverlay() {
   if (overlay.contains(document.activeElement)) {
     document.activeElement.blur();
   }
+  if (lastOverlayFocus && document.contains(lastOverlayFocus)) {
+    lastOverlayFocus.focus({ preventScroll: true });
+  }
+  lastOverlayFocus = null;
 }
 
 popupContent.addEventListener('input', (event) => {
@@ -1336,7 +1353,27 @@ const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-moti
 function updateReducedMotion() {
   game.reduceMotion = Boolean(game.reduceMotionPref || (motionQuery && motionQuery.matches));
   document.body.classList.toggle('reduce-motion', game.reduceMotion);
+  if (game.reduceMotion) game.particles = [];
 }
+
+/* ---------- Фокус в окне ---------- */
+
+overlay.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab' || !overlay.classList.contains('is-visible')) return;
+  const focusables = [...overlayContent.querySelectorAll(
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+  )];
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
 
 /* ---------- Main loop ---------- */
 
