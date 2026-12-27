@@ -95,6 +95,7 @@ import {
   loadSavedRun,
   loadSound,
   loadStreak,
+  loadTipsSeen,
   loadVibration,
   saveAch,
   saveActiveCosmetic,
@@ -118,6 +119,7 @@ import {
   saveSavedRun,
   saveSound,
   saveStreak,
+  saveTipsSeen,
   saveVibration,
   todayKey,
 } from './storage.js';
@@ -154,6 +156,7 @@ import {
 import { draw, initRender, spawnBurst, spawnFadeSparkles, updateEffects } from './render.js';
 import { overlayTemplate, popupTemplate, syncModePicker } from './overlay.js';
 import { helpHTML } from './help.js';
+import { markTipSeen, tipFor } from './tips.js';
 import { getLang, setLang, loadLang, saveLang } from './i18n.js';
 import { loadTelemetry, recordEvent, getSummary, telemetryExport } from './telemetry.js';
 
@@ -168,6 +171,7 @@ const popupContent = document.getElementById('popupContent');
 const pauseBtn = document.getElementById('pauseBtn');
 const settingsBtn = document.getElementById('settingsBtn');
 const touchHint = document.getElementById('touchHint');
+const coachTip = document.getElementById('coachTip');
 const bestEl = document.getElementById('bestEl');
 const statsEl = document.getElementById('statsEl');
 const timerStat = document.getElementById('timerStat');
@@ -334,6 +338,7 @@ function maybeSpawnSpecialFood() {
   game.specialRemaining = SPECIAL_LIFETIME;
   game.specialStreak = 0;
   soundSpecialAppear();
+  if (spot.kind === 'shield') showCoachTip('shield');
 }
 
 function expireSpecialFood() {
@@ -359,6 +364,32 @@ function announceGoldenLure(spot) {
   });
 }
 
+let coachTimer = null;
+
+/** Короткая подсказка новичку: каждая показывается один раз. */
+function showCoachTip(id) {
+  const tip = tipFor(id, game.tipsSeen);
+  if (!tip) return;
+  game.tipsSeen = markTipSeen(game.tipsSeen, id);
+  saveTipsSeen(game.tipsSeen);
+  coachTip.textContent = tip.text;
+  coachTip.hidden = false;
+  coachTip.classList.remove('is-visible');
+  void coachTip.offsetWidth;
+  coachTip.classList.add('is-visible');
+  clearTimeout(coachTimer);
+  coachTimer = setTimeout(() => {
+    coachTip.classList.remove('is-visible');
+    coachTip.hidden = true;
+  }, 4500);
+}
+
+function hideCoachTip() {
+  clearTimeout(coachTimer);
+  coachTip.classList.remove('is-visible');
+  coachTip.hidden = true;
+}
+
 function forceGoldenFish() {
   if (game.goldenFish) {
     game.goldenRemaining = goldenLifetime(game.owned);
@@ -371,6 +402,7 @@ function forceGoldenFish() {
   game.goldenStreak = 0;
   soundGoldenAppear();
   announceGoldenLure(spot);
+  showCoachTip('golden');
 }
 
 function currentGoal() {
@@ -414,6 +446,7 @@ function beginLevel() {
   game.obstacles.push({ x: layout.gate.x, y: layout.gate.y, kind: GATE_KIND, seed: game.rng() });
   game.maze = { gate: { ...layout.gate }, passage: { ...layout.passage }, opened: false };
   game.mazePassed = false;
+  showCoachTip('maze');
 }
 
 function bumpBest() {
@@ -532,6 +565,7 @@ function growWorld() {
       big: false,
     });
     soundSpecialAppear();
+    showCoachTip('mover');
   }
 }
 
@@ -549,6 +583,7 @@ function maybeSpawnGoldenFish() {
   game.goldenStreak = 0;
   soundGoldenAppear();
   announceGoldenLure(spot);
+  showCoachTip('golden');
 }
 
 function expireGoldenFish() {
@@ -562,6 +597,7 @@ function expireGoldenFish() {
 }
 
 function resetRound() {
+  hideCoachTip();
   const hx = Math.max(3, Math.floor(game.cols * 0.3));
   const hy = Math.floor(game.rows / 2);
   game.segments = [
@@ -1610,6 +1646,7 @@ setSfxVolume(loadSfxVolume());
 game.records = loadRecords();
 game.history = loadHistory();
 game.achState = loadAch();
+game.tipsSeen = loadTipsSeen();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
 game.coins = loadCoins();
 game.owned = loadOwned();

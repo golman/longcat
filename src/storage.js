@@ -3,6 +3,7 @@
    ============================================================ */
 
 import { ACHIEVEMENTS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODES, SPECIAL_TYPES } from './config.js';
+import { TIPS } from './tips.js';
 
 const BEST_KEY = 'longcat-snake-best';
 const MODE_KEY = 'longcat-snake-mode';
@@ -26,6 +27,7 @@ const HISTORY_KEY = 'longcat-snake-history';
 const RECORDS_KEY = 'longcat-snake-records';
 const ACH_KEY = 'longcat-snake-achievements';
 const RUN_KEY = 'longcat-snake-run';
+const TIPS_KEY = 'longcat-snake-tips';
 
 function loadNumber(key, fallback) {
   try {
@@ -467,6 +469,24 @@ export function saveContrast(on) {
 export function saveVibration(on) {
   try {
     localStorage.setItem(VIB_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadTipsSeen() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TIPS_KEY) || 'null');
+    if (Array.isArray(saved)) return saved.filter((id) => TIPS.some((tip) => tip.id === id));
+  } catch {
+    /* ignore */
+  }
+  return [];
+}
+
+export function saveTipsSeen(ids) {
+  try {
+    localStorage.setItem(TIPS_KEY, JSON.stringify(ids));
   } catch {
     /* ignore */
   }

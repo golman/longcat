@@ -436,6 +436,41 @@ button {
   transform: translateY(1px);
 }
 
+/* ---------- Подсказка для новичка ---------- */
+
+.coach-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 2;
+  max-width: min(88%, 360px);
+  margin: 0;
+  padding: 8px 15px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  background: var(--paper-light);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 rgba(15, 34, 29, 0.55);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.coach-tip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.coach-tip[hidden] {
+  display: none;
+}
+
 /* ---------- Overlay ---------- */
 
 .overlay {

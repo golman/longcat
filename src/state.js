@@ -29,6 +29,7 @@ export const game = {
   records: { longest: 4, mostEaten: 0 },
   history: [],
   achState: { unlocked: [], tasted: [] },
+  tipsSeen: [],
   dailyTask: DAILY_TASKS[0],
   dailyDone: false,
   streak: { lastDoneDate: null, streak: 0 },
