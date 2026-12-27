@@ -2,7 +2,7 @@
    Longcat Snake — сохранение настроек и прогресса в localStorage
    ============================================================ */
 
-import { ACHIEVEMENTS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODES, SPECIAL_TYPES } from './config.js';
+import { ACHIEVEMENTS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODE_ALIASES, MODES, SPECIAL_TYPES } from './config.js';
 import { TIPS } from './tips.js';
 
 const BEST_KEY = 'longcat-snake-best';
@@ -61,7 +61,8 @@ export function loadBests() {
 export function loadMode() {
   try {
     const saved = localStorage.getItem(MODE_KEY);
-    return saved && MODES[saved] ? saved : 'classic';
+    const mode = MODE_ALIASES[saved] || saved;
+    return mode && MODES[mode] ? mode : 'classic';
   } catch {
     return 'classic';
   }
@@ -194,9 +195,9 @@ export function loadHistory() {
     const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null');
     if (Array.isArray(saved)) {
       return saved
-        .filter((item) => item && typeof item === 'object' && MODES[item.mode])
+        .filter((item) => item && typeof item === 'object' && MODES[MODE_ALIASES[item.mode] || item.mode])
         .map((item) => ({
-          mode: item.mode,
+          mode: MODE_ALIASES[item.mode] || item.mode,
           score: Math.max(0, Math.floor(Number(item.score) || 0)),
           length: Math.max(0, Math.floor(Number(item.length) || 0)),
           eaten: Math.max(0, Math.floor(Number(item.eaten) || 0)),

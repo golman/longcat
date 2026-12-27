@@ -131,6 +131,13 @@ test('время в режиме «На время» не выходит за р
   assert.equal(sanitizeSavedRun(sampleGame({ mode: 'classic', timeRemaining: 5000 })).timeRemaining, 0);
 });
 
+test('старые режимы «Спокойный» и «Выживание» переносятся в существующие', () => {
+  assert.equal(sanitizeSavedRun(sampleGame({ mode: 'calm' })).mode, 'relax');
+  const survival = sanitizeSavedRun(sampleGame({ mode: 'survival', timeRemaining: 50000 }));
+  assert.equal(survival.mode, 'timed');
+  assert.equal(survival.timeRemaining, 50000);
+});
+
 test('интервал шага восстанавливается в допустимых границах', () => {
   assert.equal(sanitizeSavedRun(sampleGame({ interval: 999 })).interval, BASE_INTERVAL);
   assert.equal(sanitizeSavedRun(sampleGame({ interval: 143 })).interval, 143);

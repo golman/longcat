@@ -339,7 +339,7 @@ export function moverCountTarget(eaten, maxMovers, mode = null) {
   let allowMovers = true;
   if (typeof mode === 'boolean') {
     allowMovers = mode;
-  } else if (mode === 'calm' || mode === 'boss') {
+  } else if (mode === 'boss') {
     allowMovers = false;
   }
   if (!allowMovers) return 0;

@@ -1241,9 +1241,18 @@ function drawBoss(b) {
   ctx.restore();
 
   // Туловище в клетке хвоста, голова в клетке головы.
+  // При движении влево мышь отражается зеркалом, а не переворачивается:
+  // так она никогда не ползает вверх ногами.
   ctx.save();
   ctx.translate(tailCx, tailCy);
-  ctx.rotate(Math.atan2(headCy - tailCy, headCx - tailCx));
+  const dx = headCx - tailCx;
+  const dy = headCy - tailCy;
+  if (dx < -0.001) {
+    ctx.rotate(Math.atan2(dy, -dx));
+    ctx.scale(-1, 1);
+  } else {
+    ctx.rotate(Math.atan2(dy, dx));
+  }
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   drawBossMouse(look, CELL, 0, 0, 0, enraged);

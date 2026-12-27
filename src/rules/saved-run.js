@@ -4,6 +4,7 @@ import {
   FIELDS,
   GATE_KIND,
   MIN_INTERVAL,
+  MODE_ALIASES,
   MODES,
   MOVER_STEP_MS,
   OBSTACLE_TYPES,
@@ -103,7 +104,8 @@ function isUnitDir(dir) {
  */
 export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {}) {
   if (!saved || typeof saved !== 'object') return null;
-  if (!modes[saved.mode] || !fields[saved.field]) return null;
+  const mode = MODE_ALIASES[saved.mode] || saved.mode;
+  if (!modes[mode] || !fields[saved.field]) return null;
 
   const { cols, rows } = fields[saved.field];
   const inBoard = (p) => isCell(p) && p.x < cols && p.y < rows;
@@ -167,7 +169,7 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
   const bossDir = (b) => isUnitDir({ x: b.dx, y: b.dy });
   const bossKind = BOSS_KINDS.some((b) => b.id === saved.boss?.kind) ? saved.boss.kind : BOSS_KINDS[0].id;
   const boss =
-    saved.mode === 'boss' && saved.boss && typeof saved.boss === 'object' && inBoard(saved.boss.head) && inBoard(saved.boss.tail)
+    mode === 'boss' && saved.boss && typeof saved.boss === 'object' && inBoard(saved.boss.head) && inBoard(saved.boss.tail)
       ? {
           kind: bossKind,
           head: {
@@ -198,11 +200,11 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
         }
       : null;
 
-  const timeMax = modes[saved.mode].time || 0;
+  const timeMax = modes[mode].time || 0;
   const interval = Math.min(BASE_INTERVAL, Math.max(MIN_INTERVAL, cleanNumber(saved.interval, BASE_INTERVAL)));
 
   return {
-    mode: saved.mode,
+    mode,
     field: saved.field,
     segments,
     direction,

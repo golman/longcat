@@ -17,6 +17,7 @@ const {
   loadAch,
   saveOwned,
   loadOwned,
+  loadMode,
   clearAllProgress,
 } = await import('../src/storage.js');
 
@@ -26,6 +27,19 @@ test('storage: история сохраняется и загружается',
   const loaded = loadHistory();
   assert.equal(loaded.length, 1);
   assert.equal(loaded[0].score, 10);
+});
+
+test('storage: старые режимы переносятся в существующие', () => {
+  store.clear();
+  store.set('longcat-snake-mode', 'calm');
+  assert.equal(loadMode(), 'relax');
+  store.set('longcat-snake-mode', 'survival');
+  assert.equal(loadMode(), 'timed');
+  saveHistory([
+    { mode: 'calm', score: 10, length: 5, eaten: 2, date: '2026-01-01' },
+    { mode: 'survival', score: 20, length: 6, eaten: 3, date: '2026-01-02' },
+  ]);
+  assert.deepEqual(loadHistory().map((r) => r.mode), ['relax', 'timed']);
 });
 
 test('storage: серия дней валидируется', () => {

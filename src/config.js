@@ -201,19 +201,6 @@ export const MODES = {
     speedUp: true,
     time: 58000,
   },
-  survival: {
-    name: 'Выживание',
-    hint: '90 секунд без права на ошибку. Скорость растёт!',
-    speedUp: true,
-    time: 90000,
-  },
-  calm: {
-    name: 'Спокойный',
-    hint: 'Скорость не растёт и нет пылесосов — можно думать.',
-    speedUp: false,
-    time: 0,
-    movers: false,
-  },
   daily: {
     name: 'Забег дня',
     hint: 'У всех одинаковое поле: раскладка зависит от даты.',
@@ -227,6 +214,12 @@ export const MODES = {
     time: 0,
     movers: false,
   },
+};
+
+// Старые режимы: при загрузке переносим их в похожие существующие.
+export const MODE_ALIASES = {
+  calm: 'relax',
+  survival: 'timed',
 };
 
 // Виды босса-мыша: вид выбирается случайно в начале забега.
