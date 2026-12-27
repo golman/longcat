@@ -29,13 +29,14 @@ export const SLOW_TIME = 6000;
 export const TAU = Math.PI * 2;
 export const HISTORY_LIMIT = 7;
 
-// Вещи появляются по ходу забега: одна новая вещь за каждые столько съеденных.
-export const OBSTACLE_GROW_EVERY = 2;
+// Вещи появляются по ходу забега: первая — после нескольких рыбок, дальше по одной.
+export const OBSTACLE_MIN_EATEN = 4;
+export const OBSTACLE_GROW_EVERY = 3;
 // Ворота лабиринта: закрытая клетка стены, которая открывается после рыбки.
 export const GATE_KIND = 'gate';
-// Робот-пылесос: движущаяся помеха.
-export const MOVER_MIN_EATEN = 5;
-export const MOVER_SPAWN_GAP = 7;
+// Робот-пылесос: движущаяся помеха. Выезжает позже вещей.
+export const MOVER_MIN_EATEN = 8;
+export const MOVER_SPAWN_GAP = 8;
 export const MOVER_STEP_MS = 620;
 // Шанс самопроизвольно повернуть на свободном перекрёстке.
 export const MOVER_TURN_CHANCE = 0.35;

@@ -113,21 +113,26 @@ test('бонус за уровень равен 25 очкам', () => {
 test('вещи появляются по ходу и не больше предела', () => {
   assert.equal(obstacleTarget(0, 8), 0);
   assert.equal(obstacleTarget(1, 8), 0);
-  assert.equal(obstacleTarget(2, 8), 1);
-  assert.equal(obstacleTarget(3, 8), 1);
-  assert.equal(obstacleTarget(4, 5), 2);
-  assert.equal(obstacleTarget(10, 5), 5);
+  assert.equal(obstacleTarget(3, 8), 0);
+  assert.equal(obstacleTarget(4, 8), 1);
+  assert.equal(obstacleTarget(6, 8), 1);
+  assert.equal(obstacleTarget(7, 8), 2);
+  assert.equal(obstacleTarget(10, 5), 3);
+  assert.equal(obstacleTarget(13, 5), 4);
+  assert.equal(obstacleTarget(16, 5), 5);
   assert.equal(obstacleTarget(100, 8), 8);
-  assert.equal(obstacleTarget(6, 8, 3), 2);
+  assert.equal(obstacleTarget(7, 8, 3), 2);
+  assert.equal(obstacleTarget(6, 8, 3), 1);
 });
 
 test('пылесосы выезжают после нескольких рыбок', () => {
   assert.equal(moverCountTarget(0, 1), 0);
-  assert.equal(moverCountTarget(4, 1), 0);
-  assert.equal(moverCountTarget(5, 1), 1);
-  assert.equal(moverCountTarget(11, 1), 1);
-  assert.equal(moverCountTarget(5, 2), 1);
-  assert.equal(moverCountTarget(12, 2), 2);
+  assert.equal(moverCountTarget(7, 1), 0);
+  assert.equal(moverCountTarget(8, 1), 1);
+  assert.equal(moverCountTarget(15, 1), 1);
+  assert.equal(moverCountTarget(8, 2), 1);
+  assert.equal(moverCountTarget(15, 2), 1);
+  assert.equal(moverCountTarget(16, 2), 2);
   assert.equal(moverCountTarget(99, 2), 2);
   assert.equal(moverCountTarget(99, 0), 0);
 });

@@ -30,6 +30,7 @@ import {
   MOVER_STEP_MS,
   MOVER_TURN_CHANCE,
   OBSTACLE_GROW_EVERY,
+  OBSTACLE_MIN_EATEN,
   OBSTACLE_TYPES,
   POINTS,
   SPECIAL_POINTS,
@@ -270,11 +271,19 @@ export function placeObstacles({ cols, rows, count, kinds = [], random = Math.ra
 /* ---------- Вещи появляются по ходу забега ---------- */
 
 /** Сколько вещей должно быть на поле при таком числе съеденного. */
-export function obstacleTarget(eaten, maxItems, every = OBSTACLE_GROW_EVERY) {
+export function obstacleTarget(
+  eaten,
+  maxItems,
+  every = OBSTACLE_GROW_EVERY,
+  minEaten = OBSTACLE_MIN_EATEN,
+) {
   const max = Math.max(0, Math.floor(Number(maxItems) || 0));
+  if (max === 0) return 0;
   const step = Math.max(1, Math.floor(Number(every) || 1));
+  const min = Math.max(0, Math.floor(Number(minEaten) || 0));
   const count = Math.max(0, Math.floor(Number(eaten) || 0));
-  return Math.min(max, Math.floor(count / step));
+  if (count < min) return 0;
+  return Math.min(max, 1 + Math.floor((count - min) / step));
 }
 
 /**
