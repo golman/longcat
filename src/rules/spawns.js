@@ -1,4 +1,5 @@
 import {
+  BOSS_KINDS,
   MOVER_MIN_EATEN,
   MOVER_SPAWN_GAP,
   MOVER_STEP_MS,
@@ -489,7 +490,9 @@ export function spawnBoss({
   const dir = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }][
     Math.min(3, Math.floor(random() * 4))
   ];
+  const kind = BOSS_KINDS[Math.min(BOSS_KINDS.length - 1, Math.max(0, Math.floor(random() * BOSS_KINDS.length)))].id;
   return {
+    kind,
     head: { x: headCell.x, y: headCell.y, px: headCell.x, py: headCell.y },
     tail: { x: tailCell.x, y: tailCell.y, px: tailCell.x, py: tailCell.y },
     dx: dir.x,

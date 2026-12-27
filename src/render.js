@@ -809,7 +809,420 @@ function drawObstacles(t) {
   if (game.boss) drawBoss(game.boss);
 }
 
-/** Босс: две клетки, красный, с короной на голове. */
+/* ---------- Босс: большая мышь с длинным хвостом, две клетки ---------- */
+
+// Расцветки четырёх боссов-мышей. Вид приходит в b.kind.
+const BOSS_LOOKS = {
+  gray: {
+    id: 'A',
+    fur: '#a9adb2',
+    furShade: '#868c93',
+    belly: '#f6ead8',
+    earInner: '#f3b2ad',
+    tail: '#f3b2ad',
+    nose: '#e9553c',
+    eye: '#20261f',
+    outline: '#20261f',
+    whisker: '#20261f',
+    paw: '#d8c3ad',
+    teeth: false,
+    brows: false,
+    crown: false,
+    bodyRX: 14,
+    bodyRY: 13,
+    earL: 8.2,
+    earR: 7.4,
+  },
+  king: {
+    id: 'B',
+    fur: '#5d6978',
+    furShade: '#48525f',
+    belly: '#fffaf0',
+    earInner: '#f3b2ad',
+    tail: '#d8a0b8',
+    tailTip: '#fffaf0',
+    nose: '#f08a7e',
+    eye: '#20261f',
+    outline: '#20261f',
+    whisker: '#fffaf0',
+    paw: '#c9b9a6',
+    teeth: false,
+    brows: true,
+    crown: true,
+    bodyRX: 15.5,
+    bodyRY: 14.5,
+    earL: 7.6,
+    earR: 6.8,
+  },
+  bully: {
+    id: 'C',
+    fur: '#b07a4f',
+    furShade: '#8f5f3a',
+    belly: '#f3d9b0',
+    earInner: '#e58f86',
+    tail: '#e58f86',
+    tailTip: '#8f5f3a',
+    nose: '#e9553c',
+    eye: '#20261f',
+    outline: '#20261f',
+    whisker: '#20261f',
+    paw: '#d8b38a',
+    teeth: true,
+    brows: true,
+    crown: false,
+    bodyRX: 14,
+    bodyRY: 12.5,
+    earL: 8.6,
+    earR: 7.8,
+    snout: 2,
+  },
+  night: {
+    id: 'D',
+    fur: '#34343b',
+    furShade: '#24242a',
+    belly: '#fffaf0',
+    earInner: '#f3b2ad',
+    tail: '#f3b2ad',
+    nose: '#f08a7e',
+    eye: '#f4b63f',
+    outline: '#fffaf0',
+    whisker: '#fffaf0',
+    paw: '#c9b9a6',
+    teeth: false,
+    brows: false,
+    crown: false,
+    bodyRX: 14,
+    bodyRY: 13,
+    earL: 8.4,
+    earR: 7.6,
+  },
+};
+
+function bossRoundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawBossTail(v, rx, ry, enraged) {
+  const thick = v.id === 'B';
+  const lineW = thick ? 4.6 : 2.8;
+  const path = () => {
+    ctx.beginPath();
+    if (v.id === 'B') {
+      ctx.moveTo(rx - 11, ry + 6);
+      ctx.bezierCurveTo(rx - 24, ry + 17, rx - 38, ry + 6, rx - 34, ry - 7);
+      ctx.bezierCurveTo(rx - 31, ry - 15, rx - 22, ry - 12, rx - 23, ry - 4);
+    } else if (v.id === 'C') {
+      ctx.moveTo(rx - 10, ry + 7);
+      ctx.bezierCurveTo(rx - 26, ry + 20, rx - 42, ry + 8, rx - 33, ry - 6);
+      ctx.bezierCurveTo(rx - 27, ry - 15, rx - 17, ry - 10, rx - 20, ry - 2);
+      ctx.bezierCurveTo(rx - 22, ry + 3, rx - 28, ry + 1, rx - 26, ry - 3);
+    } else if (v.id === 'D') {
+      ctx.moveTo(rx - 10, ry + 7);
+      ctx.bezierCurveTo(rx - 27, ry + 18, rx - 37, ry + 2, rx - 29, ry - 8);
+      ctx.bezierCurveTo(rx - 24, ry - 14, rx - 15, ry - 12, rx - 17, ry - 4);
+    } else {
+      ctx.moveTo(rx - 10, ry + 7);
+      ctx.bezierCurveTo(rx - 25, ry + 19, rx - 36, ry + 6, rx - 31, ry - 5);
+      ctx.bezierCurveTo(rx - 28, ry - 12, rx - 20, ry - 11, rx - 21, ry - 4);
+    }
+  };
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  path();
+  ctx.strokeStyle = v.outline;
+  ctx.lineWidth = lineW + (thick ? 3.2 : 2.6);
+  ctx.stroke();
+  path();
+  ctx.strokeStyle = enraged && v.id === 'A' ? '#ff8f86' : v.tail;
+  ctx.lineWidth = lineW;
+  ctx.stroke();
+  if (v.tailTip) {
+    const tipX = v.id === 'B' ? rx - 23 : rx - 26;
+    const tipY = v.id === 'B' ? ry - 5 : ry - 2;
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, thick ? 3.4 : 2.2, 0, TAU);
+    ctx.fillStyle = v.tailTip;
+    ctx.fill();
+    ctx.strokeStyle = v.outline;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  if (v.id === 'C') {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(32, 38, 31, 0.28)';
+    ctx.lineWidth = 1.2;
+    for (const [x, y] of [
+      [rx - 18, ry + 11],
+      [rx - 25, ry + 4],
+      [rx - 33, ry + 2],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(x, y, 2.2, 0.2, 2.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawBossEar(v, x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = v.fur;
+  ctx.fill();
+  ctx.strokeStyle = v.outline;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x + 0.5, y + 0.6, r * 0.58, 0, TAU);
+  ctx.fillStyle = v.earInner;
+  ctx.fill();
+  if (v.id === 'C') {
+    ctx.beginPath();
+    ctx.arc(x - r * 0.55, y - r * 0.35, r * 0.42, 0, TAU);
+    ctx.fillStyle = v.fur;
+    ctx.fill();
+    ctx.strokeStyle = v.outline;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+}
+
+function drawBossCrown(hx, hy) {
+  ctx.save();
+  const cx = hx - 1;
+  const baseY = hy - 13;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6.5, baseY);
+  ctx.lineTo(cx - 7.5, baseY - 5.5);
+  ctx.lineTo(cx - 3.2, baseY - 2.2);
+  ctx.lineTo(cx, baseY - 7.5);
+  ctx.lineTo(cx + 3.2, baseY - 2.2);
+  ctx.lineTo(cx + 7.5, baseY - 5.5);
+  ctx.lineTo(cx + 6.5, baseY);
+  ctx.closePath();
+  ctx.fillStyle = '#f4b63f';
+  ctx.fill();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 1.8;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, baseY - 1.4, 1.3, 0, TAU);
+  ctx.fillStyle = '#e9553c';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBossHead(v, hx, hy, enraged) {
+  // Ears first, so the head hides their bases.
+  drawBossEar(v, hx - 5.8, hy - 10.4, v.earL);
+  drawBossEar(v, hx + 4.4, hy - 11.4, v.earR);
+
+  // Head with a pointed snout.
+  const snout = v.snout || 0;
+  ctx.beginPath();
+  ctx.moveTo(hx - 12.5, hy - 5.5);
+  ctx.bezierCurveTo(hx - 5, hy - 15, hx + 8, hy - 14, hx + 12.5, hy - 5.5);
+  ctx.lineTo(hx + 18.5 + snout, hy + 1);
+  ctx.lineTo(hx + 11, hy + 7.2);
+  ctx.bezierCurveTo(hx + 5, hy + 14, hx - 8.5, hy + 14, hx - 12.5, hy + 6);
+  ctx.closePath();
+  ctx.fillStyle = v.fur;
+  ctx.fill();
+  ctx.strokeStyle = v.outline;
+  ctx.lineWidth = 2.3;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Muzzle patch.
+  ctx.beginPath();
+  ctx.ellipse(hx + 7.5 + snout * 0.5, hy + 4.2, 7.2, 5.6, 0.1, 0, TAU);
+  ctx.fillStyle = v.belly;
+  ctx.globalAlpha = 0.92;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Eyes.
+  const eyes = [
+    { x: hx - 2.8, y: hy - 3.2, r: 3.0 },
+    { x: hx + 5.6, y: hy - 3.4, r: 2.7 },
+  ];
+  for (const e of eyes) {
+    if (enraged) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 59, 48, 0.9)';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r, 0, TAU);
+      ctx.fillStyle = '#ff3b30';
+      ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(e.x - e.r * 0.28, e.y - e.r * 0.3, e.r * 0.32, 0, TAU);
+      ctx.fillStyle = '#ffd6d2';
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r, 0, TAU);
+      ctx.fillStyle = v.eye;
+      ctx.fill();
+      if (v.eye !== '#20261f') {
+        ctx.beginPath();
+        ctx.ellipse(e.x + 0.2, e.y + 0.2, e.r * 0.36, e.r * 0.5, 0, 0, TAU);
+        ctx.fillStyle = '#20261f';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(e.x - e.r * 0.32, e.y - e.r * 0.34, e.r * 0.3, 0, TAU);
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+    }
+  }
+
+  // Angry brows.
+  if (enraged || v.brows) {
+    const bc = v.outline;
+    ctx.save();
+    ctx.strokeStyle = bc;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = enraged ? 1 : 0.8;
+    // Left eye: inner side is on the right.
+    ctx.beginPath();
+    ctx.moveTo(hx - 7.8, hy - 7.6);
+    ctx.lineTo(hx + 1.3, hy - 5.8);
+    ctx.stroke();
+    // Right eye: inner side is on the left.
+    ctx.beginPath();
+    ctx.moveTo(hx + 9.6, hy - 7.8);
+    ctx.lineTo(hx + 2.0, hy - 5.9);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Nose.
+  const noseX = hx + 17.2 + snout * 0.7;
+  ctx.beginPath();
+  ctx.arc(noseX, hy + 1.3, 2.4, 0, TAU);
+  ctx.fillStyle = v.nose;
+  ctx.fill();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Mouth and teeth.
+  if (enraged) {
+    ctx.beginPath();
+    ctx.ellipse(hx + 12 + snout * 0.5, hy + 6.8, 3.6, 2.4, 0, 0, TAU);
+    ctx.fillStyle = '#5a1712';
+    ctx.fill();
+    ctx.strokeStyle = v.outline;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.fillStyle = '#fffaf0';
+    for (const dx of [10.4, 13.4]) {
+      bossRoundRect(hx + dx + snout * 0.5, hy + 5.2, 2.2, 2.8, 0.7);
+      ctx.fill();
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+  } else if (v.teeth) {
+    ctx.fillStyle = '#fffaf0';
+    for (const dx of [9.8, 13.2]) {
+      bossRoundRect(hx + dx + snout * 0.5, hy + 4.8, 2.6, 3.8, 0.9);
+      ctx.fill();
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  } else {
+    ctx.save();
+    ctx.strokeStyle = v.outline;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(hx + 13.4 + snout * 0.4, hy + 5.2);
+    ctx.quadraticCurveTo(hx + 10.2, hy + 7.4, hx + 7.8, hy + 5.4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Whiskers.
+  ctx.save();
+  ctx.strokeStyle = v.whisker;
+  ctx.lineWidth = 1.1;
+  ctx.lineCap = 'round';
+  ctx.globalAlpha = v.id === 'D' ? 0.95 : 0.78;
+  ctx.beginPath();
+  ctx.moveTo(noseX - 1.5, hy + 2.6);
+  ctx.quadraticCurveTo(noseX + 4, hy + 0.2, noseX + 8.5, hy - 1.2);
+  ctx.moveTo(noseX - 1.5, hy + 3.8);
+  ctx.quadraticCurveTo(noseX + 5, hy + 4.6, noseX + 9.5, hy + 5.8);
+  ctx.stroke();
+  ctx.restore();
+
+  if (v.crown) drawBossCrown(hx, hy);
+}
+
+function drawBossMouse(v, hx, hy, rx, ry, enraged) {
+  drawBossTail(v, rx, ry, enraged);
+
+  // Hind paw.
+  ctx.beginPath();
+  ctx.ellipse(rx - 2, ry + 12.8, 4.2, 2.4, 0, 0, TAU);
+  ctx.fillStyle = v.paw;
+  ctx.fill();
+  ctx.strokeStyle = v.outline;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Body.
+  ctx.beginPath();
+  ctx.ellipse(rx, ry, v.bodyRX, v.bodyRY, 0, 0, TAU);
+  ctx.fillStyle = v.fur;
+  ctx.fill();
+  ctx.strokeStyle = v.outline;
+  ctx.lineWidth = 2.3;
+  ctx.stroke();
+
+  // Belly.
+  ctx.beginPath();
+  ctx.ellipse(rx + 2.8, ry + 5.4, 8.8, 6.2, 0.12, 0, TAU);
+  ctx.fillStyle = v.belly;
+  ctx.fill();
+
+  // Haunch line.
+  ctx.save();
+  ctx.strokeStyle = v.outline;
+  ctx.lineWidth = 1.4;
+  ctx.globalAlpha = 0.45;
+  ctx.beginPath();
+  ctx.arc(rx - 1, ry + 2.5, 8.2, 0.25, 1.35);
+  ctx.stroke();
+  ctx.restore();
+
+  drawBossHead(v, hx, hy, enraged);
+
+  // Front paw.
+  ctx.beginPath();
+  ctx.ellipse(hx + 1, hy + 12.8, 4.2, 2.4, 0, 0, TAU);
+  ctx.fillStyle = v.paw;
+  ctx.fill();
+  ctx.strokeStyle = v.outline;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+}
+
+/** Босс: большая мышь на двух клетках. Голова смотрит по ходу движения. */
 function drawBoss(b) {
   const k = Math.max(0, Math.min(1, b.acc / b.stepMs));
   const headCx = (b.head.px + (b.head.x - b.head.px) * k + 0.5) * CELL;
@@ -817,107 +1230,23 @@ function drawBoss(b) {
   const tailCx = (b.tail.px + (b.tail.x - b.tail.px) * k + 0.5) * CELL;
   const tailCy = (b.tail.py + (b.tail.y - b.tail.py) * k + 0.5) * CELL;
   const enraged = b.stepMs <= 600;
+  const look = BOSS_LOOKS[b.kind] || BOSS_LOOKS.gray;
 
-  // Тень.
+  // Тень под мышью.
   ctx.save();
-  ctx.translate(0, 4.5);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = 'rgba(12, 34, 28, 0.3)';
-  ctx.lineWidth = CELL * 0.5 + 4;
+  ctx.fillStyle = 'rgba(12, 34, 28, 0.28)';
   ctx.beginPath();
-  ctx.moveTo(tailCx, tailCy);
-  ctx.lineTo(headCx, headCy);
-  ctx.stroke();
+  ctx.ellipse((headCx + tailCx) / 2, (headCy + tailCy) / 2 + 8.5, 26, 4.2, 0, 0, TAU);
+  ctx.fill();
   ctx.restore();
 
-  // Тело: чёрная линия с белой обводкой.
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = CELL * 0.5 + 4;
-  ctx.beginPath();
-  ctx.moveTo(tailCx, tailCy);
-  ctx.lineTo(headCx, headCy);
-  ctx.stroke();
-  ctx.strokeStyle = '#000000';
-  ctx.lineWidth = CELL * 0.5;
-  ctx.beginPath();
-  ctx.moveTo(tailCx, tailCy);
-  ctx.lineTo(headCx, headCy);
-  ctx.stroke();
-  ctx.restore();
-
-  // Задняя часть (тело): чёрный круг с белой обводкой.
+  // Туловище в клетке хвоста, голова в клетке головы.
   ctx.save();
   ctx.translate(tailCx, tailCy);
-  ctx.beginPath();
-  ctx.arc(0, 0, CELL * 0.34, 0, TAU);
-  ctx.fillStyle = '#000000';
-  ctx.fill();
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2.4;
-  ctx.stroke();
-  ctx.restore();
-
-  // Голова.
-  ctx.save();
-  ctx.translate(headCx, headCy);
-  ctx.rotate(Math.atan2(b.dy, b.dx));
-
-  // Уши.
-  for (const side of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(-0.12 * CELL, side * 0.5 * CELL);
-    ctx.lineTo(0.08 * CELL, side * 0.92 * CELL);
-    ctx.lineTo(0.28 * CELL, side * 0.5 * CELL);
-    ctx.closePath();
-    ctx.fillStyle = '#000000';
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    // Внутренность уха.
-    ctx.beginPath();
-    ctx.moveTo(-0.02 * CELL, side * 0.58 * CELL);
-    ctx.lineTo(0.08 * CELL, side * 0.78 * CELL);
-    ctx.lineTo(0.18 * CELL, side * 0.58 * CELL);
-    ctx.closePath();
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-  }
-
-  // Голова: чёрный круг с белой обводкой.
-  ctx.beginPath();
-  ctx.arc(0, 0, CELL * 0.42, 0, TAU);
-  ctx.fillStyle = '#000000';
-  ctx.fill();
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2.6;
-  ctx.stroke();
-
-  // Глаза.
-  const eyeColor = enraged ? '#ff3b30' : '#ffffff';
-  for (const side of [-1, 1]) {
-    ctx.beginPath();
-    ctx.arc(0.06 * CELL, side * 0.2 * CELL, CELL * 0.11, 0, TAU);
-    ctx.fillStyle = eyeColor;
-    ctx.fill();
-    if (!enraged) {
-      ctx.beginPath();
-      ctx.arc(0.06 * CELL, side * 0.2 * CELL, CELL * 0.05, 0, TAU);
-      ctx.fillStyle = '#000000';
-      ctx.fill();
-    }
-  }
-
-  // Нос.
-  ctx.beginPath();
-  ctx.arc(0.34 * CELL, 0, CELL * 0.06, 0, TAU);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-
+  ctx.rotate(Math.atan2(headCy - tailCy, headCx - tailCx));
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  drawBossMouse(look, CELL, 0, 0, 0, enraged);
   ctx.restore();
 }
 

@@ -229,6 +229,14 @@ export const MODES = {
   },
 };
 
+// Виды босса-мыша: вид выбирается случайно в начале забега.
+export const BOSS_KINDS = [
+  { id: 'gray', name: 'Классический серый мыш' },
+  { id: 'king', name: 'Мыш-король' },
+  { id: 'bully', name: 'Мыш-хулиган' },
+  { id: 'night', name: 'Ночной мыш' },
+];
+
 export const COLORS = {
   ink: '#20261f',
   inkSoft: '#5b6057',

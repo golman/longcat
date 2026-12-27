@@ -2,7 +2,7 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { BOSS_KINDS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
 import { getSummary } from './telemetry.js';
 import {
   getMasterVolume,
@@ -238,6 +238,21 @@ export function overlayTemplate(g, type, data = {}) {
   }
 
   if (type === 'won') {
+    if (g.mode === 'boss') {
+      const boss = BOSS_KINDS.find((b) => b.id === (g.boss && g.boss.kind)) || BOSS_KINDS[0];
+      return `
+      <div class="overlay-kicker">${PAW_SVG}Победа!</div>
+      <h2 class="overlay-title" id="overlayTitle">Босс побеждён!</h2>
+      <p class="overlay-text">Ты победил босса «${escapeHtml(boss.name)}»: съел 13 рыбок и ушёл от погони.</p>
+      ${chips}
+      <div class="overlay-actions">
+        <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
+        <button class="btn btn--ghost" type="button" data-action="open-shop">Магазин (${g.coins})</button>
+        <button class="btn btn--ghost" type="button" data-action="open-settings">Настройки</button>
+        <button class="btn btn--ghost" type="button" data-action="share">Поделиться</button>
+      </div>
+      <p class="overlay-hint">Enter — сыграть снова</p>`;
+    }
     return `
       <div class="overlay-kicker">${PAW_SVG}Идеально!</div>
       <h2 class="overlay-title" id="overlayTitle">Кот занял всё поле!</h2>

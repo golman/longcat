@@ -527,6 +527,7 @@ export function continueRun() {
   game.movers = saved.movers.map((m) => ({ ...m }));
   game.boss = saved.boss
     ? {
+        kind: saved.boss.kind,
         head: { ...saved.boss.head },
         tail: { ...saved.boss.tail },
         dx: saved.boss.dx,

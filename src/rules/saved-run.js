@@ -1,5 +1,6 @@
 import {
   BASE_INTERVAL,
+  BOSS_KINDS,
   FIELDS,
   GATE_KIND,
   MIN_INTERVAL,
@@ -68,6 +69,7 @@ export function snapshotRun(g) {
     ...(g.boss
       ? {
           boss: {
+            kind: g.boss.kind,
             head: { x: g.boss.head.x, y: g.boss.head.y, px: g.boss.head.px, py: g.boss.head.py },
             tail: { x: g.boss.tail.x, y: g.boss.tail.y, px: g.boss.tail.px, py: g.boss.tail.py },
             dx: g.boss.dx,
@@ -163,9 +165,11 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
       : null;
 
   const bossDir = (b) => isUnitDir({ x: b.dx, y: b.dy });
+  const bossKind = BOSS_KINDS.some((b) => b.id === saved.boss?.kind) ? saved.boss.kind : BOSS_KINDS[0].id;
   const boss =
     saved.mode === 'boss' && saved.boss && typeof saved.boss === 'object' && inBoard(saved.boss.head) && inBoard(saved.boss.tail)
       ? {
+          kind: bossKind,
           head: {
             x: saved.boss.head.x,
             y: saved.boss.head.y,
