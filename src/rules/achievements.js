@@ -38,6 +38,16 @@ export function achievementProgress(id, state = {}) {
         current: Math.min(3, n(state.fishCombo)) + Math.min(3, n(state.goldenCombo)),
         target: 6,
       };
+    case 'level2':
+      return { current: n(state.level) >= 2 ? 1 : 0, target: 1 };
+    case 'gold5':
+      return { current: Math.min(5, n(state.goldenEaten)), target: 5 };
+    case 'score200':
+      return { current: Math.min(200, score), target: 200 };
+    case 'survivor60':
+      return { current: Math.min(60, Math.floor(n(state.runTime) / 1000)), target: 60 };
+    case 'glutton10':
+      return { current: Math.min(10, n(state.eaten)), target: 10 };
     default:
       return { current: 0, target: 1 };
   }

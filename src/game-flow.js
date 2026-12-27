@@ -252,6 +252,7 @@ export function completeLevel() {
   const levelMult = game.owned.includes('double_points') ? 2 : 1;
   game.score += LEVEL_BONUS * levelMult;
   game.level = passed + 1;
+  if (game.level >= 2) unlock('level2');
   game.levelFish = 0;
   game.levelGolden = 0;
   game.levelSpecial = 0;
@@ -634,6 +635,7 @@ export function endRun(reason) {
 }
 
 export function tick() {
+  if (game.runTime >= 60000) unlock('survivor60');
   if (!game.food) game.food = spawnFood();
   const head = game.segments[0];
   const nx = head.x + game.direction.x;
@@ -729,6 +731,7 @@ export function tick() {
       game.goldenRemaining = 0;
       game.goldenStreak = 0;
       game.goldenEaten += 1;
+      if (game.goldenEaten >= 5) unlock('gold5');
       game.levelGolden += 1;
       game.goldenCombo = comboAfterGolden(game.goldenCombo);
       unlock('golden');
@@ -805,6 +808,8 @@ export function tick() {
     if (game.fishCombo >= 3 && game.goldenCombo >= 3) unlock('combos');
     if (game.mode === 'relax' && game.score >= 50) unlock('relax50');
     if (game.mode === 'timed' && game.score >= 100) unlock('sprint100');
+    if (game.score >= 200) unlock('score200');
+    if (game.eaten >= 10) unlock('glutton10');
     if (game.bestAtStart > 0 && game.score > game.bestAtStart) unlock('record');
     if (game.segments.length > game.records.longest) {
       game.records.longest = game.segments.length;

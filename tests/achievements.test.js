@@ -10,12 +10,14 @@ test('у каждого достижения есть разумный прог�
     assert.ok(empty.target > 0, `${a.id}: цель должна быть положительной`);
     assert.equal(empty.current, 0, `${a.id}: без прогресса текущее значение 0`);
     const full = achievementProgress(a.id, {
-      eaten: 1,
-      goldenEaten: 1,
+      eaten: 10,
+      goldenEaten: 5,
       tasted: [...SPECIAL_TYPES],
       length: 30,
+      level: 2,
+      runTime: 60000,
       mode: a.id === 'sprint100' ? 'timed' : 'relax',
-      score: 150,
+      score: 200,
       dailyDone: true,
       streak: 5,
       bestAtStart: 10,
