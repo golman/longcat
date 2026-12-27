@@ -27,7 +27,6 @@ const HISTORY_KEY = 'longcat-snake-history';
 const RECORDS_KEY = 'longcat-snake-records';
 const ACH_KEY = 'longcat-snake-achievements';
 const RUN_KEY = 'longcat-snake-run';
-const STORAGE_VERSION = 1;
 const TIPS_KEY = 'longcat-snake-tips';
 
 function loadNumber(key, fallback) {
@@ -193,14 +192,8 @@ export function saveStreak(value) {
 export function loadHistory() {
   try {
     const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null');
-    let items = null;
     if (Array.isArray(saved)) {
-      items = saved; // legacy format, version 0
-    } else if (saved && typeof saved === 'object' && Array.isArray(saved.items)) {
-      items = saved.items; // versioned format
-    }
-    if (items) {
-      return items
+      return saved
         .filter((item) => item && typeof item === 'object' && MODES[item.mode])
         .map((item) => ({
           mode: item.mode,
@@ -219,7 +212,7 @@ export function loadHistory() {
 
 export function saveHistory(history) {
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify({ version: STORAGE_VERSION, items: history }));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   } catch {
     /* ignore */
   }
@@ -277,11 +270,7 @@ export function saveRecords(records) {
 
 export function loadSavedRun() {
   try {
-    const saved = JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
-    if (saved && typeof saved === 'object' && 'run' in saved && 'version' in saved) {
-      return saved.run; // versioned format
-    }
-    return saved; // legacy format
+    return JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
   } catch {
     return null;
   }
@@ -289,7 +278,7 @@ export function loadSavedRun() {
 
 export function saveSavedRun(run) {
   try {
-    localStorage.setItem(RUN_KEY, JSON.stringify({ version: STORAGE_VERSION, run }));
+    localStorage.setItem(RUN_KEY, JSON.stringify(run));
   } catch {
     /* ignore */
   }
