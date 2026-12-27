@@ -28,8 +28,8 @@ let musicOn = true;
 let vibrationOn = true;
 
 let masterVolume = 1;
-let musicVolume = 0.5;
-let sfxVolume = 0.8;
+let musicVolume = 1;
+let sfxVolume = 1;
 
 // Основной цикл сообщает модулю, идёт ли сейчас забег.
 let runningCheck = () => false;

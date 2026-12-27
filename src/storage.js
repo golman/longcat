@@ -326,7 +326,9 @@ export function saveMusic(on) {
 
 export function loadMasterVolume() {
   try {
-    const v = Number(localStorage.getItem(MASTER_VOL_KEY));
+    const raw = localStorage.getItem(MASTER_VOL_KEY);
+    if (raw === null || raw === '') return 1;
+    const v = Number(raw);
     return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
   } catch {
     return 1;
@@ -343,10 +345,12 @@ export function saveMasterVolume(value) {
 
 export function loadMusicVolume() {
   try {
-    const v = Number(localStorage.getItem(MUSIC_VOL_KEY));
-    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5;
+    const raw = localStorage.getItem(MUSIC_VOL_KEY);
+    if (raw === null || raw === '') return 1;
+    const v = Number(raw);
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
   } catch {
-    return 0.5;
+    return 1;
   }
 }
 
@@ -360,10 +364,12 @@ export function saveMusicVolume(value) {
 
 export function loadSfxVolume() {
   try {
-    const v = Number(localStorage.getItem(SFX_VOL_KEY));
-    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.8;
+    const raw = localStorage.getItem(SFX_VOL_KEY);
+    if (raw === null || raw === '') return 1;
+    const v = Number(raw);
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
   } catch {
-    return 0.8;
+    return 1;
   }
 }
 
