@@ -1172,7 +1172,7 @@ popupContent.addEventListener('input', (event) => {
   getAudioCtx();
 });
 
-function handleClick(event) {
+async function handleClick(event) {
   const langChoice = event.target.closest('[data-lang-choice]');
   if (langChoice) {
     const next = langChoice.dataset.langChoice;
@@ -1258,15 +1258,51 @@ function handleClick(event) {
   } else if (action === 'share') {
     const text = `Я набрал ${game.score} очков в Longcat Snake! Рекорд: ${game.best}.`;
     const url = 'https://golman.github.io/longcat/';
-    if (navigator.share) {
-      navigator.share({ title: 'Longcat Snake', text, url }).catch(() => {});
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(`${text} ${url}`).then(() => {
+    let shared = false;
+    if (navigator.share && navigator.canShare) {
+      try {
+        const out = document.createElement('canvas');
+        out.width = canvas.width;
+        out.height = canvas.height + Math.round(48 * (canvas.width / canvas.clientWidth || 1));
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#163f35';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(canvas, 0, 0);
+        const bar = 52;
+        ctx.fillStyle = 'rgba(11, 35, 29, 0.88)';
+        ctx.fillRect(0, canvas.height, canvas.width, bar);
+        ctx.fillStyle = '#fffaf0';
+        ctx.font = `bold ${Math.max(14, Math.round(canvas.width / 24))}px sans-serif`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 16, canvas.height + bar / 2);
+        const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+        if (blob) {
+          const file = new File([blob], 'longcat-score.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: 'Longcat Snake', text, url, files: [file] });
+            shared = true;
+          }
+        }
+      } catch (e) {
+        shared = false;
+      }
+    }
+    if (!shared && navigator.share) {
+      try {
+        await navigator.share({ title: 'Longcat Snake', text, url });
+        shared = true;
+      } catch (e) {
+        shared = false;
+      }
+    }
+    if (!shared && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(`${text} ${url}`);
         button.textContent = 'Скопировано!';
-        setTimeout(() => {
-          button.textContent = 'Поделиться';
-        }, 2000);
-      }).catch(() => {});
+        setTimeout(() => { button.textContent = 'Поделиться'; }, 2000);
+      } catch (e) {
+        /* ignore */
+      }
     }
     button.blur();
   } else if (action === 'close-popup') {
