@@ -718,6 +718,7 @@ export function tick() {
       game.fishCombo = comboAfterFish(game.fishCombo);
       game.levelFish += 1;
       unlock('first');
+      if (game.fishCombo >= 2) showCoachTip('combo');
     }
     if (eats.golden) {
       game.goldenFish = null;
