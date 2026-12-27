@@ -176,6 +176,19 @@ export const MODES = {
     speedUp: true,
     time: 58000,
   },
+  calm: {
+    name: 'Спокойный',
+    hint: 'Скорость не растёт и нет пылесосов — можно думать.',
+    speedUp: false,
+    time: 0,
+    movers: false,
+  },
+  daily: {
+    name: 'Забег дня',
+    hint: 'У всех одинаковое поле: раскладка зависит от даты.',
+    speedUp: true,
+    time: 0,
+  },
 };
 
 export const COLORS = {

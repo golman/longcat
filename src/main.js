@@ -545,7 +545,7 @@ function growWorld() {
     game.obstacles.push(item);
     items += 1;
   }
-  const moverTarget = moverCountTarget(game.eaten, FIELDS[game.field].movers || 0);
+  const moverTarget = moverCountTarget(game.eaten, FIELDS[game.field].movers || 0, game.mode);
   while (game.movers.length < moverTarget) {
     const mover = spawnMover({
       cols: game.cols,
@@ -1292,6 +1292,7 @@ function setMode(next) {
   if (game.state === 'running' || game.state === 'paused') return;
   game.mode = next;
   saveMode(next);
+  if (game.mode === 'daily') game.rng = createRng(dailySeed());
   game.best = game.bests[game.mode];
   game.timeRemaining = MODES[next].time;
   game.timerText = '';
@@ -1710,6 +1711,13 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+function dailySeed() {
+  const key = todayKey();
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return hash || 1;
+}
+
 /* ---------- Boot ---------- */
 
 uiHooks.completeDaily = completeDaily;
@@ -1724,7 +1732,7 @@ game.field = loadField();
 game.character = loadCharacter();
 game.bow = loadBow();
 game.controlMode = loadControlMode();
-game.rng = createRng();
+game.rng = game.mode === 'daily' ? createRng(dailySeed()) : createRng();
 applyFieldSpec(FIELDS[game.field]);
 setupCanvas();
 
