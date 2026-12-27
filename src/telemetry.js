@@ -31,6 +31,16 @@ export function getEvents() {
   return events.slice();
 }
 
+/** Удаляет все собранные события телеметрии. */
+export function clearTelemetry() {
+  events = [];
+  try {
+    localStorage.removeItem('longcat-snake-telemetry');
+  } catch {
+    /* ignore */
+  }
+}
+
 function average(values) {
   if (!values.length) return 0;
   return Math.round(values.reduce((a, b) => a + b, 0) / values.length);
