@@ -1,24 +1,4 @@
 import {
-  BASE_INTERVAL,
-  CELL,
-  CHARACTERS,
-  COINS_PER_POINT,
-  COINS_RUN_BASE,
-  DAILY_TASKS,
-  FIELDS,
-  GATE_KIND,
-  GOLD_CHANCE,
-  GOLD_GUARANTEE,
-  GOLD_LIFETIME,
-  GOLD_LURE_CHANCE,
-  GOLD_LURE_GUARANTEE,
-  GOLD_LURE_LIFETIME_MULT,
-  GOLD_LURE_MIN_EATEN,
-  GOLD_MIN_EATEN,
-  GOLD_POINTS,
-  HISTORY_LIMIT,
-  LEVEL_GOALS,
-  MIN_INTERVAL,
   MODES,
   MOVER_MIN_EATEN,
   MOVER_SPAWN_GAP,
@@ -27,11 +7,6 @@ import {
   OBSTACLE_GROW_EVERY,
   OBSTACLE_MIN_EATEN,
   OBSTACLE_TYPES,
-  POINTS,
-  SPECIAL_POINTS,
-  SPECIAL_TYPES,
-  SLOW_FACTOR,
-  SPEED_STEP,
 } from '../config.js';
 
 
@@ -348,7 +323,6 @@ export function moverCountTarget(eaten, maxMovers, mode = null) {
   let allowMovers = true;
   if (typeof mode === 'boolean') {
     allowMovers = mode;
-    mode = null;
   } else if (typeof mode === 'string') {
     if (mode === 'calm' || mode === 'peaceful') allowMovers = false;
     else if (MODES[mode] && MODES[mode].movers === false) allowMovers = false;
