@@ -159,6 +159,20 @@ function pickFrom(cells, random) {
   return { ...cells[index] };
 }
 
+// Предметы стараемся ставить не у самых краёв поля, а ближе к центру.
+const SPAWN_EDGE_MARGIN = 2;
+
+/** Выбирает клетку подальше от краёв, а если таких нет — любую из списка. */
+function pickNotAtEdge(cells, cols, rows, random) {
+  for (let margin = SPAWN_EDGE_MARGIN; margin >= 1; margin--) {
+    const inner = cells.filter(
+      (c) => c.x >= margin && c.y >= margin && c.x < cols - margin && c.y < rows - margin,
+    );
+    if (inner.length > 0) return pickFrom(inner, random);
+  }
+  return pickFrom(cells, random);
+}
+
 /** Случайная свободная клетка или null, если поле заполнено. */
 export function pickFreeCell(state, random = Math.random) {
   return pickFrom(reachableCells(state), random);
@@ -167,9 +181,12 @@ export function pickFreeCell(state, random = Math.random) {
 /**
  * Клетка для рыбки или лакомства: сначала достижимая от головы,
  * а если такой нет — любая свободная, чтобы на поле всегда была еда.
+ * Среди подходящих клеток выбирается не у края поля.
  */
 export function pickSpawnCell(state, random = Math.random) {
-  return pickFreeCell(state, random) || pickFrom(freeCells(state), random);
+  const reachable = reachableCells(state);
+  const cells = reachable.length > 0 ? reachable : freeCells(state);
+  return pickNotAtEdge(cells, state.cols, state.rows, random);
 }
 
 /**
@@ -245,8 +262,8 @@ export function spawnObstacle({
   const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
     (c) => (!head || Math.max(Math.abs(c.x - head.x), Math.abs(c.y - head.y)) > 2) && !isMazeWay(c),
   );
-  if (cells.length === 0) return null;
-  const cell = cells[Math.min(cells.length - 1, Math.floor(random() * cells.length))];
+  const cell = pickNotAtEdge(cells, cols, rows, random);
+  if (!cell) return null;
   const kind = kinds[Math.min(kinds.length - 1, Math.floor(random() * kinds.length))];
   return { x: cell.x, y: cell.y, kind, seed: random() };
 }
@@ -382,8 +399,8 @@ export function spawnMover({
   const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter(
     (c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 5,
   );
-  if (cells.length === 0) return null;
-  const cell = cells[Math.min(cells.length - 1, Math.floor(random() * cells.length))];
+  const cell = pickNotAtEdge(cells, cols, rows, random);
+  if (!cell) return null;
   const dir = MOVER_DIRS[Math.min(MOVER_DIRS.length - 1, Math.floor(random() * MOVER_DIRS.length))];
   return {
     x: cell.x,
