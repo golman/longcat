@@ -20,10 +20,6 @@ function snake(x = 10, y = 10, len = 4) {
   return cells;
 }
 
-function seqRandom(values) {
-  let i = 0;
-  return () => (i < values.length ? values[i++] : 0);
-}
 
 /* ---------- Вещи по ходу забега ---------- */
 

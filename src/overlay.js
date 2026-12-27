@@ -2,7 +2,7 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { CHARACTERS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { FIELDS, MODES, SHOP_ITEMS } from './config.js';
 import { getSummary } from './telemetry.js';
 import { dailyValueFor, currentStreak, daysWord } from './rules.js';
 import { todayKey } from './storage.js';

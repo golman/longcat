@@ -29,7 +29,7 @@ import {
 import { applyFieldSpec, game } from './state.js';
 import { createRng } from './rng.js';
 import { joystickDirection, swipeDirection } from './touch.js';
-import { updateTimerUI, updateDailyUI, updateUI, updateLevelUI, uiHooks } from './ui.js';
+import { updateTimerUI, updateDailyUI, updateUI, uiHooks } from './ui.js';
 import {
   achievementProgress,
   addRunToHistory,
@@ -40,8 +40,6 @@ import {
   comboAfterGolden,
   comboAfterGoldenMiss,
   currentStreak,
-  dailyValueFor,
-  daysWord,
   eatReward,
   eatsAt,
   formatRunDate,
@@ -163,7 +161,7 @@ import { helpHTML } from './help.js';
 import { markTipSeen, tipFor } from './tips.js';
 import { escapeHtml } from './escape.js';
 import { getLang, setLang, loadLang, saveLang } from './i18n.js';
-import { loadTelemetry, recordEvent, getSummary, telemetryExport } from './telemetry.js';
+import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
 
 /* ---------- DOM ---------- */
 
@@ -180,14 +178,6 @@ const installBtn = document.getElementById('installBtn');
 const touchHint = document.getElementById('touchHint');
 const coachTip = document.getElementById('coachTip');
 const bestEl = document.getElementById('bestEl');
-const statsEl = document.getElementById('statsEl');
-const timerStat = document.getElementById('timerStat');
-const timerEl = document.getElementById('timerEl');
-const dailyCard = document.getElementById('dailyCard');
-const dailyStatus = document.getElementById('dailyStatus');
-const dailyText = document.getElementById('dailyText');
-const dailyProgress = document.getElementById('dailyProgress');
-const dailyStreak = document.getElementById('dailyStreak');
 const achList = document.getElementById('achList');
 const achCount = document.getElementById('achCount');
 const historyList = document.getElementById('historyList');
@@ -1310,7 +1300,7 @@ async function handleClick(event) {
       ctx.fillText('LONGCAT SNAKE', out.width / 2, canvas.height + pad * 2 + Math.round(pad * 0.6));
       const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
       if (blob) file = new File([blob], 'longcat-score.png', { type: 'image/png' });
-    } catch (e) {
+    } catch {
       file = null;
     }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1318,7 +1308,7 @@ async function handleClick(event) {
         await navigator.share({ title: 'Longcat Snake', text, url, files: [file] });
         button.blur();
         return;
-      } catch (e) {
+      } catch {
         /* fall through */
       }
     }
@@ -1327,7 +1317,7 @@ async function handleClick(event) {
         await navigator.share({ title: 'Longcat Snake', text, url });
         button.blur();
         return;
-      } catch (e) {
+      } catch {
         /* fall through */
       }
     }
@@ -1336,7 +1326,7 @@ async function handleClick(event) {
         await navigator.clipboard.writeText(`${text} ${url}`);
         button.textContent = 'Скопировано!';
         setTimeout(() => { button.textContent = 'Поделиться'; }, 2000);
-      } catch (e) {
+      } catch {
         /* ignore */
       }
     }
@@ -1668,7 +1658,7 @@ if (installBtn) {
     deferredInstallPrompt.prompt();
     try {
       await deferredInstallPrompt.userChoice;
-    } catch (e) {
+    } catch {
       /* ignore */
     }
     deferredInstallPrompt = null;
@@ -1741,7 +1731,7 @@ canvas.addEventListener('pointerdown', (event) => {
   activeJoystick.pointerId = event.pointerId;
   try {
     canvas.setPointerCapture(event.pointerId);
-  } catch (e) {
+  } catch {
     // Игнорируем: захват указателя не обязателен.
   }
 });
