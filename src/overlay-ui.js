@@ -44,3 +44,20 @@ export function hideOverlay() {
   }
   lastOverlayFocus = null;
 }
+
+
+overlay.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab') return;
+  const focusables = [...overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.disabled && el.offsetParent !== null);
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    last.focus();
+    event.preventDefault();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    first.focus();
+    event.preventDefault();
+  }
+});
