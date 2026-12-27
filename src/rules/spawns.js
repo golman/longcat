@@ -34,9 +34,8 @@ export function freeCells({
   mark(goldenFish);
   mark(specialFood);
   if (boss) {
-    mark(boss.head || boss);
-    if (boss.tail) mark(boss.tail);
-    if (Array.isArray(boss.cells)) boss.cells.forEach(mark);
+    mark(boss.head);
+    mark(boss.tail);
   }
   const cells = [];
   for (let y = 0; y < rows; y++) {
@@ -73,9 +72,8 @@ export function reachableCells({
   mark(goldenFish);
   mark(specialFood);
   if (boss) {
-    mark(boss.head || boss);
-    if (boss.tail) mark(boss.tail);
-    if (Array.isArray(boss.cells)) boss.cells.forEach(mark);
+    mark(boss.head);
+    mark(boss.tail);
   }
 
   const head = segments[0];
@@ -261,8 +259,8 @@ export function placeMaze({
   mark(goldenFish);
   mark(specialFood);
   if (boss) {
-    mark(boss.head || boss);
-    if (boss.tail) mark(boss.tail);
+    mark(boss.head);
+    mark(boss.tail);
   }
   const taken = new Set(obstacles.map((o) => o.y * cols + o.x));
 
@@ -340,7 +338,7 @@ export function moverCountTarget(eaten, maxMovers, mode = null) {
   let allowMovers = true;
   if (typeof mode === 'boolean') {
     allowMovers = mode;
-  } else if (mode === 'calm') {
+  } else if (mode === 'calm' || mode === 'boss') {
     allowMovers = false;
   }
   if (!allowMovers) return 0;

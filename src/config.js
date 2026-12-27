@@ -226,7 +226,6 @@ export const MODES = {
     speedUp: true,
     time: 0,
     movers: false,
-    boss: true,
   },
 };
 
