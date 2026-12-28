@@ -7,6 +7,7 @@
 import {
   BASE_INTERVAL,
   BOSS_KINDS,
+  BOSS_RAGE_AT,
   CELL,
   DIRS,
   FIELDS,
@@ -50,6 +51,7 @@ import { applyFieldSpec, game } from './state.js';import { updateDailyUI, update
   pickSpawnCell,
   shieldEscape,
   spawnBoss,
+  startBossRage,
   startBossWindup,
   snapshotRun,
   spawnMover,
@@ -559,6 +561,7 @@ export function continueRun() {
         windup: saved.boss.windup,
         rest: saved.boss.rest,
         steps: saved.boss.steps,
+        rage: saved.boss.rage,
         seed: saved.boss.seed,
       }
     : null;
@@ -843,6 +846,12 @@ export function tick() {
         random: game.rng,
       });
       if (item) game.obstacles.push(item);
+    }
+    if (game.mode === 'boss' && game.boss && game.eaten >= BOSS_RAGE_AT) {
+      // Осталось три рыбки: босс впадает в ярость — глаза горят, шаг быстрее.
+      const raging = startBossRage(game.boss);
+      if (raging !== game.boss) soundBossAlarm();
+      game.boss = raging;
     }
     if (!game.food) game.food = spawnFood();
 

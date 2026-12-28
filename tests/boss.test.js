@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   BOSS_MIN_STEP_MS,
   BOSS_NEAR_DISTANCE,
+  BOSS_RAGE_STEP_MULT,
   BOSS_SPEED_STEP_MS,
   BOSS_SQUEAK_FAR_MS,
   BOSS_SQUEAK_NEAR_MS,
@@ -17,6 +18,7 @@ import {
   bossSqueakDelay,
   sanitizeSavedRun,
   spawnBoss,
+  startBossRage,
   startBossWindup,
   stepBoss,
 } from '../src/rules.js';
@@ -35,6 +37,7 @@ function makeBoss(over = {}) {
     windup: 0,
     rest: 0,
     steps: 0,
+    rage: 0,
     seed: 0.5,
     ...over,
   };
@@ -212,6 +215,30 @@ test('босс отдыхает после рывков по повадкам в
   }
 });
 
+test('в конце босс злится: глаза горят и шаг становится быстрее', () => {
+  const boss = makeBoss();
+  const raging = startBossRage(boss);
+  assert.notEqual(raging, boss);
+  assert.equal(raging.rage, 1);
+  assert.equal(raging.windup, BOSS_WINDUP_MS);
+  // Повторно ярость не включается, пока идёт замах.
+  assert.equal(startBossRage(raging), raging);
+  const enraged = advanceBossWindup(raging, BOSS_WINDUP_MS);
+  assert.equal(enraged.rage, 2);
+  assert.equal(enraged.windup, 0);
+  assert.equal(enraged.stepMs, Math.round(800 * BOSS_RAGE_STEP_MULT));
+  // Ярость остаётся, а обычный замах потом уменьшает шаг на 100 мс.
+  assert.equal(startBossRage(enraged), enraged);
+  const after = advanceBossWindup(startBossWindup(enraged), BOSS_WINDUP_MS);
+  assert.equal(after.rage, 2);
+  assert.equal(after.stepMs, Math.round(800 * BOSS_RAGE_STEP_MULT) - BOSS_SPEED_STEP_MS);
+  // Быстрее предела вида шаг не становится.
+  const king = makeBoss({ kind: 'king', stepMs: BOSS_TRAITS.king.minStepMs });
+  const kingRage = advanceBossWindup(startBossRage(king), BOSS_WINDUP_MS);
+  assert.equal(kingRage.rage, 2);
+  assert.equal(kingRage.stepMs, BOSS_TRAITS.king.minStepMs);
+});
+
 test('старое сохранение босса из двух клеток превращается в три', () => {
   const saved = {
     mode: 'boss',
@@ -267,8 +294,16 @@ test('старое сохранение босса из двух клеток п
       [6, 8],
     ],
   );
-  // Замах сохраняется, а мусор в нём чистится.
+  // Замах, передышка и ярость сохраняются, а мусор в них чистится.
   assert.equal(restored.boss.windup, 0);
+  assert.equal(restored.boss.rest, 0);
+  assert.equal(restored.boss.steps, 0);
+  assert.equal(restored.boss.rage, 0);
   assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 250 } }).boss.windup, 250);
   assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 'много' } }).boss.windup, 0);
+  const saved2 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, rest: 300, steps: 4, rage: 2 } });
+  assert.equal(saved2.boss.rest, 300);
+  assert.equal(saved2.boss.steps, 4);
+  assert.equal(saved2.boss.rage, 2);
+  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, rage: 'злой' } }).boss.rage, 0);
 });

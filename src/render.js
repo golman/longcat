@@ -1226,7 +1226,7 @@ function drawBoss(b, t) {
     bodyP.x += shake;
     tailP.x += shake;
   }
-  const enraged = winding || b.stepMs <= 600;
+  const enraged = winding || b.stepMs <= 600 || b.rage === 2;
   const look = BOSS_LOOKS[b.kind] || BOSS_LOOKS.gray;
 
   // Направление движения: от туловища к голове. Внутри шага оно

@@ -1,6 +1,7 @@
 import {
   BOSS_KINDS,
   BOSS_NEAR_DISTANCE,
+  BOSS_RAGE_STEP_MULT,
   BOSS_SPEED_STEP_MS,
   BOSS_SQUEAK_FAR_MS,
   BOSS_SQUEAK_NEAR_MS,
@@ -488,13 +489,26 @@ export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS) {
   return { ...boss, windup: windupMs, acc: 0 };
 }
 
+/**
+ * Ярость в конце: когда до победы осталось мало рыбок, босс замирает,
+ * злится (глаза горят) и после замаха начинает ехать быстрее.
+ */
+export function startBossRage(boss, windupMs = BOSS_WINDUP_MS) {
+  if (!boss || boss.rage > 0 || boss.windup > 0) return boss;
+  return { ...boss, windup: windupMs, rage: 1, acc: 0 };
+}
+
 /** Отсчитывает замах, а по его окончании ускоряет босса на один шаг. */
-export function advanceBossWindup(boss, dtMs, { speedStepMs = BOSS_SPEED_STEP_MS } = {}) {
+export function advanceBossWindup(boss, dtMs, { speedStepMs = BOSS_SPEED_STEP_MS, rageMult = BOSS_RAGE_STEP_MULT } = {}) {
   if (!boss || !(boss.windup > 0)) return boss;
   const left = Math.max(0, boss.windup - Math.max(0, dtMs));
   if (left > 0) return { ...boss, windup: left };
   const minStepMs = bossTrait(boss.kind).minStepMs;
-  return { ...boss, windup: 0, stepMs: Math.max(minStepMs, boss.stepMs - speedStepMs), acc: 0 };
+  const raging = boss.rage === 1;
+  const stepMs = raging
+    ? Math.max(minStepMs, Math.round(boss.stepMs * rageMult))
+    : Math.max(minStepMs, boss.stepMs - speedStepMs);
+  return { ...boss, windup: 0, stepMs, acc: 0, rage: raging ? 2 : boss.rage };
 }
 
 /** Отсчитывает передышку босса между рывками. */
@@ -567,6 +581,7 @@ export function spawnBoss({
     windup: 0,
     rest: 0,
     steps: 0,
+    rage: 0,
     seed: random(),
   };
 }

@@ -79,6 +79,7 @@ export function snapshotRun(g) {
             windup: cleanNumber(g.boss.windup, 0, 3000),
             rest: cleanNumber(g.boss.rest, 0, 3000),
             steps: Math.floor(cleanNumber(g.boss.steps, 0, 1000000)),
+            rage: Math.floor(cleanNumber(g.boss.rage, 0, 2)),
             seed: cleanNumber(g.boss.seed, 0, 1),
           },
         }
@@ -207,6 +208,7 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
         windup: cleanNumber(raw.windup, 0, 3000),
         rest: cleanNumber(raw.rest, 0, 3000),
         steps: Math.floor(cleanNumber(raw.steps, 0, 1000000)),
+        rage: Math.floor(cleanNumber(raw.rage, 0, 2)),
         seed: cleanNumber(raw.seed, 0, 1),
       };
     }
