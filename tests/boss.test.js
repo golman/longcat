@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   BOSS_NEAR_DISTANCE,
+  BOSS_RAGE_MIN_STEP_MS,
   BOSS_RAGE_STEP_MULT,
   BOSS_SPEED_STEP_MS,
   BOSS_SQUEAK_FAR_MS,
@@ -265,11 +266,22 @@ test('в конце босс злится: глаза горят и шаг ст�
   const after = advanceBossWindup(startBossWindup(enraged), BOSS_WINDUP_MS);
   assert.equal(after.rage, 2);
   assert.equal(after.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT) - BOSS_SPEED_STEP_MS);
-  // Быстрее предела вида шаг не становится.
-  const king = makeBoss({ kind: 'king', stepMs: BOSS_TRAITS.king.minStepMs });
-  const kingRage = advanceBossWindup(startBossRage(king), BOSS_WINDUP_MS);
-  assert.equal(kingRage.rage, 2);
-  assert.equal(kingRage.stepMs, BOSS_TRAITS.king.minStepMs);
+  // Ярость видна и на пределе вида: там она уходит ниже обычного минимума.
+  const slow = makeBoss({ stepMs: BOSS_TRAITS.gray.minStepMs });
+  const slowRage = advanceBossWindup(startBossRage(slow), BOSS_WINDUP_MS);
+  assert.equal(slowRage.rage, 2);
+  assert.equal(slowRage.stepMs, Math.round(BOSS_TRAITS.gray.minStepMs * BOSS_RAGE_STEP_MULT));
+  assert.ok(slowRage.stepMs < BOSS_TRAITS.gray.minStepMs);
+  // После ярости обычные замахи больше не нужны: босс и так быстрее предела вида.
+  assert.equal(startBossWindup(slowRage), slowRage);
+  // Ярость не включается, пока она уже активна, а начатый замах не отменяет её.
+  const winding = startBossWindup(makeBoss());
+  const ragingNow = startBossRage(winding);
+  assert.equal(ragingNow.rage, 1);
+  assert.equal(ragingNow.windup, BOSS_WINDUP_MS);
+  // Ниже общего пола скорости ярости шаг не падает.
+  const tiny = makeBoss({ stepMs: 100 });
+  assert.equal(advanceBossWindup(startBossRage(tiny), BOSS_WINDUP_MS).stepMs, BOSS_RAGE_MIN_STEP_MS);
 });
 
 test('старое сохранение босса из двух клеток превращается в три', () => {

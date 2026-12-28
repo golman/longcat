@@ -2,6 +2,7 @@ import {
   BOSS_KINDS,
   BOSS_INTERCEPT_CELLS,
   BOSS_NEAR_DISTANCE,
+  BOSS_RAGE_MIN_STEP_MS,
   BOSS_RAGE_STEP_MULT,
   BOSS_SPEED_STEP_MS,
   BOSS_SQUEAK_FAR_MS,
@@ -495,20 +496,29 @@ export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS) {
  * злится (глаза горят) и после замаха начинает ехать быстрее.
  */
 export function startBossRage(boss, windupMs = BOSS_WINDUP_MS) {
-  if (!boss || boss.rage > 0 || boss.windup > 0) return boss;
-  return { ...boss, windup: windupMs, rage: 1, acc: 0 };
+  if (!boss || boss.rage > 0) return boss;
+  // Ярость важнее обычного замаха: если он уже идёт, босс всё равно злится.
+  const windup = Math.max(boss.windup || 0, windupMs);
+  return { ...boss, windup, rage: 1, acc: 0 };
 }
 
-/** Отсчитывает замах, а по его окончании ускоряет босса на один шаг. */
-export function advanceBossWindup(boss, dtMs, { speedStepMs = BOSS_SPEED_STEP_MS, rageMult = BOSS_RAGE_STEP_MULT } = {}) {
+/**
+ * Отсчитывает замах, а по его окончании ускоряет босса.
+ * Обычный рывок ускоряет на один шаг до минимума вида, а ярость — на четверть
+ * и может уйти ниже этого минимума: иначе на пределе вида её не было бы видно.
+ */
+export function advanceBossWindup(
+  boss,
+  dtMs,
+  { speedStepMs = BOSS_SPEED_STEP_MS, rageMult = BOSS_RAGE_STEP_MULT, rageMinStepMs = BOSS_RAGE_MIN_STEP_MS } = {},
+) {
   if (!boss || !(boss.windup > 0)) return boss;
   const left = Math.max(0, boss.windup - Math.max(0, dtMs));
   if (left > 0) return { ...boss, windup: left };
-  const minStepMs = bossTrait(boss.kind).minStepMs;
   const raging = boss.rage === 1;
   const stepMs = raging
-    ? Math.max(minStepMs, Math.round(boss.stepMs * rageMult))
-    : Math.max(minStepMs, boss.stepMs - speedStepMs);
+    ? Math.max(rageMinStepMs, Math.round(boss.stepMs * rageMult))
+    : Math.max(bossTrait(boss.kind).minStepMs, boss.stepMs - speedStepMs);
   return { ...boss, windup: 0, stepMs, acc: 0, rage: raging ? 2 : boss.rage };
 }
 

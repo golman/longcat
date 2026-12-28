@@ -850,7 +850,18 @@ export function tick() {
     if (game.mode === 'boss' && game.boss && game.eaten >= BOSS_RAGE_AT) {
       // Осталось три рыбки: босс впадает в ярость — глаза горят, шаг быстрее.
       const raging = startBossRage(game.boss);
-      if (raging !== game.boss) soundBossAlarm();
+      if (raging !== game.boss) {
+        soundBossAlarm();
+        const bh = raging.segments[0];
+        game.floaters.push({
+          x: (bh.x + 0.5) * CELL,
+          y: (bh.y + 0.5) * CELL - 6,
+          life: 0,
+          max: 1.2,
+          text: 'Ярость!',
+          big: true,
+        });
+      }
       game.boss = raging;
     }
     if (!game.food) game.food = spawnFood();

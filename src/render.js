@@ -1219,15 +1219,55 @@ function drawBoss(b, t) {
   const bodyP = at(cells[1]);
   const tailP = at(cells[cells.length - 1]);
   // Замах перед рывком: босс замирает, злится (красные глаза) и дрожит.
+  // Ярость в конце: то же самое, но дольше, сильнее и с красным пламенем.
   const winding = b.windup > 0;
-  if (winding) {
-    const shake = Math.sin(t * 46) * 1.6;
+  const raging = b.rage === 2;
+  if (winding || raging) {
+    const shake = Math.sin(t * 46) * (raging ? 2.2 : 1.6);
     headP.x += shake;
     bodyP.x += shake;
     tailP.x += shake;
   }
-  const enraged = winding || b.stepMs <= 600 || b.rage === 2;
+  const enraged = winding || raging || b.stepMs <= 350;
   const look = BOSS_LOOKS[b.kind] || BOSS_LOOKS.gray;
+
+  // Красный ореол ярости и языки пламени над головой — чтобы ярость
+  // было видно сразу, даже краем глаза.
+  if (raging) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 14);
+    ctx.save();
+    for (const p of [tailP, bodyP, headP]) {
+      const radius = 27 + pulse * 7;
+      const glow = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, radius);
+      glow.addColorStop(0, `rgba(255, 72, 48, ${0.5 + pulse * 0.2})`);
+      glow.addColorStop(1, 'rgba(255, 72, 48, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+    for (let i = 0; i < 3; i++) {
+      const fx = headP.x + (i - 1) * 8 + Math.sin(t * 9 + i * 1.7) * 1.8;
+      const fy = headP.y - 21 - pulse * 4 - Math.abs(i - 1) * 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - 9);
+      ctx.quadraticCurveTo(fx + 5.5, fy - 1, fx, fy + 4);
+      ctx.quadraticCurveTo(fx - 5.5, fy - 1, fx, fy - 9);
+      ctx.closePath();
+      ctx.fillStyle = '#ff5a36';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - 4);
+      ctx.quadraticCurveTo(fx + 2.6, fy, fx, fy + 2.5);
+      ctx.quadraticCurveTo(fx - 2.6, fy, fx, fy - 4);
+      ctx.closePath();
+      ctx.fillStyle = '#ffd45e';
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 
   // Направление движения: от туловища к голове. Внутри шага оно
   // меняется плавно, поэтому голова поворачивается без рывка.
