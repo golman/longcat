@@ -17,6 +17,7 @@ import {
   SHOP_ITEMS,
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';import { createRng } from './rng.js';import { joystickDirection, swipeDirection } from './touch.js';import { updateTimerUI, updateUI, uiHooks } from './ui.js';import {
+  advanceBossRest,
   advanceBossWindup,
   bossDistance,
   bossSqueakDelay,
@@ -599,6 +600,9 @@ function frame(now) {
       if (game.boss.windup > 0) {
         // Замах: босс замер и злится, шаг не идёт.
         game.boss = advanceBossWindup(game.boss, dt * 1000);
+      } else if (game.boss.rest > 0) {
+        // Передышка между рывками: босс стоит на месте.
+        game.boss = advanceBossRest(game.boss, dt * 1000);
       } else {
         game.boss.acc += dt * 1000;
         if (game.boss.acc >= game.boss.stepMs) {

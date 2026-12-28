@@ -557,6 +557,8 @@ export function continueRun() {
         stepMs: saved.boss.stepMs,
         acc: saved.boss.acc,
         windup: saved.boss.windup,
+        rest: saved.boss.rest,
+        steps: saved.boss.steps,
         seed: saved.boss.seed,
       }
     : null;

@@ -7,9 +7,11 @@ import {
   BOSS_SPEED_STEP_MS,
   BOSS_SQUEAK_FAR_MS,
   BOSS_SQUEAK_NEAR_MS,
+  BOSS_TRAITS,
   BOSS_WINDUP_MS,
 } from '../src/config.js';
 import {
+  advanceBossRest,
   advanceBossWindup,
   bossDistance,
   bossSqueakDelay,
@@ -31,6 +33,8 @@ function makeBoss(over = {}) {
     stepMs: 800,
     acc: 0,
     windup: 0,
+    rest: 0,
+    steps: 0,
     seed: 0.5,
     ...over,
   };
@@ -47,6 +51,9 @@ test('босс появляется из трёх клеток в линию и 
     assert.equal(Math.abs(head.x - body.x) + Math.abs(head.y - body.y), 1);
     assert.equal(boss.dx, head.x - body.x);
     assert.equal(boss.dy, head.y - body.y);
+    assert.equal(boss.stepMs, BOSS_TRAITS[boss.kind].stepMs);
+    assert.equal(boss.rest, 0);
+    assert.equal(boss.steps, 0);
   }
 });
 
@@ -159,6 +166,50 @@ test('на минимальной скорости босс больше не з
   assert.equal(startBossWindup(boss), boss);
   const fast = advanceBossWindup({ ...boss, windup: 100 }, 1000);
   assert.equal(fast.stepMs, BOSS_MIN_STEP_MS);
+});
+
+test('у каждого вида босса свой характер движения', () => {
+  const king = BOSS_TRAITS.king;
+  const gray = BOSS_TRAITS.gray;
+  const night = BOSS_TRAITS.night;
+  const bully = BOSS_TRAITS.bully;
+  // Король едет ровно и медленнее серого, а ускоряется меньше.
+  assert.ok(king.stepMs > gray.stepMs);
+  assert.ok(king.minStepMs > gray.minStepMs);
+  assert.equal(king.restEvery, 0);
+  // Ночной мыш быстрее серого, но часто замирает.
+  assert.ok(night.stepMs < gray.stepMs);
+  assert.ok(night.restEvery > 0 && night.restMs > 0);
+  // Хулиган делает серию быстрых шагов и отдыхает дольше ночного.
+  assert.ok(bully.restEvery > night.restEvery);
+  assert.ok(bully.restMs > night.restMs);
+});
+
+test('босс отдыхает после рывков по повадкам вида', () => {
+  const makeKind = (kind) => makeBoss({ kind, stepMs: BOSS_TRAITS[kind].stepMs });
+  // Ночной мыш: шаг, шаг — передышка.
+  let night = makeKind('night');
+  night = stepBoss(night, { ...board, segments: [{ x: 15, y: 8 }] });
+  assert.equal(night.rest, 0);
+  night = stepBoss(night, { ...board, segments: [{ x: 15, y: 8 }] });
+  assert.equal(night.rest, BOSS_TRAITS.night.restMs);
+  const rested = advanceBossRest(night, 50);
+  assert.equal(rested.rest, BOSS_TRAITS.night.restMs - 50);
+  assert.equal(advanceBossRest(rested, 9999).rest, 0);
+  // Хулиган: три шага — отдых.
+  let bully = makeKind('bully');
+  for (let i = 0; i < 2; i++) {
+    bully = stepBoss(bully, { ...board, segments: [{ x: 15, y: 8 }] });
+    assert.equal(bully.rest, 0);
+  }
+  bully = stepBoss(bully, { ...board, segments: [{ x: 15, y: 8 }] });
+  assert.equal(bully.rest, BOSS_TRAITS.bully.restMs);
+  // Король без передышек.
+  let king = makeKind('king');
+  for (let i = 0; i < 4; i++) {
+    king = stepBoss(king, { ...board, segments: [{ x: 15, y: 8 }] });
+    assert.equal(king.rest, 0);
+  }
 });
 
 test('старое сохранение босса из двух клеток превращается в три', () => {

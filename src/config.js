@@ -230,6 +230,16 @@ export const BOSS_KINDS = [
   { id: 'night', name: 'Ночной мыш' },
 ];
 
+// Повадки видов: скорость шага и передышки между рывками.
+// Серый — золотая середина, король едет ровно и медленнее,
+// хулиган делает три быстрых шага и отдыхает, ночной мыш самый быстрый, но часто замирает.
+export const BOSS_TRAITS = {
+  gray: { stepMs: 800, minStepMs: 400, restEvery: 0, restMs: 0 },
+  king: { stepMs: 900, minStepMs: 500, restEvery: 0, restMs: 0 },
+  bully: { stepMs: 700, minStepMs: 360, restEvery: 3, restMs: 520 },
+  night: { stepMs: 660, minStepMs: 330, restEvery: 2, restMs: 200 },
+};
+
 // Звуки босса: писк чаще и громче, когда босс близко к коту.
 export const BOSS_NEAR_DISTANCE = 5;
 export const BOSS_SQUEAK_FAR_MS = 3200;
