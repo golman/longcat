@@ -12,6 +12,13 @@ import {
 
 /* ---------- Спавн предметов и вещей ---------- */
 
+/** Клетки босса: голова, туловище и хвост. */
+export function bossCells(boss) {
+  if (!boss) return [];
+  if (Array.isArray(boss.segments)) return boss.segments;
+  return [boss.head, boss.tail].filter(Boolean);
+}
+
 /** Свободные клетки поля: без кота, вещей, рыбок и лакомств. */
 export function freeCells({
   cols,
@@ -34,10 +41,7 @@ export function freeCells({
   mark(food);
   mark(goldenFish);
   mark(specialFood);
-  if (boss) {
-    mark(boss.head);
-    mark(boss.tail);
-  }
+  if (boss) bossCells(boss).forEach(mark);
   const cells = [];
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
@@ -72,10 +76,7 @@ export function reachableCells({
   mark(food);
   mark(goldenFish);
   mark(specialFood);
-  if (boss) {
-    mark(boss.head);
-    mark(boss.tail);
-  }
+  if (boss) bossCells(boss).forEach(mark);
 
   const head = segments[0];
   if (!head) return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood });
@@ -259,10 +260,7 @@ export function placeMaze({
   mark(food);
   mark(goldenFish);
   mark(specialFood);
-  if (boss) {
-    mark(boss.head);
-    mark(boss.tail);
-  }
+  if (boss) bossCells(boss).forEach(mark);
   const taken = new Set(obstacles.map((o) => o.y * cols + o.x));
 
   const snakeRows = new Set(segments.map((s) => s.y));
@@ -445,7 +443,14 @@ export function stepMover(
   };
 }
 
-/* ---------- Босс: крупная движущаяся помеха из двух клеток ---------- */
+/* ---------- Босс: крупная движущаяся помеха из трёх клеток, как кот ---------- */
+
+const BOSS_DIRS = [
+  { x: 1, y: 0 },
+  { x: -1, y: 0 },
+  { x: 0, y: 1 },
+  { x: 0, y: -1 },
+];
 
 export function spawnBoss({
   cols,
@@ -459,12 +464,10 @@ export function spawnBoss({
   boss = null,
   random = Math.random,
 } = {}) {
-  const head = segments[0];
+  const catHead = segments[0];
   const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood, boss }).filter(
-    (c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 6,
+    (c) => !catHead || Math.abs(c.x - catHead.x) + Math.abs(c.y - catHead.y) >= 6,
   );
-  const headCell = pickNotAtEdge(cells, cols, rows, random);
-  if (!headCell) return null;
   const occupied = new Set();
   const mark = (p) => {
     if (p) occupied.add(p.y * cols + p.x);
@@ -475,26 +478,38 @@ export function spawnBoss({
   mark(food);
   mark(goldenFish);
   mark(specialFood);
-  mark(headCell);
-  const neighbors = [
-    { x: headCell.x + 1, y: headCell.y },
-    { x: headCell.x - 1, y: headCell.y },
-    { x: headCell.x, y: headCell.y + 1 },
-    { x: headCell.x, y: headCell.y - 1 },
-  ];
-  const tailCandidates = neighbors.filter(
-    (n) => n.x >= 0 && n.x < cols && n.y >= 0 && n.y < rows && !occupied.has(n.y * cols + n.x),
+  const free = (x, y) => x >= 0 && x < cols && y >= 0 && y < rows && !occupied.has(y * cols + x);
+  // Голова, туловище и хвост встают в линию по ходу движения.
+  const pairs = [];
+  for (const headCell of cells) {
+    if (!free(headCell.x, headCell.y)) continue;
+    for (const dir of BOSS_DIRS) {
+      const bx = headCell.x - dir.x;
+      const by = headCell.y - dir.y;
+      if (free(bx, by) && free(headCell.x - 2 * dir.x, headCell.y - 2 * dir.y)) {
+        pairs.push({ headCell, dir });
+      }
+    }
+  }
+  if (pairs.length === 0) return null;
+  const inner = pairs.filter(
+    ({ headCell }) =>
+      headCell.x >= SPAWN_EDGE_MARGIN &&
+      headCell.y >= SPAWN_EDGE_MARGIN &&
+      headCell.x < cols - SPAWN_EDGE_MARGIN &&
+      headCell.y < rows - SPAWN_EDGE_MARGIN,
   );
-  if (tailCandidates.length === 0) return null;
-  const tailCell = tailCandidates[Math.min(tailCandidates.length - 1, Math.floor(random() * tailCandidates.length))];
-  // Босс смотрит и едет от хвоста к голове.
-  const dir = { x: Math.sign(headCell.x - tailCell.x), y: Math.sign(headCell.y - tailCell.y) };
-  const face = dir.x !== 0 ? dir.x : 1;
+  const { headCell, dir } = pickFrom(inner.length > 0 ? inner : pairs, random);
+  const cell = (x, y) => ({ x, y, px: x, py: y });
   const kind = BOSS_KINDS[Math.min(BOSS_KINDS.length - 1, Math.max(0, Math.floor(random() * BOSS_KINDS.length)))].id;
+  const face = dir.x !== 0 ? dir.x : 1;
   return {
     kind,
-    head: { x: headCell.x, y: headCell.y, px: headCell.x, py: headCell.y },
-    tail: { x: tailCell.x, y: tailCell.y, px: tailCell.x, py: tailCell.y },
+    segments: [
+      cell(headCell.x, headCell.y),
+      cell(headCell.x - dir.x, headCell.y - dir.y),
+      cell(headCell.x - 2 * dir.x, headCell.y - 2 * dir.y),
+    ],
     dx: dir.x,
     dy: dir.y,
     face,
@@ -509,7 +524,10 @@ export function stepBoss(
   boss,
   { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null } = {},
 ) {
-  if (!boss) return boss;
+  if (!boss || !Array.isArray(boss.segments) || boss.segments.length < 2) return boss;
+  const head = boss.segments[0];
+  const body = boss.segments[1];
+  const tail = boss.segments[boss.segments.length - 1];
   const target = segments[0];
   const blocked = new Set();
   const mark = (p) => {
@@ -521,17 +539,14 @@ export function stepBoss(
   mark(food);
   mark(goldenFish);
   mark(specialFood);
-  // Свой хвост не блокируем для других, но и не въезжаем в него:
-  // разворот на месте выглядит как рывок.
+  // В клетки своего туловища и хвоста не въезжаем: голова ведёт,
+  // а части тянутся за ней след в след.
+  const own = new Set();
+  for (const s of boss.segments.slice(1)) own.add(s.y * cols + s.x);
   const can = (x, y) =>
-    x >= 0 &&
-    x < cols &&
-    y >= 0 &&
-    y < rows &&
-    !blocked.has(y * cols + x) &&
-    !(boss.tail && x === boss.tail.x && y === boss.tail.y);
-  const dx = target ? target.x - boss.head.x : 0;
-  const dy = target ? target.y - boss.head.y : 0;
+    x >= 0 && x < cols && y >= 0 && y < rows && !blocked.has(y * cols + x) && !own.has(y * cols + x);
+  const dx = target ? target.x - head.x : 0;
+  const dy = target ? target.y - head.y : 0;
   const dirs = [];
   if (Math.abs(dx) >= Math.abs(dy)) {
     if (dx !== 0) dirs.push({ x: Math.sign(dx), y: 0 });
@@ -540,15 +555,13 @@ export function stepBoss(
     if (dy !== 0) dirs.push({ x: 0, y: Math.sign(dy) });
     if (dx !== 0) dirs.push({ x: Math.sign(dx), y: 0 });
   }
-  const all = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
-  for (const d of all) {
+  for (const d of BOSS_DIRS) {
     if (!dirs.some((dd) => dd.x === d.x && dd.y === d.y)) dirs.push(d);
   }
-  const valid = dirs.filter((d) => can(boss.head.x + d.x, boss.head.y + d.y));
+  const valid = dirs.filter((d) => can(head.x + d.x, head.y + d.y));
   const keepFace = boss.face === -1 ? -1 : 1;
   if (valid.length === 0) return { ...boss, acc: 0, face: keepFace, prevFace: keepFace };
-  const distAfter = (d) =>
-    target ? Math.abs(target.x - boss.head.x - d.x) + Math.abs(target.y - boss.head.y - d.y) : 0;
+  const distAfter = (d) => (target ? Math.abs(target.x - head.x - d.x) + Math.abs(target.y - head.y - d.y) : 0);
   const distNow = target ? Math.abs(dx) + Math.abs(dy) : 0;
   // Если можно, босс едет по прямой: поворот только когда прямо идти некуда
   // или так он не приближается к коту.
@@ -567,13 +580,14 @@ export function stepBoss(
       }
     }
   }
-  let face = keepFace;
-  if (chosen.x !== 0) face = Math.sign(chosen.x);
-  else if (target && dx !== 0) face = Math.sign(dx);
+  const face = chosen.x !== 0 ? Math.sign(chosen.x) : keepFace;
   return {
     ...boss,
-    head: { x: boss.head.x + chosen.x, y: boss.head.y + chosen.y, px: boss.head.x, py: boss.head.y },
-    tail: { x: boss.head.x, y: boss.head.y, px: boss.tail.x, py: boss.tail.y },
+    segments: [
+      { x: head.x + chosen.x, y: head.y + chosen.y, px: head.x, py: head.y },
+      { x: head.x, y: head.y, px: body.x, py: body.y },
+      { x: body.x, y: body.y, px: tail.x, py: tail.y },
+    ],
     dx: chosen.x,
     dy: chosen.y,
     face,

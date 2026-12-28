@@ -49,7 +49,7 @@ export function takeQueuedTurn(queue, direction) {
  */
 export function shieldEscape({ segments, direction, queue = [], cols, rows, obstacles = [], movers = [], boss = null }) {
   const head = segments[0];
-  const bossCells = boss ? [boss.head, boss.tail].filter(Boolean) : [];
+  const bossCells = boss ? (Array.isArray(boss.segments) ? boss.segments : [boss.head, boss.tail].filter(Boolean)) : [];
   const allObstacles = [...obstacles, ...bossCells];
   const collides = (dir) =>
     collisionReason({ segments, direction: dir, cols, rows, obstacles: allObstacles, movers, grows: false });

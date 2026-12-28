@@ -806,10 +806,10 @@ function drawObstacles(t) {
     else drawYarn(cx, cy, o.seed);
   }
   for (const m of game.movers) drawMover(m, t);
-  if (game.boss) drawBoss(game.boss);
+  if (game.boss) drawBoss(game.boss, t);
 }
 
-/* ---------- Босс: большая мышь с длинным хвостом, две клетки ---------- */
+/* ---------- Босс: большая мышь из трёх частей, как длинный кот ---------- */
 
 // Расцветки четырёх боссов-мышей. Вид приходит в b.kind.
 const BOSS_LOOKS = {
@@ -908,46 +908,42 @@ function bossRoundRect(x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawBossTail(v, rx, ry, enraged) {
-  const thick = v.id === 'B';
-  const lineW = thick ? 4.6 : 2.8;
-  const path = () => {
+/** Длинный хвост — третья часть босса. Тянется от туловища через клетку хвоста. */
+function drawBossPathTail(v, bodyP, tailP, t, seed, enraged) {
+  let bx = tailP.x - bodyP.x;
+  let by = tailP.y - bodyP.y;
+  const len = Math.hypot(bx, by) || 1;
+  bx /= len;
+  by /= len;
+  const nx = -by;
+  const ny = bx;
+  const sway = Math.sin(t * 3.2 + seed * 6) * 5;
+  const tipX = tailP.x + bx * CELL * 0.95 + nx * sway;
+  const tipY = tailP.y + by * CELL * 0.95 + ny * sway;
+  const ctrlX = tailP.x + bx * CELL * 0.5 - nx * sway * 0.6;
+  const ctrlY = tailP.y + by * CELL * 0.5 - ny * sway * 0.6;
+  const trace = () => {
     ctx.beginPath();
-    if (v.id === 'B') {
-      ctx.moveTo(rx - 11, ry + 6);
-      ctx.bezierCurveTo(rx - 24, ry + 17, rx - 38, ry + 6, rx - 34, ry - 7);
-      ctx.bezierCurveTo(rx - 31, ry - 15, rx - 22, ry - 12, rx - 23, ry - 4);
-    } else if (v.id === 'C') {
-      ctx.moveTo(rx - 10, ry + 7);
-      ctx.bezierCurveTo(rx - 26, ry + 20, rx - 42, ry + 8, rx - 33, ry - 6);
-      ctx.bezierCurveTo(rx - 27, ry - 15, rx - 17, ry - 10, rx - 20, ry - 2);
-      ctx.bezierCurveTo(rx - 22, ry + 3, rx - 28, ry + 1, rx - 26, ry - 3);
-    } else if (v.id === 'D') {
-      ctx.moveTo(rx - 10, ry + 7);
-      ctx.bezierCurveTo(rx - 27, ry + 18, rx - 37, ry + 2, rx - 29, ry - 8);
-      ctx.bezierCurveTo(rx - 24, ry - 14, rx - 15, ry - 12, rx - 17, ry - 4);
-    } else {
-      ctx.moveTo(rx - 10, ry + 7);
-      ctx.bezierCurveTo(rx - 25, ry + 19, rx - 36, ry + 6, rx - 31, ry - 5);
-      ctx.bezierCurveTo(rx - 28, ry - 12, rx - 20, ry - 11, rx - 21, ry - 4);
-    }
+    ctx.moveTo(bodyP.x, bodyP.y);
+    ctx.lineTo(tailP.x, tailP.y);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
   };
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  path();
+  const thick = v.id === 'B';
+  const inner = thick ? 8.4 : 7;
+  trace();
   ctx.strokeStyle = v.outline;
-  ctx.lineWidth = lineW + (thick ? 3.2 : 2.6);
+  ctx.lineWidth = inner + 3;
   ctx.stroke();
-  path();
+  trace();
   ctx.strokeStyle = enraged && v.id === 'A' ? '#ff8f86' : v.tail;
-  ctx.lineWidth = lineW;
+  ctx.lineWidth = inner;
   ctx.stroke();
   if (v.tailTip) {
-    const tipX = v.id === 'B' ? rx - 23 : rx - 26;
-    const tipY = v.id === 'B' ? ry - 5 : ry - 2;
     ctx.beginPath();
-    ctx.arc(tipX, tipY, thick ? 3.4 : 2.2, 0, TAU);
+    ctx.arc(tipX, tipY, thick ? 3.6 : 2.6, 0, TAU);
     ctx.fillStyle = v.tailTip;
     ctx.fill();
     ctx.strokeStyle = v.outline;
@@ -958,13 +954,15 @@ function drawBossTail(v, rx, ry, enraged) {
     ctx.save();
     ctx.strokeStyle = 'rgba(32, 38, 31, 0.28)';
     ctx.lineWidth = 1.2;
-    for (const [x, y] of [
-      [rx - 18, ry + 11],
-      [rx - 25, ry + 4],
-      [rx - 33, ry + 2],
+    for (const [f, side] of [
+      [0.35, 1],
+      [0.6, -1],
+      [0.85, 1],
     ]) {
+      const px = tailP.x + bx * CELL * 0.9 * f + nx * side * (inner * 0.5);
+      const py = tailP.y + by * CELL * 0.9 * f + ny * side * (inner * 0.5);
       ctx.beginPath();
-      ctx.arc(x, y, 2.2, 0.2, 2.5);
+      ctx.arc(px, py, 2.2, 0.2, 2.5);
       ctx.stroke();
     }
     ctx.restore();
@@ -1173,9 +1171,8 @@ function drawBossHead(v, hx, hy, enraged) {
   if (v.crown) drawBossCrown(hx, hy);
 }
 
-function drawBossMouse(v, hx, hy, rx, ry, enraged) {
-  drawBossTail(v, rx, ry, enraged);
-
+/** Туловище босса: круглая спинка, живот и задняя лапа. */
+function drawBossBody(v, rx, ry) {
   // Hind paw.
   ctx.beginPath();
   ctx.ellipse(rx - 2, ry + 12.8, 4.2, 2.4, 0, 0, TAU);
@@ -1209,55 +1206,100 @@ function drawBossMouse(v, hx, hy, rx, ry, enraged) {
   ctx.arc(rx - 1, ry + 2.5, 8.2, 0.25, 1.35);
   ctx.stroke();
   ctx.restore();
-
-  drawBossHead(v, hx, hy, enraged);
-
-  // Front paw.
-  ctx.beginPath();
-  ctx.ellipse(hx + 1, hy + 12.8, 4.2, 2.4, 0, 0, TAU);
-  ctx.fillStyle = v.paw;
-  ctx.fill();
-  ctx.strokeStyle = v.outline;
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
 }
 
-/** Босс: большая мышь на двух клетках. Голова смотрит по ходу движения. */
-function drawBoss(b) {
+/**
+ * Босс: большая мышь из трёх частей — голова, туловище и длинный хвост.
+ * Части ползут по клеткам друг за другом, как длинный кот: голова ведёт,
+ * туловище и хвост идут след в след. Поэтому босс не крутится на месте.
+ */
+function drawBoss(b, t) {
+  const cells = b.segments || [];
+  if (cells.length < 2) return;
   const k = Math.max(0, Math.min(1, b.acc / b.stepMs));
-  const headCx = (b.head.px + (b.head.x - b.head.px) * k + 0.5) * CELL;
-  const headCy = (b.head.py + (b.head.y - b.head.py) * k + 0.5) * CELL;
-  const tailCx = (b.tail.px + (b.tail.x - b.tail.px) * k + 0.5) * CELL;
-  const tailCy = (b.tail.py + (b.tail.y - b.tail.py) * k + 0.5) * CELL;
+  const at = (s) => ({
+    x: (s.px + (s.x - s.px) * k + 0.5) * CELL,
+    y: (s.py + (s.y - s.py) * k + 0.5) * CELL,
+  });
+  const headP = at(cells[0]);
+  const bodyP = at(cells[1]);
+  const tailP = at(cells[cells.length - 1]);
   const enraged = b.stepMs <= 600;
   const look = BOSS_LOOKS[b.kind] || BOSS_LOOKS.gray;
 
-  // Тень под мышью.
+  // Направление движения: от туловища к голове. Внутри шага оно
+  // поворачивает плавно, поэтому голова не дёргается.
+  let vx = headP.x - bodyP.x;
+  let vy = headP.y - bodyP.y;
+  const vlen = Math.hypot(vx, vy);
+  if (vlen > 0.001) {
+    vx /= vlen;
+    vy /= vlen;
+  } else {
+    vx = 1;
+    vy = 0;
+  }
+
+  // Тень под туловищем и головой.
   ctx.save();
-  ctx.fillStyle = 'rgba(12, 34, 28, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse((headCx + tailCx) / 2, (headCy + tailCy) / 2 + 8.5, 26, 4.2, 0, 0, TAU);
-  ctx.fill();
+  ctx.fillStyle = 'rgba(12, 34, 28, 0.26)';
+  for (const p of [bodyP, headP]) {
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 10, 16, 5, 0, 0, TAU);
+    ctx.fill();
+  }
   ctx.restore();
 
-  // Туловище в клетке хвоста, голова в клетке головы.
-  // При движении влево мышь отражается зеркалом, а не переворачивается:
-  // так она никогда не ползает вверх ногами. Зеркало и поворот
-  // плавно меняются за шаг, поэтому разворот выглядит как плавный переворот,
-  // а не рывок.
+  // Хвост рисуем первым, чтобы туловище закрыло его основание.
+  drawBossPathTail(look, bodyP, tailP, t, b.seed || 0, enraged);
+
+  // Шея соединяет туловище с головой, чтобы мышь была одним целым.
   ctx.save();
-  ctx.translate(tailCx, tailCy);
-  const dx = headCx - tailCx;
-  const dy = headCy - tailCy;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(bodyP.x, bodyP.y);
+  ctx.lineTo(headP.x, headP.y);
+  ctx.strokeStyle = look.outline;
+  ctx.lineWidth = 26;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(bodyP.x, bodyP.y);
+  ctx.lineTo(headP.x, headP.y);
+  ctx.strokeStyle = look.fur;
+  ctx.lineWidth = 21;
+  ctx.stroke();
+  ctx.restore();
+
+  // Туловище.
+  ctx.save();
+  ctx.translate(bodyP.x, bodyP.y);
+  drawBossBody(look, 0, 0);
+  ctx.restore();
+
+  // Голова смотрит по ходу движения и только отражается зеркалом,
+  // поэтому мышь никогда не ползает вверх ногами. Поворот и зеркало
+  // меняются плавно вместе с изгибом пути.
   const face = b.face === -1 ? -1 : 1;
   const prevFace = b.prevFace === -1 || b.prevFace === 1 ? b.prevFace : face;
   const turn = k * k * (3 - 2 * k);
   const flip = prevFace + (face - prevFace) * turn;
-  ctx.rotate(face === -1 ? Math.atan2(dy, -dx) : Math.atan2(dy, dx));
+  const angle = Math.abs(flip) > 0.001 ? Math.atan2(vy * flip, vx * flip) : Math.atan2(vy, vx);
+  ctx.save();
+  ctx.translate(headP.x, headP.y);
+  ctx.rotate(angle);
   ctx.scale(flip, 1);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  drawBossMouse(look, CELL, 0, 0, 0, enraged);
+  drawBossHead(look, 0, 0, enraged);
+
+  // Front paw.
+  ctx.beginPath();
+  ctx.ellipse(1, 12.8, 4.2, 2.4, 0, 0, TAU);
+  ctx.fillStyle = look.paw;
+  ctx.fill();
+  ctx.strokeStyle = look.outline;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
   ctx.restore();
 }
 

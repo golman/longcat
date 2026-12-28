@@ -71,8 +71,7 @@ export function snapshotRun(g) {
       ? {
           boss: {
             kind: g.boss.kind,
-            head: { x: g.boss.head.x, y: g.boss.head.y, px: g.boss.head.px, py: g.boss.head.py },
-            tail: { x: g.boss.tail.x, y: g.boss.tail.y, px: g.boss.tail.px, py: g.boss.tail.py },
+            segments: g.boss.segments.map((s) => ({ x: s.x, y: s.y, px: s.px, py: s.py })),
             dx: g.boss.dx,
             dy: g.boss.dy,
             face: g.boss.face,
@@ -170,39 +169,46 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
 
   const bossDir = (b) => isUnitDir({ x: b.dx, y: b.dy });
   const bossKind = BOSS_KINDS.some((b) => b.id === saved.boss?.kind) ? saved.boss.kind : BOSS_KINDS[0].id;
-  const boss =
-    mode === 'boss' && saved.boss && typeof saved.boss === 'object' && inBoard(saved.boss.head) && inBoard(saved.boss.tail)
-      ? {
-          kind: bossKind,
-          head: {
-            x: saved.boss.head.x,
-            y: saved.boss.head.y,
-            px: inBoard({ x: saved.boss.head.px, y: saved.boss.head.py })
-              ? saved.boss.head.px
-              : saved.boss.head.x,
-            py: inBoard({ x: saved.boss.head.px, y: saved.boss.head.py })
-              ? saved.boss.head.py
-              : saved.boss.head.y,
-          },
-          tail: {
-            x: saved.boss.tail.x,
-            y: saved.boss.tail.y,
-            px: inBoard({ x: saved.boss.tail.px, y: saved.boss.tail.py })
-              ? saved.boss.tail.px
-              : saved.boss.tail.x,
-            py: inBoard({ x: saved.boss.tail.px, y: saved.boss.tail.py })
-              ? saved.boss.tail.py
-              : saved.boss.tail.y,
-          },
-          dx: bossDir(saved.boss) ? saved.boss.dx : 0,
-          dy: bossDir(saved.boss) ? saved.boss.dy : 0,
-          face: saved.boss.face === -1 ? -1 : 1,
-          prevFace: saved.boss.prevFace === -1 ? -1 : 1,
-          stepMs: Math.min(3000, Math.max(100, cleanNumber(saved.boss.stepMs, 800))),
-          acc: cleanNumber(saved.boss.acc, 0, 3000),
-          seed: cleanNumber(saved.boss.seed, 0, 1),
-        }
-      : null;
+  let boss = null;
+  if (mode === 'boss' && saved.boss && typeof saved.boss === 'object') {
+    const raw = saved.boss;
+    let cells = Array.isArray(raw.segments) ? raw.segments.filter(inBoard) : [];
+    // Старое сохранение: босс из двух клеток. Хвост ставим третьей клеткой позади.
+    if (cells.length < 2 && inBoard(raw.head) && inBoard(raw.tail)) cells = [raw.head, raw.tail];
+    if (cells.length >= 2) {
+      cells = cells.slice(0, 3);
+      while (cells.length < 3) {
+        const prev = cells[cells.length - 2];
+        const last = cells[cells.length - 1];
+        cells.push({
+          x: Math.min(cols - 1, Math.max(0, last.x + (last.x - prev.x))),
+          y: Math.min(rows - 1, Math.max(0, last.y + (last.y - prev.y))),
+        });
+      }
+      const segments = cells.map((c, i) => {
+        const behind = i < cells.length - 1 ? cells[i + 1] : c;
+        const hasPrev = inBoard({ x: c.px, y: c.py });
+        return {
+          x: c.x,
+          y: c.y,
+          px: hasPrev ? c.px : behind.x,
+          py: hasPrev ? c.py : behind.y,
+        };
+      });
+      const dirOk = bossDir(raw);
+      boss = {
+        kind: bossKind,
+        segments,
+        dx: dirOk ? raw.dx : Math.sign(segments[0].x - segments[1].x),
+        dy: dirOk ? raw.dy : Math.sign(segments[0].y - segments[1].y),
+        face: raw.face === -1 ? -1 : 1,
+        prevFace: raw.prevFace === -1 ? -1 : 1,
+        stepMs: Math.min(3000, Math.max(100, cleanNumber(raw.stepMs, 800))),
+        acc: cleanNumber(raw.acc, 0, 3000),
+        seed: cleanNumber(raw.seed, 0, 1),
+      };
+    }
+  }
 
   const timeMax = modes[mode].time || 0;
   const interval = Math.min(BASE_INTERVAL, Math.max(MIN_INTERVAL, cleanNumber(saved.interval, BASE_INTERVAL)));

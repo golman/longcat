@@ -546,8 +546,7 @@ export function continueRun() {
   game.boss = saved.boss
     ? {
         kind: saved.boss.kind,
-        head: { ...saved.boss.head },
-        tail: { ...saved.boss.tail },
+        segments: saved.boss.segments.map((s) => ({ x: s.x, y: s.y, px: s.px, py: s.py })),
         dx: saved.boss.dx,
         dy: saved.boss.dy,
         face: saved.boss.face,
@@ -701,10 +700,7 @@ export function tick() {
     specialFood: game.specialFood,
   });
 
-  const bossHit =
-    Boolean(game.boss) &&
-    ((nx === game.boss.head.x && ny === game.boss.head.y) ||
-      (nx === game.boss.tail.x && ny === game.boss.tail.y));
+  const bossHit = Boolean(game.boss) && game.boss.segments.some((s) => nx === s.x && ny === s.y);
   const reason = bossHit
     ? 'obstacle'
     : collisionReason({
