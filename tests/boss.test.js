@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  BOSS_MIN_STEP_MS,
   BOSS_NEAR_DISTANCE,
   BOSS_RAGE_STEP_MULT,
   BOSS_SPEED_STEP_MS,
@@ -16,6 +15,7 @@ import {
   advanceBossWindup,
   bossDistance,
   bossSqueakDelay,
+  bossTarget,
   sanitizeSavedRun,
   spawnBoss,
   startBossRage,
@@ -32,7 +32,7 @@ function makeBoss(over = {}) {
     segments: [seg(8, 8), seg(7, 8), seg(6, 8)],
     dx: 1,
     dy: 0,
-    stepMs: 800,
+    stepMs: BOSS_TRAITS.gray.stepMs,
     acc: 0,
     windup: 0,
     rest: 0,
@@ -148,44 +148,76 @@ test('босс пищит чаще, когда он близко к коту', (
 
 test('перед ускорением босс замирает, злится и только потом делает рывок', () => {
   const boss = makeBoss();
+  const base = BOSS_TRAITS.gray.stepMs;
   const winding = startBossWindup(boss);
   assert.notEqual(winding, boss);
   assert.equal(winding.windup, BOSS_WINDUP_MS);
-  assert.equal(winding.stepMs, 800);
+  assert.equal(winding.stepMs, base);
   assert.equal(winding.acc, 0);
   // Повторный замах не начинается, пока идёт текущий.
   assert.equal(startBossWindup(winding), winding);
   const half = advanceBossWindup(winding, 300);
   assert.equal(half.windup, BOSS_WINDUP_MS - 300);
-  assert.equal(half.stepMs, 800);
+  assert.equal(half.stepMs, base);
   const done = advanceBossWindup(half, 500);
   assert.equal(done.windup, 0);
-  assert.equal(done.stepMs, 800 - BOSS_SPEED_STEP_MS);
+  assert.equal(done.stepMs, base - BOSS_SPEED_STEP_MS);
   assert.equal(done.acc, 0);
 });
 
 test('на минимальной скорости босс больше не замахивается', () => {
-  const boss = makeBoss({ stepMs: BOSS_MIN_STEP_MS });
+  const min = BOSS_TRAITS.gray.minStepMs;
+  const boss = makeBoss({ stepMs: min });
   assert.equal(startBossWindup(boss), boss);
   const fast = advanceBossWindup({ ...boss, windup: 100 }, 1000);
-  assert.equal(fast.stepMs, BOSS_MIN_STEP_MS);
+  assert.equal(fast.stepMs, min);
 });
 
 test('у каждого вида босса свой характер движения', () => {
+  assert.deepEqual(BOSS_TRAITS.gray, { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0 });
+  assert.deepEqual(BOSS_TRAITS.king, { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0 });
+  assert.deepEqual(BOSS_TRAITS.bully, { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85 });
+  assert.deepEqual(BOSS_TRAITS.night, { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130 });
+  assert.equal(BOSS_WINDUP_MS, 500);
   const king = BOSS_TRAITS.king;
   const gray = BOSS_TRAITS.gray;
   const night = BOSS_TRAITS.night;
   const bully = BOSS_TRAITS.bully;
-  // Король едет ровно и медленнее серого, а ускоряется меньше.
+  // Король стартует медленнее серого и едет без передышек.
   assert.ok(king.stepMs > gray.stepMs);
-  assert.ok(king.minStepMs > gray.minStepMs);
   assert.equal(king.restEvery, 0);
   // Ночной мыш быстрее серого, но часто замирает.
   assert.ok(night.stepMs < gray.stepMs);
   assert.ok(night.restEvery > 0 && night.restMs > 0);
-  // Хулиган делает серию быстрых шагов и отдыхает дольше ночного.
+  // Хулиган делает серию из трёх шагов и отдыхает меньше ночного.
   assert.ok(bully.restEvery > night.restEvery);
-  assert.ok(bully.restMs > night.restMs);
+  assert.ok(bully.restMs < night.restMs);
+});
+
+test('босс метит вперёд по ходу кота, чтобы встать на пути', () => {
+  const cat = [{ x: 5, y: 8 }];
+  assert.deepEqual(bossTarget(cat, { x: 1, y: 0 }, board), { x: 8, y: 8 });
+  assert.deepEqual(bossTarget(cat, { x: -1, y: 0 }, board), { x: 2, y: 8 });
+  // У края поля цель не выходит за поле.
+  assert.deepEqual(bossTarget([{ x: 1, y: 1 }], { x: -1, y: -1 }, board), { x: 0, y: 0 });
+  // Без направления босс метит в голову кота.
+  assert.deepEqual(bossTarget(cat, null, board), { x: 5, y: 8 });
+  assert.equal(bossTarget([], { x: 1, y: 0 }, board), null);
+  // Кот внизу идёт вправо: босс не поворачивает назад к голове, а идёт вперёд
+  // к месту на пути кота.
+  const ahead = stepBoss(makeBoss(), { ...board, segments: cat, direction: { x: 1, y: 0 } });
+  assert.equal(ahead.dx, 1);
+  assert.equal(ahead.dy, 0);
+  // Кот идёт вправо по соседней строке: босс сворачивает на его путь.
+  const across = stepBoss(makeBoss({ dx: 1, dy: 0 }), {
+    ...board,
+    segments: [{ x: 5, y: 9 }],
+    direction: { x: 1, y: 0 },
+  });
+  assert.deepEqual([across.segments[0].x, across.segments[0].y], [8, 9]);
+  // Старое поведение без направления: босс идёт к голове кота.
+  const old = stepBoss(makeBoss(), { ...board, segments: [{ x: 12, y: 11 }] });
+  assert.equal(old.dx, 1);
 });
 
 test('босс отдыхает после рывков по повадкам вида', () => {
@@ -223,15 +255,16 @@ test('в конце босс злится: глаза горят и шаг ст�
   assert.equal(raging.windup, BOSS_WINDUP_MS);
   // Повторно ярость не включается, пока идёт замах.
   assert.equal(startBossRage(raging), raging);
+  const base = BOSS_TRAITS.gray.stepMs;
   const enraged = advanceBossWindup(raging, BOSS_WINDUP_MS);
   assert.equal(enraged.rage, 2);
   assert.equal(enraged.windup, 0);
-  assert.equal(enraged.stepMs, Math.round(800 * BOSS_RAGE_STEP_MULT));
+  assert.equal(enraged.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
   // Ярость остаётся, а обычный замах потом уменьшает шаг на 100 мс.
   assert.equal(startBossRage(enraged), enraged);
   const after = advanceBossWindup(startBossWindup(enraged), BOSS_WINDUP_MS);
   assert.equal(after.rage, 2);
-  assert.equal(after.stepMs, Math.round(800 * BOSS_RAGE_STEP_MULT) - BOSS_SPEED_STEP_MS);
+  assert.equal(after.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT) - BOSS_SPEED_STEP_MS);
   // Быстрее предела вида шаг не становится.
   const king = makeBoss({ kind: 'king', stepMs: BOSS_TRAITS.king.minStepMs });
   const kingRage = advanceBossWindup(startBossRage(king), BOSS_WINDUP_MS);

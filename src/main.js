@@ -612,6 +612,7 @@ function frame(now) {
             cols: game.cols,
             rows: game.rows,
             segments: game.segments,
+            direction: game.direction,
             obstacles: game.obstacles,
             movers: game.movers,
             food: game.food,

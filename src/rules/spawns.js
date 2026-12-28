@@ -1,5 +1,6 @@
 import {
   BOSS_KINDS,
+  BOSS_INTERCEPT_CELLS,
   BOSS_NEAR_DISTANCE,
   BOSS_RAGE_STEP_MULT,
   BOSS_SPEED_STEP_MS,
@@ -586,15 +587,31 @@ export function spawnBoss({
   };
 }
 
+/**
+ * Куда метит босс: не в голову кота, а вперёд по его ходу, чтобы встать на пути.
+ * Если направления нет, метит в голову кота. Точка не выходит за края поля.
+ */
+export function bossTarget(segments = [], direction = null, { cols = Infinity, rows = Infinity } = {}) {
+  const head = segments[0];
+  if (!head) return null;
+  if (!direction || (!direction.x && !direction.y)) return head;
+  const x = head.x + direction.x * BOSS_INTERCEPT_CELLS;
+  const y = head.y + direction.y * BOSS_INTERCEPT_CELLS;
+  return {
+    x: Math.max(0, Math.min(cols - 1, x)),
+    y: Math.max(0, Math.min(rows - 1, y)),
+  };
+}
+
 export function stepBoss(
   boss,
-  { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null } = {},
+  { cols, rows, segments = [], direction = null, obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null } = {},
 ) {
   if (!boss || !Array.isArray(boss.segments) || boss.segments.length < 2) return boss;
   const head = boss.segments[0];
   const body = boss.segments[1];
   const tail = boss.segments[boss.segments.length - 1];
-  const target = segments[0];
+  const target = bossTarget(segments, direction, { cols, rows });
   const blocked = new Set();
   const mark = (p) => {
     if (p) blocked.add(p.y * cols + p.x);
@@ -628,21 +645,19 @@ export function stepBoss(
   if (valid.length === 0) return { ...boss, acc: 0 };
   const distAfter = (d) => (target ? Math.abs(target.x - head.x - d.x) + Math.abs(target.y - head.y - d.y) : 0);
   const distNow = target ? Math.abs(dx) + Math.abs(dy) : 0;
-  // Если можно, босс едет по прямой: поворот только когда прямо идти некуда
-  // или так он не приближается к коту.
-  const current = valid.find((d) => d.x === boss.dx && d.y === boss.dy);
-  let chosen = current && distAfter(current) <= distNow ? current : null;
-  if (!chosen) {
-    let bestDist = Infinity;
-    let bestDot = -Infinity;
-    for (const d of valid) {
-      const dist = distAfter(d);
-      const dot = dx * d.x + dy * d.y;
-      if (dist < bestDist || (dist === bestDist && dot > bestDot)) {
-        bestDist = dist;
-        bestDot = dot;
-        chosen = d;
-      }
+  // Босс идёт к цели кратчайшим путём, а при равных вариантах держит курс
+  // по прямой, если только это не отводит его от цели.
+  let chosen = null;
+  let bestDist = Infinity;
+  let bestRank = -Infinity;
+  for (const d of valid) {
+    const dist = distAfter(d);
+    const straight = d.x === boss.dx && d.y === boss.dy && dist <= distNow ? 1 : 0;
+    const rank = straight * 10000 + dx * d.x + dy * d.y;
+    if (dist < bestDist || (dist === bestDist && rank > bestRank)) {
+      bestDist = dist;
+      bestRank = rank;
+      chosen = d;
     }
   }
   // Считаем шаги: после рывка по повадкам вида босс может передохнуть.
