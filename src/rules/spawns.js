@@ -492,14 +492,14 @@ export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS) {
 }
 
 /**
- * Ярость в конце: когда до победы осталось мало рыбок, босс замирает,
- * злится (глаза горят) и после замаха начинает ехать быстрее.
+ * Ярость в конце: когда до победы осталось мало рыбок, босс сразу злится.
+ * Скорость растёт тут же, без замаха: иначе последние рыбки можно съесть
+ * быстрее, чем замах кончится, и ярость никто не увидит.
  */
-export function startBossRage(boss, windupMs = BOSS_WINDUP_MS) {
+export function startBossRage(boss, { rageMult = BOSS_RAGE_STEP_MULT, rageMinStepMs = BOSS_RAGE_MIN_STEP_MS } = {}) {
   if (!boss || boss.rage > 0) return boss;
-  // Ярость важнее обычного замаха: если он уже идёт, босс всё равно злится.
-  const windup = Math.max(boss.windup || 0, windupMs);
-  return { ...boss, windup, rage: 1, acc: 0 };
+  const stepMs = Math.max(rageMinStepMs, Math.round(boss.stepMs * rageMult));
+  return { ...boss, stepMs, windup: 0, rage: 2, acc: 0 };
 }
 
 /**

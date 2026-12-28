@@ -848,7 +848,7 @@ export function tick() {
       if (item) game.obstacles.push(item);
     }
     if (game.mode === 'boss' && game.boss && game.eaten >= BOSS_RAGE_AT) {
-      // Осталось три рыбки: босс впадает в ярость — глаза горят, шаг быстрее.
+      // Осталось три рыбки: босс сразу впадает в ярость — глаза горят, шаг быстрее.
       const raging = startBossRage(game.boss);
       if (raging !== game.boss) {
         soundBossAlarm();

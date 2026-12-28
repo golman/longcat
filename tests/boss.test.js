@@ -248,40 +248,38 @@ test('босс отдыхает после рывков по повадкам в
   }
 });
 
-test('в конце босс злится: глаза горят и шаг становится быстрее', () => {
+test('в конце босс злится сразу: глаза горят и шаг становится быстрее', () => {
   const boss = makeBoss();
+  const base = BOSS_TRAITS.gray.stepMs;
   const raging = startBossRage(boss);
   assert.notEqual(raging, boss);
-  assert.equal(raging.rage, 1);
-  assert.equal(raging.windup, BOSS_WINDUP_MS);
-  // Повторно ярость не включается, пока идёт замах.
+  assert.equal(raging.rage, 2);
+  assert.equal(raging.windup, 0);
+  assert.equal(raging.acc, 0);
+  assert.equal(raging.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
+  // Повторно ярость не включается.
   assert.equal(startBossRage(raging), raging);
-  const base = BOSS_TRAITS.gray.stepMs;
-  const enraged = advanceBossWindup(raging, BOSS_WINDUP_MS);
-  assert.equal(enraged.rage, 2);
-  assert.equal(enraged.windup, 0);
-  assert.equal(enraged.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
-  // Ярость остаётся, а обычный замах потом уменьшает шаг на 100 мс.
-  assert.equal(startBossRage(enraged), enraged);
-  const after = advanceBossWindup(startBossWindup(enraged), BOSS_WINDUP_MS);
-  assert.equal(after.rage, 2);
-  assert.equal(after.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT) - BOSS_SPEED_STEP_MS);
-  // Ярость видна и на пределе вида: там она уходит ниже обычного минимума.
+  // После ярости обычные замахи больше не нужны, когда шаг уже ниже предела вида.
   const slow = makeBoss({ stepMs: BOSS_TRAITS.gray.minStepMs });
-  const slowRage = advanceBossWindup(startBossRage(slow), BOSS_WINDUP_MS);
+  const slowRage = startBossRage(slow);
   assert.equal(slowRage.rage, 2);
   assert.equal(slowRage.stepMs, Math.round(BOSS_TRAITS.gray.minStepMs * BOSS_RAGE_STEP_MULT));
   assert.ok(slowRage.stepMs < BOSS_TRAITS.gray.minStepMs);
-  // После ярости обычные замахи больше не нужны: босс и так быстрее предела вида.
   assert.equal(startBossWindup(slowRage), slowRage);
-  // Ярость не включается, пока она уже активна, а начатый замах не отменяет её.
+  // Ярость отменяет начатый обычный замах, чтобы не стоять на месте.
   const winding = startBossWindup(makeBoss());
+  assert.ok(winding.windup > 0);
   const ragingNow = startBossRage(winding);
-  assert.equal(ragingNow.rage, 1);
-  assert.equal(ragingNow.windup, BOSS_WINDUP_MS);
+  assert.equal(ragingNow.rage, 2);
+  assert.equal(ragingNow.windup, 0);
+  assert.equal(ragingNow.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
+  // Сохранение старой ярости с замахом: после замаха скорость всё равно растёт.
+  const oldRage = advanceBossWindup({ ...boss, rage: 1, windup: 100 }, 100);
+  assert.equal(oldRage.rage, 2);
+  assert.equal(oldRage.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
   // Ниже общего пола скорости ярости шаг не падает.
   const tiny = makeBoss({ stepMs: 100 });
-  assert.equal(advanceBossWindup(startBossRage(tiny), BOSS_WINDUP_MS).stepMs, BOSS_RAGE_MIN_STEP_MS);
+  assert.equal(startBossRage(tiny).stepMs, BOSS_RAGE_MIN_STEP_MS);
 });
 
 test('старое сохранение босса из двух клеток превращается в три', () => {
