@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { sanitizeSavedRun, spawnBoss, stepBoss } from '../src/rules.js';
+import { BOSS_NEAR_DISTANCE, BOSS_SQUEAK_FAR_MS, BOSS_SQUEAK_NEAR_MS } from '../src/config.js';
+import { bossDistance, bossSqueakDelay, sanitizeSavedRun, spawnBoss, stepBoss } from '../src/rules.js';
 
 const board = { cols: 20, rows: 20 };
 
@@ -104,6 +105,19 @@ test('босс плавно поворачивает: на повороте го
       [8, 8],
     ],
   );
+});
+
+test('босс пищит чаще, когда он близко к коту', () => {
+  const boss = makeBoss();
+  assert.equal(bossDistance(boss, [{ x: 8, y: 8 }]), 0);
+  assert.equal(bossDistance(boss, [{ x: 5, y: 6 }]), 5);
+  assert.equal(bossDistance(boss, []), Infinity);
+  assert.equal(bossDistance(null, [{ x: 1, y: 1 }]), Infinity);
+  assert.equal(bossSqueakDelay(0), BOSS_SQUEAK_NEAR_MS);
+  assert.equal(bossSqueakDelay(BOSS_NEAR_DISTANCE), BOSS_SQUEAK_NEAR_MS);
+  assert.equal(bossSqueakDelay(BOSS_NEAR_DISTANCE + 1), BOSS_SQUEAK_FAR_MS);
+  assert.equal(bossSqueakDelay(Infinity), BOSS_SQUEAK_FAR_MS);
+  assert.equal(bossSqueakDelay(2, { near: 100, far: 500, nearDistance: 1 }), 500);
 });
 
 test('старое сохранение босса из двух клеток превращается в три', () => {

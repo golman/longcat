@@ -71,6 +71,7 @@ import {
 } from './storage.js';
 import {
   duckMusic,
+  soundBossAlarm,
   soundCoins,
   soundCrash,
   soundDaily,
@@ -431,6 +432,7 @@ export function resetRound() {
   game.obstacles = [];
   game.movers = [];
   game.boss = null;
+  game.bossSqueakAcc = 0;
   game.maze = null;
   game.mazePassed = false;
   game.level = 1;
@@ -590,6 +592,7 @@ export function continueRun() {
   game.floaters = [];
   game.eatFlash = 0;
   game.hitFlash = 0;
+  game.bossSqueakAcc = 0;
   game.swipeStart = null;
   canvasWrap.classList.remove('is-shaking');
   game.state = 'running';
@@ -815,7 +818,11 @@ export function tick() {
     }
     growWorld();
     if (game.mode === 'boss' && game.boss && game.eaten > 0 && game.eaten % 3 === 0) {
-      game.boss.stepMs = Math.max(400, game.boss.stepMs - 100);
+      const faster = Math.max(400, game.boss.stepMs - 100);
+      if (faster < game.boss.stepMs) {
+        game.boss.stepMs = faster;
+        soundBossAlarm();
+      }
       const item = spawnObstacle({
         cols: game.cols,
         rows: game.rows,

@@ -8,6 +8,7 @@ import './style.css';
    ============================================================ */
 
 import {
+  BOSS_NEAR_DISTANCE,
   CHARACTERS,
   DIRS,
   FIELDS,
@@ -16,6 +17,8 @@ import {
   SHOP_ITEMS,
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';import { createRng } from './rng.js';import { joystickDirection, swipeDirection } from './touch.js';import { updateTimerUI, updateUI, uiHooks } from './ui.js';import {
+  bossDistance,
+  bossSqueakDelay,
   hasBow,
   nextStreak,
   pickDailyTask,
@@ -73,6 +76,7 @@ import {
 import {
   getAudioCtx,
   isSoundOn,
+  soundBossSqueak,
   setMusicOn,
   setRunningCheck,
   setSoundOn,
@@ -608,6 +612,13 @@ function frame(now) {
         });
         // Остаток времени переносим на следующий шаг, чтобы скорость не плавала.
         game.boss.acc = Math.min(game.boss.stepMs, Math.max(0, carry));
+      }
+      // Босс пищит: редко вдалеке и чаще, когда подбирается к коту.
+      const distance = bossDistance(game.boss, game.segments);
+      game.bossSqueakAcc += dt * 1000;
+      if (game.bossSqueakAcc >= bossSqueakDelay(distance)) {
+        game.bossSqueakAcc = 0;
+        soundBossSqueak(distance <= BOSS_NEAR_DISTANCE);
       }
     }
   }

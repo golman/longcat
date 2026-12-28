@@ -9,7 +9,7 @@ export { coinsForRun, hasGoldenLure, goldenLifetime, goldenSpawnRules } from './
 
 /* ---------- Столкновения ---------- */
 export { eatsAt, collisionReason } from './rules/collisions.js';
-export { freeCells, reachableCells, isReachable, pickFreeCell, pickSpawnCell, placeObstacles, obstacleTarget, spawnObstacle, placeMaze, openGate, passedGate, removeMazeWalls, moverCountTarget, spawnMover, stepMover, spawnBoss, stepBoss, bossCells } from './rules/spawns.js';
+export { freeCells, reachableCells, isReachable, pickFreeCell, pickSpawnCell, placeObstacles, obstacleTarget, spawnObstacle, placeMaze, openGate, passedGate, removeMazeWalls, moverCountTarget, spawnMover, stepMover, spawnBoss, stepBoss, bossCells, bossDistance, bossSqueakDelay } from './rules/spawns.js';
 
 /* ---------- Спавн предметов и вещей ---------- */
 

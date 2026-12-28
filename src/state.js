@@ -54,6 +54,7 @@ export const game = {
 
   // Босс (режим «Босс»): крупная движущаяся помеха.
   boss: null,
+  bossSqueakAcc: 0,
 
   // Змейка и предметы
   segments: [],

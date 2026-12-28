@@ -230,6 +230,11 @@ export const BOSS_KINDS = [
   { id: 'night', name: 'Ночной мыш' },
 ];
 
+// Звуки босса: писк чаще и громче, когда босс близко к коту.
+export const BOSS_NEAR_DISTANCE = 5;
+export const BOSS_SQUEAK_FAR_MS = 3200;
+export const BOSS_SQUEAK_NEAR_MS = 1400;
+
 export const COLORS = {
   ink: '#20261f',
   inkSoft: '#5b6057',

@@ -1,5 +1,8 @@
 import {
   BOSS_KINDS,
+  BOSS_NEAR_DISTANCE,
+  BOSS_SQUEAK_FAR_MS,
+  BOSS_SQUEAK_NEAR_MS,
   MOVER_MIN_EATEN,
   MOVER_SPAWN_GAP,
   MOVER_STEP_MS,
@@ -451,6 +454,23 @@ const BOSS_DIRS = [
   { x: 0, y: 1 },
   { x: 0, y: -1 },
 ];
+
+/** Расстояние от головы босса до головы кота в клетках. */
+export function bossDistance(boss, segments = []) {
+  const head = Array.isArray(boss?.segments) ? boss.segments[0] : boss?.head;
+  const cat = segments[0];
+  if (!head || !cat) return Infinity;
+  return Math.abs(head.x - cat.x) + Math.abs(head.y - cat.y);
+}
+
+/** Пауза между писками босса: рядом с котом он пищит чаще. */
+export function bossSqueakDelay(
+  distance,
+  { near = BOSS_SQUEAK_NEAR_MS, far = BOSS_SQUEAK_FAR_MS, nearDistance = BOSS_NEAR_DISTANCE } = {},
+) {
+  if (!Number.isFinite(distance)) return far;
+  return distance <= nearDistance ? near : far;
+}
 
 export function spawnBoss({
   cols,

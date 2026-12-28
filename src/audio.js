@@ -348,6 +348,23 @@ export function soundRecord() {
   tone(1568, 0.42, 0.4, { type: 'sine', volume: 0.04 });
 }
 
+// --- Звуки босса: писк мыши и сигнал ускорения ---
+
+/** Короткий писк босса-мыши. Близко к коту — громче. */
+export function soundBossSqueak(near = false) {
+  const volume = near ? 0.055 : 0.028;
+  tone(1480, 0, 0.07, { endFreq: 2050, type: 'sine', volume });
+  tone(1850, 0.075, 0.09, { endFreq: 1420, type: 'sine', volume: volume * 0.85 });
+}
+
+/** Тревожный сигнал: босс стал быстрее. */
+export function soundBossAlarm() {
+  vibrate([14, 26, 14]);
+  tone(392, 0, 0.11, { endFreq: 330, type: 'triangle', volume: 0.055 });
+  tone(330, 0.12, 0.16, { endFreq: 262, type: 'triangle', volume: 0.05 });
+  tone(523, 0.28, 0.14, { type: 'triangle', volume: 0.022 });
+}
+
 // Алиасы для совместимости с возможными именами.
 export const soundCoin = soundCoins;
 export const soundNewRecord = soundRecord;
