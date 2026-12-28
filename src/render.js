@@ -1242,17 +1242,19 @@ function drawBoss(b) {
 
   // Туловище в клетке хвоста, голова в клетке головы.
   // При движении влево мышь отражается зеркалом, а не переворачивается:
-  // так она никогда не ползает вверх ногами.
+  // так она никогда не ползает вверх ногами. Зеркало и поворот
+  // плавно меняются за шаг, поэтому разворот выглядит как плавный переворот,
+  // а не рывок.
   ctx.save();
   ctx.translate(tailCx, tailCy);
   const dx = headCx - tailCx;
   const dy = headCy - tailCy;
-  if (dx < -0.001) {
-    ctx.rotate(Math.atan2(dy, -dx));
-    ctx.scale(-1, 1);
-  } else {
-    ctx.rotate(Math.atan2(dy, dx));
-  }
+  const face = b.face === -1 ? -1 : 1;
+  const prevFace = b.prevFace === -1 || b.prevFace === 1 ? b.prevFace : face;
+  const turn = k * k * (3 - 2 * k);
+  const flip = prevFace + (face - prevFace) * turn;
+  ctx.rotate(face === -1 ? Math.atan2(dy, -dx) : Math.atan2(dy, dx));
+  ctx.scale(flip, 1);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   drawBossMouse(look, CELL, 0, 0, 0, enraged);

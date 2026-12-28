@@ -593,6 +593,8 @@ function frame(now) {
     if (game.boss) {
       game.boss.acc += dt * 1000;
       if (game.boss.acc >= game.boss.stepMs) {
+        const step = game.boss.stepMs;
+        const carry = game.boss.acc - step;
         game.boss = stepBoss(game.boss, {
           cols: game.cols,
           rows: game.rows,
@@ -604,6 +606,8 @@ function frame(now) {
           specialFood: game.specialFood,
           random: game.rng,
         });
+        // Остаток времени переносим на следующий шаг, чтобы скорость не плавала.
+        game.boss.acc = Math.min(game.boss.stepMs, Math.max(0, carry));
       }
     }
   }

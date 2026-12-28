@@ -550,6 +550,8 @@ export function continueRun() {
         tail: { ...saved.boss.tail },
         dx: saved.boss.dx,
         dy: saved.boss.dy,
+        face: saved.boss.face,
+        prevFace: saved.boss.prevFace,
         stepMs: saved.boss.stepMs,
         acc: saved.boss.acc,
         seed: saved.boss.seed,

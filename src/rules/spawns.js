@@ -487,9 +487,9 @@ export function spawnBoss({
   );
   if (tailCandidates.length === 0) return null;
   const tailCell = tailCandidates[Math.min(tailCandidates.length - 1, Math.floor(random() * tailCandidates.length))];
-  const dir = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }][
-    Math.min(3, Math.floor(random() * 4))
-  ];
+  // Босс смотрит и едет от хвоста к голове.
+  const dir = { x: Math.sign(headCell.x - tailCell.x), y: Math.sign(headCell.y - tailCell.y) };
+  const face = dir.x !== 0 ? dir.x : 1;
   const kind = BOSS_KINDS[Math.min(BOSS_KINDS.length - 1, Math.max(0, Math.floor(random() * BOSS_KINDS.length)))].id;
   return {
     kind,
@@ -497,6 +497,8 @@ export function spawnBoss({
     tail: { x: tailCell.x, y: tailCell.y, px: tailCell.x, py: tailCell.y },
     dx: dir.x,
     dy: dir.y,
+    face,
+    prevFace: face,
     stepMs: 800,
     acc: 0,
     seed: random(),
@@ -519,8 +521,15 @@ export function stepBoss(
   mark(food);
   mark(goldenFish);
   mark(specialFood);
-  // хвост босса освобождается на этом шаге — не блокируем его.
-  const can = (x, y) => x >= 0 && x < cols && y >= 0 && y < rows && !blocked.has(y * cols + x);
+  // Свой хвост не блокируем для других, но и не въезжаем в него:
+  // разворот на месте выглядит как рывок.
+  const can = (x, y) =>
+    x >= 0 &&
+    x < cols &&
+    y >= 0 &&
+    y < rows &&
+    !blocked.has(y * cols + x) &&
+    !(boss.tail && x === boss.tail.x && y === boss.tail.y);
   const dx = target ? target.x - boss.head.x : 0;
   const dy = target ? target.y - boss.head.y : 0;
   const dirs = [];
@@ -535,21 +544,40 @@ export function stepBoss(
   for (const d of all) {
     if (!dirs.some((dd) => dd.x === d.x && dd.y === d.y)) dirs.push(d);
   }
-  let chosen = null;
-  for (const d of dirs) {
-    const nx = boss.head.x + d.x;
-    const ny = boss.head.y + d.y;
-    if (!can(nx, ny)) continue;
-    chosen = d;
-    break;
+  const valid = dirs.filter((d) => can(boss.head.x + d.x, boss.head.y + d.y));
+  const keepFace = boss.face === -1 ? -1 : 1;
+  if (valid.length === 0) return { ...boss, acc: 0, face: keepFace, prevFace: keepFace };
+  const distAfter = (d) =>
+    target ? Math.abs(target.x - boss.head.x - d.x) + Math.abs(target.y - boss.head.y - d.y) : 0;
+  const distNow = target ? Math.abs(dx) + Math.abs(dy) : 0;
+  // Если можно, босс едет по прямой: поворот только когда прямо идти некуда
+  // или так он не приближается к коту.
+  const current = valid.find((d) => d.x === boss.dx && d.y === boss.dy);
+  let chosen = current && distAfter(current) <= distNow ? current : null;
+  if (!chosen) {
+    let bestDist = Infinity;
+    let bestDot = -Infinity;
+    for (const d of valid) {
+      const dist = distAfter(d);
+      const dot = dx * d.x + dy * d.y;
+      if (dist < bestDist || (dist === bestDist && dot > bestDot)) {
+        bestDist = dist;
+        bestDot = dot;
+        chosen = d;
+      }
+    }
   }
-  if (!chosen) return { ...boss, acc: 0 };
+  let face = keepFace;
+  if (chosen.x !== 0) face = Math.sign(chosen.x);
+  else if (target && dx !== 0) face = Math.sign(dx);
   return {
     ...boss,
     head: { x: boss.head.x + chosen.x, y: boss.head.y + chosen.y, px: boss.head.x, py: boss.head.y },
     tail: { x: boss.head.x, y: boss.head.y, px: boss.tail.x, py: boss.tail.y },
     dx: chosen.x,
     dy: chosen.y,
+    face,
+    prevFace: keepFace,
     acc: 0,
   };
 }
