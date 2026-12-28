@@ -22,6 +22,7 @@ import {
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';import { updateDailyUI, updateUI } from './ui.js';import {
   addRunToHistory,
+  bossWinBonus,
   coinsForRun,
   collisionReason,
   comboAfterFish,
@@ -73,6 +74,7 @@ import {
 import {
   duckMusic,
   soundBossAlarm,
+  soundBossWin,
   soundCoins,
   soundCrash,
   soundDaily,
@@ -643,7 +645,8 @@ export function endRun(reason) {
   game.swipeStart = null;
 
   if (won) {
-    soundWin();
+    if (game.mode === 'boss') soundBossWin();
+    else soundWin();
   } else if (timeUp) {
     soundTimeUp();
   } else {
@@ -658,8 +661,8 @@ export function endRun(reason) {
     soundCrash();
   }
 
-  // Награда монетами за забег.
-  game.coins += coinsForRun(game.score);
+  // Награда монетами за забег. За победу над боссом — отдельный бонус.
+  game.coins += coinsForRun(game.score) + bossWinBonus(game.mode, won);
   saveCoins(game.coins);
   updateUI();
   soundCoins();

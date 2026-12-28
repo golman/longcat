@@ -239,6 +239,8 @@ export const BOSS_SQUEAK_NEAR_MS = 1400;
 export const BOSS_SPEED_STEP_MS = 100;
 export const BOSS_MIN_STEP_MS = 400;
 export const BOSS_WINDUP_MS = 700;
+// Бонус монет за победу над боссом.
+export const BOSS_WIN_COINS = 150;
 
 export const COLORS = {
   ink: '#20261f',

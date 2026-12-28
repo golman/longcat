@@ -5,7 +5,7 @@
 
 
 /* ---------- Монеты и золотая приманка ---------- */
-export { coinsForRun, hasGoldenLure, goldenLifetime, goldenSpawnRules } from './rules/coins.js';
+export { coinsForRun, bossWinBonus, hasGoldenLure, goldenLifetime, goldenSpawnRules } from './rules/coins.js';
 
 /* ---------- Столкновения ---------- */
 export { eatsAt, collisionReason } from './rules/collisions.js';

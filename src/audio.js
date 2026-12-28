@@ -348,7 +348,7 @@ export function soundRecord() {
   tone(1568, 0.42, 0.4, { type: 'sine', volume: 0.04 });
 }
 
-// --- Звуки босса: писк мыши и сигнал ускорения ---
+// --- Звуки босса: писк мыши, сигнал ускорения и победа ---
 
 /** Короткий писк босса-мыши. Близко к коту — громче. */
 export function soundBossSqueak(near = false) {
@@ -363,6 +363,18 @@ export function soundBossAlarm() {
   tone(392, 0, 0.11, { endFreq: 330, type: 'triangle', volume: 0.055 });
   tone(330, 0.12, 0.16, { endFreq: 262, type: 'triangle', volume: 0.05 });
   tone(523, 0.28, 0.14, { type: 'triangle', volume: 0.022 });
+}
+
+/** Победная мелодия за победу над боссом. */
+export function soundBossWin() {
+  vibrate([30, 40, 90]);
+  [392, 523, 659, 784].forEach((freq, index) => {
+    tone(freq, index * 0.1, 0.16, { type: 'triangle', volume: 0.05 });
+  });
+  [659, 784, 1047].forEach((freq, index) => {
+    tone(freq, 0.42 + index * 0.02, 0.42, { type: 'sine', volume: 0.04 });
+  });
+  tone(1568, 0.6, 0.36, { type: 'sine', volume: 0.035 });
 }
 
 // Алиасы для совместимости с возможными именами.

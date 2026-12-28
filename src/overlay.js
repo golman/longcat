@@ -2,7 +2,7 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { BOSS_KINDS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { BOSS_KINDS, BOSS_WIN_COINS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
 import { getSummary } from './telemetry.js';
 import {
   getMasterVolume,
@@ -243,7 +243,7 @@ export function overlayTemplate(g, type, data = {}) {
       return `
       <div class="overlay-kicker">${PAW_SVG}Победа!</div>
       <h2 class="overlay-title" id="overlayTitle">Босс побеждён!</h2>
-      <p class="overlay-text">Ты победил босса «${escapeHtml(boss.name)}»: съел 13 рыбок и ушёл от погони.</p>
+      <p class="overlay-text">Ты победил босса «${escapeHtml(boss.name)}»: съел 13 рыбок, ушёл от погони и получил +${BOSS_WIN_COINS} монет.</p>
       ${chips}
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
