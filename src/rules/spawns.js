@@ -1,8 +1,11 @@
 import {
   BOSS_KINDS,
+  BOSS_MIN_STEP_MS,
   BOSS_NEAR_DISTANCE,
+  BOSS_SPEED_STEP_MS,
   BOSS_SQUEAK_FAR_MS,
   BOSS_SQUEAK_NEAR_MS,
+  BOSS_WINDUP_MS,
   MOVER_MIN_EATEN,
   MOVER_SPAWN_GAP,
   MOVER_STEP_MS,
@@ -472,6 +475,27 @@ export function bossSqueakDelay(
   return distance <= nearDistance ? near : far;
 }
 
+/**
+ * «Замах» перед ускорением: босс замирает и злится, потом делает рывок.
+ * Возвращает тот же объект, если ждать уже начал или быстрее ехать некуда.
+ */
+export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS, minStepMs = BOSS_MIN_STEP_MS) {
+  if (!boss || boss.windup > 0 || boss.stepMs <= minStepMs) return boss;
+  return { ...boss, windup: windupMs, acc: 0 };
+}
+
+/** Отсчитывает замах, а по его окончании ускоряет босса на один шаг. */
+export function advanceBossWindup(
+  boss,
+  dtMs,
+  { minStepMs = BOSS_MIN_STEP_MS, speedStepMs = BOSS_SPEED_STEP_MS } = {},
+) {
+  if (!boss || !(boss.windup > 0)) return boss;
+  const left = Math.max(0, boss.windup - Math.max(0, dtMs));
+  if (left > 0) return { ...boss, windup: left };
+  return { ...boss, windup: 0, stepMs: Math.max(minStepMs, boss.stepMs - speedStepMs), acc: 0 };
+}
+
 export function spawnBoss({
   cols,
   rows,
@@ -533,6 +557,7 @@ export function spawnBoss({
     dy: dir.y,
     stepMs: 800,
     acc: 0,
+    windup: 0,
     seed: random(),
   };
 }

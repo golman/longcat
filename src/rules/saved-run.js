@@ -76,6 +76,7 @@ export function snapshotRun(g) {
             dy: g.boss.dy,
             stepMs: g.boss.stepMs,
             acc: g.boss.acc,
+            windup: cleanNumber(g.boss.windup, 0, 3000),
             seed: cleanNumber(g.boss.seed, 0, 1),
           },
         }
@@ -201,6 +202,7 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
         dy: dirOk ? raw.dy : Math.sign(segments[0].y - segments[1].y),
         stepMs: Math.min(3000, Math.max(100, cleanNumber(raw.stepMs, 800))),
         acc: cleanNumber(raw.acc, 0, 3000),
+        windup: cleanNumber(raw.windup, 0, 3000),
         seed: cleanNumber(raw.seed, 0, 1),
       };
     }

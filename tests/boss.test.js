@@ -1,8 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BOSS_NEAR_DISTANCE, BOSS_SQUEAK_FAR_MS, BOSS_SQUEAK_NEAR_MS } from '../src/config.js';
-import { bossDistance, bossSqueakDelay, sanitizeSavedRun, spawnBoss, stepBoss } from '../src/rules.js';
+import {
+  BOSS_MIN_STEP_MS,
+  BOSS_NEAR_DISTANCE,
+  BOSS_SPEED_STEP_MS,
+  BOSS_SQUEAK_FAR_MS,
+  BOSS_SQUEAK_NEAR_MS,
+  BOSS_WINDUP_MS,
+} from '../src/config.js';
+import {
+  advanceBossWindup,
+  bossDistance,
+  bossSqueakDelay,
+  sanitizeSavedRun,
+  spawnBoss,
+  startBossWindup,
+  stepBoss,
+} from '../src/rules.js';
 
 const board = { cols: 20, rows: 20 };
 
@@ -15,6 +30,7 @@ function makeBoss(over = {}) {
     dy: 0,
     stepMs: 800,
     acc: 0,
+    windup: 0,
     seed: 0.5,
     ...over,
   };
@@ -120,6 +136,31 @@ test('босс пищит чаще, когда он близко к коту', (
   assert.equal(bossSqueakDelay(2, { near: 100, far: 500, nearDistance: 1 }), 500);
 });
 
+test('перед ускорением босс замирает, злится и только потом делает рывок', () => {
+  const boss = makeBoss();
+  const winding = startBossWindup(boss);
+  assert.notEqual(winding, boss);
+  assert.equal(winding.windup, BOSS_WINDUP_MS);
+  assert.equal(winding.stepMs, 800);
+  assert.equal(winding.acc, 0);
+  // Повторный замах не начинается, пока идёт текущий.
+  assert.equal(startBossWindup(winding), winding);
+  const half = advanceBossWindup(winding, 300);
+  assert.equal(half.windup, BOSS_WINDUP_MS - 300);
+  assert.equal(half.stepMs, 800);
+  const done = advanceBossWindup(half, 500);
+  assert.equal(done.windup, 0);
+  assert.equal(done.stepMs, 800 - BOSS_SPEED_STEP_MS);
+  assert.equal(done.acc, 0);
+});
+
+test('на минимальной скорости босс больше не замахивается', () => {
+  const boss = makeBoss({ stepMs: BOSS_MIN_STEP_MS });
+  assert.equal(startBossWindup(boss), boss);
+  const fast = advanceBossWindup({ ...boss, windup: 100 }, 1000);
+  assert.equal(fast.stepMs, BOSS_MIN_STEP_MS);
+});
+
 test('старое сохранение босса из двух клеток превращается в три', () => {
   const saved = {
     mode: 'boss',
@@ -175,4 +216,8 @@ test('старое сохранение босса из двух клеток п
       [6, 8],
     ],
   );
+  // Замах сохраняется, а мусор в нём чистится.
+  assert.equal(restored.boss.windup, 0);
+  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 250 } }).boss.windup, 250);
+  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 'много' } }).boss.windup, 0);
 });

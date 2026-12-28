@@ -49,6 +49,7 @@ import { applyFieldSpec, game } from './state.js';import { updateDailyUI, update
   pickSpawnCell,
   shieldEscape,
   spawnBoss,
+  startBossWindup,
   snapshotRun,
   spawnMover,
   spawnObstacle,
@@ -553,6 +554,7 @@ export function continueRun() {
         dy: saved.boss.dy,
         stepMs: saved.boss.stepMs,
         acc: saved.boss.acc,
+        windup: saved.boss.windup,
         seed: saved.boss.seed,
       }
     : null;
@@ -818,11 +820,10 @@ export function tick() {
     }
     growWorld();
     if (game.mode === 'boss' && game.boss && game.eaten > 0 && game.eaten % 3 === 0) {
-      const faster = Math.max(400, game.boss.stepMs - 100);
-      if (faster < game.boss.stepMs) {
-        game.boss.stepMs = faster;
-        soundBossAlarm();
-      }
+      // Перед рывком босс замирает и злится, а скорость растёт после замаха.
+      const nextBoss = startBossWindup(game.boss);
+      if (nextBoss !== game.boss) soundBossAlarm();
+      game.boss = nextBoss;
       const item = spawnObstacle({
         cols: game.cols,
         rows: game.rows,

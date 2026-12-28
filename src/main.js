@@ -17,6 +17,7 @@ import {
   SHOP_ITEMS,
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';import { createRng } from './rng.js';import { joystickDirection, swipeDirection } from './touch.js';import { updateTimerUI, updateUI, uiHooks } from './ui.js';import {
+  advanceBossWindup,
   bossDistance,
   bossSqueakDelay,
   hasBow,
@@ -595,23 +596,28 @@ function frame(now) {
 
     // Босс преследует кота в режиме «Босс».
     if (game.boss) {
-      game.boss.acc += dt * 1000;
-      if (game.boss.acc >= game.boss.stepMs) {
-        const step = game.boss.stepMs;
-        const carry = game.boss.acc - step;
-        game.boss = stepBoss(game.boss, {
-          cols: game.cols,
-          rows: game.rows,
-          segments: game.segments,
-          obstacles: game.obstacles,
-          movers: game.movers,
-          food: game.food,
-          goldenFish: game.goldenFish,
-          specialFood: game.specialFood,
-          random: game.rng,
-        });
-        // Остаток времени переносим на следующий шаг, чтобы скорость не плавала.
-        game.boss.acc = Math.min(game.boss.stepMs, Math.max(0, carry));
+      if (game.boss.windup > 0) {
+        // Замах: босс замер и злится, шаг не идёт.
+        game.boss = advanceBossWindup(game.boss, dt * 1000);
+      } else {
+        game.boss.acc += dt * 1000;
+        if (game.boss.acc >= game.boss.stepMs) {
+          const step = game.boss.stepMs;
+          const carry = game.boss.acc - step;
+          game.boss = stepBoss(game.boss, {
+            cols: game.cols,
+            rows: game.rows,
+            segments: game.segments,
+            obstacles: game.obstacles,
+            movers: game.movers,
+            food: game.food,
+            goldenFish: game.goldenFish,
+            specialFood: game.specialFood,
+            random: game.rng,
+          });
+          // Остаток времени переносим на следующий шаг, чтобы скорость не плавала.
+          game.boss.acc = Math.min(game.boss.stepMs, Math.max(0, carry));
+        }
       }
       // Босс пищит: редко вдалеке и чаще, когда подбирается к коту.
       const distance = bossDistance(game.boss, game.segments);

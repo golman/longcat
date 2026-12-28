@@ -1218,7 +1218,15 @@ function drawBoss(b, t) {
   const headP = at(cells[0]);
   const bodyP = at(cells[1]);
   const tailP = at(cells[cells.length - 1]);
-  const enraged = b.stepMs <= 600;
+  // Замах перед рывком: босс замирает, злится (красные глаза) и дрожит.
+  const winding = b.windup > 0;
+  if (winding) {
+    const shake = Math.sin(t * 46) * 1.6;
+    headP.x += shake;
+    bodyP.x += shake;
+    tailP.x += shake;
+  }
+  const enraged = winding || b.stepMs <= 600;
   const look = BOSS_LOOKS[b.kind] || BOSS_LOOKS.gray;
 
   // Направление движения: от туловища к голове. Внутри шага оно

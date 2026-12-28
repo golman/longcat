@@ -234,6 +234,11 @@ export const BOSS_KINDS = [
 export const BOSS_NEAR_DISTANCE = 5;
 export const BOSS_SQUEAK_FAR_MS = 3200;
 export const BOSS_SQUEAK_NEAR_MS = 1400;
+// Разгон босса: шаг сокращается на 100 мс, но не меньше 400 мс.
+// Перед рывком босс замирает на 700 мс и злится.
+export const BOSS_SPEED_STEP_MS = 100;
+export const BOSS_MIN_STEP_MS = 400;
+export const BOSS_WINDUP_MS = 700;
 
 export const COLORS = {
   ink: '#20261f',
