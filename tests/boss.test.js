@@ -12,8 +12,6 @@ function makeBoss(over = {}) {
     segments: [seg(8, 8), seg(7, 8), seg(6, 8)],
     dx: 1,
     dy: 0,
-    face: 1,
-    prevFace: 1,
     stepMs: 800,
     acc: 0,
     seed: 0.5,
@@ -81,18 +79,31 @@ test('босс едет по прямой, а не петляет на кажд�
   );
 });
 
-test('босс меняет зеркало плавно и помнит прошлый поворот', () => {
+test('босс плавно поворачивает: на повороте голова ведёт, части тянутся следом', () => {
   let boss = makeBoss();
   const cat = [{ x: 1, y: 9 }];
   boss = stepBoss(boss, { ...board, segments: cat });
   assert.equal(boss.dx, 0);
   assert.equal(boss.dy, 1);
-  assert.equal(boss.face, 1);
+  assert.deepEqual(
+    boss.segments.map((s) => [s.x, s.y]),
+    [
+      [8, 9],
+      [8, 8],
+      [7, 8],
+    ],
+  );
   const next = stepBoss(boss, { ...board, segments: cat });
   assert.equal(next.dx, -1);
   assert.equal(next.dy, 0);
-  assert.equal(next.face, -1);
-  assert.equal(next.prevFace, 1);
+  assert.deepEqual(
+    next.segments.map((s) => [s.x, s.y]),
+    [
+      [7, 9],
+      [8, 9],
+      [8, 8],
+    ],
+  );
 });
 
 test('старое сохранение босса из двух клеток превращается в три', () => {

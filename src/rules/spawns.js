@@ -502,7 +502,6 @@ export function spawnBoss({
   const { headCell, dir } = pickFrom(inner.length > 0 ? inner : pairs, random);
   const cell = (x, y) => ({ x, y, px: x, py: y });
   const kind = BOSS_KINDS[Math.min(BOSS_KINDS.length - 1, Math.max(0, Math.floor(random() * BOSS_KINDS.length)))].id;
-  const face = dir.x !== 0 ? dir.x : 1;
   return {
     kind,
     segments: [
@@ -512,8 +511,6 @@ export function spawnBoss({
     ],
     dx: dir.x,
     dy: dir.y,
-    face,
-    prevFace: face,
     stepMs: 800,
     acc: 0,
     seed: random(),
@@ -559,8 +556,7 @@ export function stepBoss(
     if (!dirs.some((dd) => dd.x === d.x && dd.y === d.y)) dirs.push(d);
   }
   const valid = dirs.filter((d) => can(head.x + d.x, head.y + d.y));
-  const keepFace = boss.face === -1 ? -1 : 1;
-  if (valid.length === 0) return { ...boss, acc: 0, face: keepFace, prevFace: keepFace };
+  if (valid.length === 0) return { ...boss, acc: 0 };
   const distAfter = (d) => (target ? Math.abs(target.x - head.x - d.x) + Math.abs(target.y - head.y - d.y) : 0);
   const distNow = target ? Math.abs(dx) + Math.abs(dy) : 0;
   // Если можно, босс едет по прямой: поворот только когда прямо идти некуда
@@ -580,7 +576,6 @@ export function stepBoss(
       }
     }
   }
-  const face = chosen.x !== 0 ? Math.sign(chosen.x) : keepFace;
   return {
     ...boss,
     segments: [
@@ -590,8 +585,6 @@ export function stepBoss(
     ],
     dx: chosen.x,
     dy: chosen.y,
-    face,
-    prevFace: keepFace,
     acc: 0,
   };
 }

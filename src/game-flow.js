@@ -549,8 +549,6 @@ export function continueRun() {
         segments: saved.boss.segments.map((s) => ({ x: s.x, y: s.y, px: s.px, py: s.py })),
         dx: saved.boss.dx,
         dy: saved.boss.dy,
-        face: saved.boss.face,
-        prevFace: saved.boss.prevFace,
         stepMs: saved.boss.stepMs,
         acc: saved.boss.acc,
         seed: saved.boss.seed,

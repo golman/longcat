@@ -979,12 +979,12 @@ function drawBossEar(v, x, y, r) {
   ctx.lineWidth = 2.2;
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(x + 0.5, y + 0.6, r * 0.58, 0, TAU);
+  ctx.arc(x, y, r * 0.56, 0, TAU);
   ctx.fillStyle = v.earInner;
   ctx.fill();
   if (v.id === 'C') {
     ctx.beginPath();
-    ctx.arc(x - r * 0.55, y - r * 0.35, r * 0.42, 0, TAU);
+    ctx.arc(x - r * 0.62, y, r * 0.4, 0, TAU);
     ctx.fillStyle = v.fur;
     ctx.fill();
     ctx.strokeStyle = v.outline;
@@ -993,18 +993,18 @@ function drawBossEar(v, x, y, r) {
   }
 }
 
-function drawBossCrown(hx, hy) {
+/** Корона короля: видна сверху, как звёздочка на макушке. */
+function drawBossCrown(cx, cy) {
   ctx.save();
-  const cx = hx - 1;
-  const baseY = hy - 13;
   ctx.beginPath();
-  ctx.moveTo(cx - 6.5, baseY);
-  ctx.lineTo(cx - 7.5, baseY - 5.5);
-  ctx.lineTo(cx - 3.2, baseY - 2.2);
-  ctx.lineTo(cx, baseY - 7.5);
-  ctx.lineTo(cx + 3.2, baseY - 2.2);
-  ctx.lineTo(cx + 7.5, baseY - 5.5);
-  ctx.lineTo(cx + 6.5, baseY);
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 === 0 ? 9 : 5.6;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
   ctx.closePath();
   ctx.fillStyle = '#f4b63f';
   ctx.fill();
@@ -1013,25 +1013,40 @@ function drawBossCrown(hx, hy) {
   ctx.lineJoin = 'round';
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(cx, baseY - 1.4, 1.3, 0, TAU);
+  ctx.arc(cx, cy, 2.4, 0, TAU);
   ctx.fillStyle = '#e9553c';
   ctx.fill();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
   ctx.restore();
 }
 
-function drawBossHead(v, hx, hy, enraged) {
-  // Ears first, so the head hides their bases.
-  drawBossEar(v, hx - 5.8, hy - 10.4, v.earL);
-  drawBossEar(v, hx + 4.4, hy - 11.4, v.earR);
-
-  // Head with a pointed snout.
+/** Голова мыши сверху: симметричная, поэтому поворачивается без зеркала. */
+function drawBossHead(v, enraged) {
   const snout = v.snout || 0;
+  // Передние лапы выглядывают по бокам из-под головы.
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(0, side * 12.2, 4.2, 2.4, side * 0.3, 0, TAU);
+    ctx.fillStyle = v.paw;
+    ctx.fill();
+    ctx.strokeStyle = v.outline;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
+  // Уши сзади по бокам, голова закрывает их основания.
+  drawBossEar(v, -5, -11.2, v.earL);
+  drawBossEar(v, -5, 11.2, v.earR);
+
+  // Голова с вытянутой мордочкой, симметричная относительно оси движения.
   ctx.beginPath();
-  ctx.moveTo(hx - 12.5, hy - 5.5);
-  ctx.bezierCurveTo(hx - 5, hy - 15, hx + 8, hy - 14, hx + 12.5, hy - 5.5);
-  ctx.lineTo(hx + 18.5 + snout, hy + 1);
-  ctx.lineTo(hx + 11, hy + 7.2);
-  ctx.bezierCurveTo(hx + 5, hy + 14, hx - 8.5, hy + 14, hx - 12.5, hy + 6);
+  ctx.moveTo(17.5 + snout, 0);
+  ctx.bezierCurveTo(13.5 + snout * 0.6, -6.5, 5, -11.5, -3, -11.2);
+  ctx.bezierCurveTo(-10, -10.8, -13, -5.8, -13, 0);
+  ctx.bezierCurveTo(-13, 5.8, -10, 10.8, -3, 11.2);
+  ctx.bezierCurveTo(5, 11.5, 13.5 + snout * 0.6, 6.5, 17.5 + snout, 0);
   ctx.closePath();
   ctx.fillStyle = v.fur;
   ctx.fill();
@@ -1040,106 +1055,83 @@ function drawBossHead(v, hx, hy, enraged) {
   ctx.lineJoin = 'round';
   ctx.stroke();
 
-  // Muzzle patch.
+  // Светлая мордочка.
   ctx.beginPath();
-  ctx.ellipse(hx + 7.5 + snout * 0.5, hy + 4.2, 7.2, 5.6, 0.1, 0, TAU);
+  ctx.ellipse(7.5 + snout * 0.5, 0, 7.6, 6.2, 0, 0, TAU);
   ctx.fillStyle = v.belly;
   ctx.globalAlpha = 0.92;
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // Eyes.
-  const eyes = [
-    { x: hx - 2.8, y: hy - 3.2, r: 3.0 },
-    { x: hx + 5.6, y: hy - 3.4, r: 2.7 },
-  ];
-  for (const e of eyes) {
+  // Глаза по бокам мордочки.
+  for (const side of [-1, 1]) {
+    const ex = 3.2;
+    const ey = side * 4.9;
+    const r = 2.9;
     if (enraged) {
       ctx.save();
       ctx.shadowColor = 'rgba(255, 59, 48, 0.9)';
       ctx.shadowBlur = 6;
       ctx.beginPath();
-      ctx.arc(e.x, e.y, e.r, 0, TAU);
+      ctx.arc(ex, ey, r, 0, TAU);
       ctx.fillStyle = '#ff3b30';
       ctx.fill();
       ctx.restore();
       ctx.beginPath();
-      ctx.arc(e.x - e.r * 0.28, e.y - e.r * 0.3, e.r * 0.32, 0, TAU);
+      ctx.arc(ex - r * 0.25, ey - side * r * 0.28, r * 0.32, 0, TAU);
       ctx.fillStyle = '#ffd6d2';
       ctx.fill();
     } else {
       ctx.beginPath();
-      ctx.arc(e.x, e.y, e.r, 0, TAU);
+      ctx.arc(ex, ey, r, 0, TAU);
       ctx.fillStyle = v.eye;
       ctx.fill();
       if (v.eye !== '#20261f') {
         ctx.beginPath();
-        ctx.ellipse(e.x + 0.2, e.y + 0.2, e.r * 0.36, e.r * 0.5, 0, 0, TAU);
+        ctx.ellipse(ex + 0.3, ey, r * 0.36, r * 0.52, 0, 0, TAU);
         ctx.fillStyle = '#20261f';
         ctx.fill();
       }
       ctx.beginPath();
-      ctx.arc(e.x - e.r * 0.32, e.y - e.r * 0.34, e.r * 0.3, 0, TAU);
+      ctx.arc(ex - r * 0.3, ey - side * r * 0.3, r * 0.3, 0, TAU);
       ctx.fillStyle = '#fffaf0';
       ctx.fill();
     }
   }
 
-  // Angry brows.
+  // Сердитые брови.
   if (enraged || v.brows) {
-    const bc = v.outline;
     ctx.save();
-    ctx.strokeStyle = bc;
+    ctx.strokeStyle = v.outline;
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.globalAlpha = enraged ? 1 : 0.8;
-    // Left eye: inner side is on the right.
-    ctx.beginPath();
-    ctx.moveTo(hx - 7.8, hy - 7.6);
-    ctx.lineTo(hx + 1.3, hy - 5.8);
-    ctx.stroke();
-    // Right eye: inner side is on the left.
-    ctx.beginPath();
-    ctx.moveTo(hx + 9.6, hy - 7.8);
-    ctx.lineTo(hx + 2.0, hy - 5.9);
-    ctx.stroke();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(-2.0, side * 8.4);
+      ctx.lineTo(5.0, side * 5.6);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
-  // Nose.
-  const noseX = hx + 17.2 + snout * 0.7;
-  ctx.beginPath();
-  ctx.arc(noseX, hy + 1.3, 2.4, 0, TAU);
-  ctx.fillStyle = v.nose;
-  ctx.fill();
-  ctx.strokeStyle = COLORS.ink;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // Mouth and teeth.
+  // Рот и зубы у кончика мордочки.
   if (enraged) {
     ctx.beginPath();
-    ctx.ellipse(hx + 12 + snout * 0.5, hy + 6.8, 3.6, 2.4, 0, 0, TAU);
+    ctx.ellipse(12.6 + snout * 0.6, 0, 3.0, 3.8, 0, 0, TAU);
     ctx.fillStyle = '#5a1712';
     ctx.fill();
     ctx.strokeStyle = v.outline;
     ctx.lineWidth = 1.3;
     ctx.stroke();
+  }
+  if (enraged || v.teeth) {
     ctx.fillStyle = '#fffaf0';
-    for (const dx of [10.4, 13.4]) {
-      bossRoundRect(hx + dx + snout * 0.5, hy + 5.2, 2.2, 2.8, 0.7);
+    for (const side of [-1, 1]) {
+      bossRoundRect(12.4 + snout * 0.6, side * 2.2 - 1.3, 3.0, 2.6, 0.8);
       ctx.fill();
       ctx.strokeStyle = COLORS.ink;
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-    }
-  } else if (v.teeth) {
-    ctx.fillStyle = '#fffaf0';
-    for (const dx of [9.8, 13.2]) {
-      bossRoundRect(hx + dx + snout * 0.5, hy + 4.8, 2.6, 3.8, 0.9);
-      ctx.fill();
-      ctx.strokeStyle = COLORS.ink;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 0.9;
       ctx.stroke();
     }
   } else {
@@ -1147,65 +1139,67 @@ function drawBossHead(v, hx, hy, enraged) {
     ctx.strokeStyle = v.outline;
     ctx.lineWidth = 1.4;
     ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(hx + 13.4 + snout * 0.4, hy + 5.2);
-    ctx.quadraticCurveTo(hx + 10.2, hy + 7.4, hx + 7.8, hy + 5.4);
-    ctx.stroke();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(14.8 + snout, side * 0.8);
+      ctx.quadraticCurveTo(12.6, side * 2.6, 10.8, side * 1.8);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
-  // Whiskers.
+  // Нос на кончике.
+  ctx.beginPath();
+  ctx.arc(17.2 + snout, 0, 2.4, 0, TAU);
+  ctx.fillStyle = v.nose;
+  ctx.fill();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Усы с двух сторон.
   ctx.save();
   ctx.strokeStyle = v.whisker;
   ctx.lineWidth = 1.1;
   ctx.lineCap = 'round';
   ctx.globalAlpha = v.id === 'D' ? 0.95 : 0.78;
-  ctx.beginPath();
-  ctx.moveTo(noseX - 1.5, hy + 2.6);
-  ctx.quadraticCurveTo(noseX + 4, hy + 0.2, noseX + 8.5, hy - 1.2);
-  ctx.moveTo(noseX - 1.5, hy + 3.8);
-  ctx.quadraticCurveTo(noseX + 5, hy + 4.6, noseX + 9.5, hy + 5.8);
-  ctx.stroke();
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(11.2, side * 5.8);
+    ctx.quadraticCurveTo(18.5, side * 8.6, 25, side * 9.6);
+    ctx.moveTo(11.6, side * 4.4);
+    ctx.quadraticCurveTo(19, side * 5.4, 24.5, side * 5.0);
+    ctx.stroke();
+  }
   ctx.restore();
 
-  if (v.crown) drawBossCrown(hx, hy);
+  if (v.crown) drawBossCrown(-3.5, 0);
 }
 
-/** Туловище босса: круглая спинка, живот и задняя лапа. */
-function drawBossBody(v, rx, ry) {
-  // Hind paw.
-  ctx.beginPath();
-  ctx.ellipse(rx - 2, ry + 12.8, 4.2, 2.4, 0, 0, TAU);
-  ctx.fillStyle = v.paw;
-  ctx.fill();
-  ctx.strokeStyle = v.outline;
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
+/** Туловище босса сверху: круглая спинка, светлый живот и две задние лапы. */
+function drawBossBody(v) {
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(-2, side * 12.4, 4.4, 2.5, side * 0.3, 0, TAU);
+    ctx.fillStyle = v.paw;
+    ctx.fill();
+    ctx.strokeStyle = v.outline;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
 
-  // Body.
   ctx.beginPath();
-  ctx.ellipse(rx, ry, v.bodyRX, v.bodyRY, 0, 0, TAU);
+  ctx.ellipse(0, 0, v.bodyRX, v.bodyRY, 0, 0, TAU);
   ctx.fillStyle = v.fur;
   ctx.fill();
   ctx.strokeStyle = v.outline;
   ctx.lineWidth = 2.3;
   ctx.stroke();
 
-  // Belly.
   ctx.beginPath();
-  ctx.ellipse(rx + 2.8, ry + 5.4, 8.8, 6.2, 0.12, 0, TAU);
+  ctx.ellipse(2.0, 0, 8.6, 7.4, 0, 0, TAU);
   ctx.fillStyle = v.belly;
   ctx.fill();
-
-  // Haunch line.
-  ctx.save();
-  ctx.strokeStyle = v.outline;
-  ctx.lineWidth = 1.4;
-  ctx.globalAlpha = 0.45;
-  ctx.beginPath();
-  ctx.arc(rx - 1, ry + 2.5, 8.2, 0.25, 1.35);
-  ctx.stroke();
-  ctx.restore();
 }
 
 /**
@@ -1228,7 +1222,7 @@ function drawBoss(b, t) {
   const look = BOSS_LOOKS[b.kind] || BOSS_LOOKS.gray;
 
   // Направление движения: от туловища к голове. Внутри шага оно
-  // поворачивает плавно, поэтому голова не дёргается.
+  // меняется плавно, поэтому голова поворачивается без рывка.
   let vx = headP.x - bodyP.x;
   let vy = headP.y - bodyP.y;
   const vlen = Math.hypot(vx, vy);
@@ -1239,6 +1233,7 @@ function drawBoss(b, t) {
     vx = 1;
     vy = 0;
   }
+  const angle = Math.atan2(vy, vx);
 
   // Тень под туловищем и головой.
   ctx.save();
@@ -1260,46 +1255,31 @@ function drawBoss(b, t) {
   ctx.moveTo(bodyP.x, bodyP.y);
   ctx.lineTo(headP.x, headP.y);
   ctx.strokeStyle = look.outline;
-  ctx.lineWidth = 26;
+  ctx.lineWidth = 22;
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(bodyP.x, bodyP.y);
   ctx.lineTo(headP.x, headP.y);
   ctx.strokeStyle = look.fur;
-  ctx.lineWidth = 21;
+  ctx.lineWidth = 17;
   ctx.stroke();
   ctx.restore();
 
-  // Туловище.
+  // Туловище и голова смотрят по ходу движения и просто поворачиваются
+  // вместе с изгибом пути. Мышь нарисована сверху и симметрична, поэтому
+  // зеркало и сжатие не нужны: голова не схлопывается на поворотах.
   ctx.save();
   ctx.translate(bodyP.x, bodyP.y);
-  drawBossBody(look, 0, 0);
+  ctx.rotate(angle);
+  drawBossBody(look);
   ctx.restore();
 
-  // Голова смотрит по ходу движения и только отражается зеркалом,
-  // поэтому мышь никогда не ползает вверх ногами. Поворот и зеркало
-  // меняются плавно вместе с изгибом пути.
-  const face = b.face === -1 ? -1 : 1;
-  const prevFace = b.prevFace === -1 || b.prevFace === 1 ? b.prevFace : face;
-  const turn = k * k * (3 - 2 * k);
-  const flip = prevFace + (face - prevFace) * turn;
-  const angle = Math.abs(flip) > 0.001 ? Math.atan2(vy * flip, vx * flip) : Math.atan2(vy, vx);
   ctx.save();
   ctx.translate(headP.x, headP.y);
   ctx.rotate(angle);
-  ctx.scale(flip, 1);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  drawBossHead(look, 0, 0, enraged);
-
-  // Front paw.
-  ctx.beginPath();
-  ctx.ellipse(1, 12.8, 4.2, 2.4, 0, 0, TAU);
-  ctx.fillStyle = look.paw;
-  ctx.fill();
-  ctx.strokeStyle = look.outline;
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
+  drawBossHead(look, enraged);
   ctx.restore();
 }
 
