@@ -14,6 +14,7 @@ function makeEl() {
     removeAttribute() {},
     addEventListener() {},
     querySelector() { return null; },
+    focus() {},
     contains() { return false; },
     querySelectorAll() { return []; },
     getContext() { return { fillRect() {}, clearRect() {} }; },
@@ -49,6 +50,7 @@ const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
 const { startNewRun, tick, checkLevel, inputDir } = await import('../src/game-flow.js');
 const { uiHooks } = await import('../src/ui.js');
+const { coinsForRun } = await import('../src/rules.js');
 
 uiHooks.checkLevel = checkLevel;
 
@@ -134,4 +136,63 @@ test('game flow: inputDir queues a turn', () => {
   game.turnQueue = [];
   inputDir({ x: 0, y: 1 });
   assert.equal(game.turnQueue.length, 1);
+});
+
+test('game flow: щит спасает от босса, но забег становится с касанием', () => {
+  applyFieldSpec(game, 'small');
+  game.rng = createRng(7);
+  game.mode = 'boss';
+  startNewRun();
+  game.segments = [{ x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
+  game.direction = { x: 1, y: 0 };
+  game.turnQueue = [];
+  game.food = { x: game.cols - 1, y: game.rows - 1 };
+  game.goldenFish = null;
+  game.specialFood = null;
+  game.obstacles = [];
+  game.movers = [];
+  game.boss.segments = [
+    { x: 3, y: 2, px: 3, py: 2 },
+    { x: 4, y: 2, px: 4, py: 2 },
+    { x: 5, y: 2, px: 5, py: 2 },
+  ];
+  game.shield = true;
+  game.bossTouched = false;
+  tick();
+  assert.equal(game.state, 'running');
+  assert.equal(game.shield, false);
+  assert.equal(game.bossTouched, true);
+  game.mode = 'classic';
+});
+
+test('game flow: победа над боссом даёт монеты, бонус за время и значок', () => {
+  applyFieldSpec(game, 'small');
+  game.rng = createRng(8);
+  game.mode = 'boss';
+  game.bossMedals = [];
+  startNewRun();
+  const head = game.segments[0];
+  const dir = game.direction;
+  game.food = { x: head.x + dir.x, y: head.y + dir.y };
+  game.goldenFish = null;
+  game.specialFood = null;
+  game.obstacles = [];
+  game.movers = [];
+  game.turnQueue = [];
+  game.bossTouched = false;
+  game.runTime = 0;
+  game.eaten = 12;
+  game.score = 100;
+  const coinsBefore = game.coins;
+  tick();
+  assert.equal(game.eaten, 13);
+  assert.equal(game.state, 'won');
+  // Победа 150 + без касаний 100 + за время 120 (45 с по 4 монеты, но не больше 120).
+  assert.deepEqual(game.bossRewards, { win: 150, noHit: 100, time: 120, total: 370 });
+  assert.equal(game.coins, coinsBefore + coinsForRun(game.score) + 370);
+  assert.equal(game.bossMedal, game.boss.kind);
+  assert.equal(game.bossMedalNew, true);
+  assert.deepEqual(game.bossMedals, [game.boss.kind]);
+  clearTimeout(game.overlayTimer);
+  game.mode = 'classic';
 });

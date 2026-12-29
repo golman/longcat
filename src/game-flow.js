@@ -23,7 +23,7 @@ import {
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';import { updateDailyUI, updateUI } from './ui.js';import {
   addRunToHistory,
-  bossWinBonus,
+  bossRewards,
   coinsForRun,
   collisionReason,
   comboAfterFish,
@@ -63,6 +63,7 @@ import {
   clearSavedRun,
   saveAch,
   saveBest,
+  saveBossMedals,
   saveCoins,
   saveDailyDone,
   saveField,
@@ -438,6 +439,10 @@ export function resetRound() {
   game.movers = [];
   game.boss = null;
   game.bossSqueakAcc = 0;
+  game.bossTouched = false;
+  game.bossRewards = null;
+  game.bossMedal = null;
+  game.bossMedalNew = false;
   game.maze = null;
   game.mazePassed = false;
   game.level = 1;
@@ -597,6 +602,10 @@ export function continueRun() {
   game.goldenEaten = saved.goldenEaten;
   game.specialEaten = saved.specialEaten;
   game.shield = Boolean(saved.shield);
+  game.bossTouched = Boolean(saved.bossTouched);
+  game.bossRewards = null;
+  game.bossMedal = null;
+  game.bossMedalNew = false;
   game.goldenCombo = saved.goldenCombo;
   game.fishCombo = saved.fishCombo;
   game.patternSeed = Math.floor(game.rng() * 0x7fffffff);
@@ -671,8 +680,23 @@ export function endRun(reason) {
     soundCrash();
   }
 
-  // Награда монетами за забег. За победу над боссом — отдельный бонус.
-  game.coins += coinsForRun(game.score) + bossWinBonus(game.mode, won);
+  // Награды за забег. В режиме «Босс» — победа, чистая победа без касаний,
+  // бонус за оставшееся время и значок вида босса.
+  const rewards = bossRewards({ mode: game.mode, won, touched: game.bossTouched, runTimeMs: game.runTime });
+  game.bossRewards = null;
+  game.bossMedal = null;
+  game.bossMedalNew = false;
+  if (won && game.mode === 'boss' && game.boss) {
+    const kind = game.boss.kind;
+    game.bossRewards = rewards;
+    game.bossMedal = kind;
+    game.bossMedalNew = !game.bossMedals.includes(kind);
+    if (game.bossMedalNew) {
+      game.bossMedals = [...game.bossMedals, kind];
+      saveBossMedals(game.bossMedals);
+    }
+  }
+  game.coins += coinsForRun(game.score) + rewards.total;
   saveCoins(game.coins);
   updateUI();
   soundCoins();
@@ -717,6 +741,7 @@ export function tick() {
   });
 
   const bossHit = Boolean(game.boss) && game.boss.segments.some((s) => nx === s.x && ny === s.y);
+  if (bossHit && game.mode === 'boss') game.bossTouched = true;
   const reason = bossHit
     ? 'obstacle'
     : collisionReason({

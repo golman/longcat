@@ -55,6 +55,12 @@ export const game = {
   // Босс (режим «Босс»): крупная движущаяся помеха.
   boss: null,
   bossSqueakAcc: 0,
+  // Награды за забег: касался ли кот босса, итог наград и значки видов.
+  bossTouched: false,
+  bossRewards: null,
+  bossMedal: null,
+  bossMedalNew: false,
+  bossMedals: [],
 
   // Змейка и предметы
   segments: [],

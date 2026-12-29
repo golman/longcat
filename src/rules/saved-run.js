@@ -70,6 +70,7 @@ export function snapshotRun(g) {
     goldenCombo: g.goldenCombo,
     fishCombo: g.fishCombo,
     shield: Boolean(g.shield),
+    bossTouched: Boolean(g.bossTouched),
     ...(g.boss
       ? {
           boss: {
@@ -303,6 +304,7 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     goldenCombo: Math.floor(cleanNumber(saved.goldenCombo)),
     fishCombo: Math.floor(cleanNumber(saved.fishCombo)),
     shield: Boolean(saved.shield),
+    bossTouched: Boolean(saved.bossTouched),
     boss,
   };
 }

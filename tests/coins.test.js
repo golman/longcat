@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BOSS_WIN_COINS, COINS_PER_POINT, COINS_RUN_BASE, SHOP_ITEMS } from '../src/config.js';
-import { bossWinBonus, coinsForRun } from '../src/rules.js';
+import { BOSS_NO_HIT_COINS, BOSS_TIME_COIN_PER_SEC, BOSS_TIME_MAX_COINS, BOSS_TIME_PAR_MS, BOSS_WIN_COINS, COINS_PER_POINT, COINS_RUN_BASE, SHOP_ITEMS } from '../src/config.js';
+import { bossNoHitBonus, bossRewards, bossTimeBonus, bossWinBonus, coinsForRun } from '../src/rules.js';
 
 test('монеты за забег растут вместе со счётом', () => {
   assert.equal(coinsForRun(0), COINS_RUN_BASE);
@@ -25,6 +25,32 @@ test('за победу над боссом дают бонус монет', () 
   assert.equal(bossWinBonus('boss', false), 0);
   assert.equal(bossWinBonus('classic', true), 0);
   assert.equal(bossWinBonus('boss'), 0);
+});
+
+test('награды за босса: чистая победа, время до нормы и итог', () => {
+  assert.equal(BOSS_NO_HIT_COINS, 100);
+  assert.equal(BOSS_TIME_PAR_MS, 45000);
+  assert.equal(BOSS_TIME_COIN_PER_SEC, 4);
+  // Без касаний босса — отдельный бонус, с касанием — ноль.
+  assert.equal(bossNoHitBonus('boss', true, false), BOSS_NO_HIT_COINS);
+  assert.equal(bossNoHitBonus('boss', true, true), 0);
+  assert.equal(bossNoHitBonus('boss', false, false), 0);
+  assert.equal(bossNoHitBonus('classic', true, false), 0);
+  // За оставшееся время: 4 монеты за полную секунду до 45 с, не больше 120.
+  assert.equal(bossTimeBonus(0), BOSS_TIME_MAX_COINS);
+  assert.equal(bossTimeBonus(45000), 0);
+  assert.equal(bossTimeBonus(60000), 0);
+  assert.equal(bossTimeBonus(20000), Math.floor(25000 / 1000) * BOSS_TIME_COIN_PER_SEC);
+  assert.equal(bossTimeBonus(44999), 0);
+  assert.equal(bossTimeBonus(NaN), BOSS_TIME_MAX_COINS);
+  assert.equal(bossTimeBonus(10000, { parMs: 45000, coinPerSec: 10, max: 50 }), 50);
+  // Итог наград: победа + чистая победа + время.
+  const clean = bossRewards({ mode: 'boss', won: true, touched: false, runTimeMs: 20000 });
+  assert.deepEqual(clean, { win: BOSS_WIN_COINS, noHit: BOSS_NO_HIT_COINS, time: 100, total: 350 });
+  const touched = bossRewards({ mode: 'boss', won: true, touched: true, runTimeMs: 50000 });
+  assert.deepEqual(touched, { win: BOSS_WIN_COINS, noHit: 0, time: 0, total: BOSS_WIN_COINS });
+  assert.deepEqual(bossRewards({ mode: 'boss', won: false, touched: false, runTimeMs: 0 }), { win: 0, noHit: 0, time: 0, total: 0 });
+  assert.deepEqual(bossRewards({ mode: 'classic', won: true, touched: false, runTimeMs: 0 }), { win: 0, noHit: 0, time: 0, total: 0 });
 });
 
 test('баланс: первый товар после 1–2 средних забегов, дорогой — после 5–8', () => {

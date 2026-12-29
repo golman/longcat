@@ -2,7 +2,7 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { BOSS_KINDS, BOSS_WIN_COINS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { BOSS_KINDS, BOSS_MEDALS, BOSS_WIN_COINS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
 import { getSummary } from './telemetry.js';
 import {
   getMasterVolume,
@@ -240,10 +240,20 @@ export function overlayTemplate(g, type, data = {}) {
   if (type === 'won') {
     if (g.mode === 'boss') {
       const boss = BOSS_KINDS.find((b) => b.id === (g.boss && g.boss.kind)) || BOSS_KINDS[0];
+      const rewards = g.bossRewards || { win: BOSS_WIN_COINS, noHit: 0, time: 0, total: BOSS_WIN_COINS };
+      const parts = [`победа +${rewards.win}`];
+      if (rewards.noHit > 0) parts.push(`без касаний +${rewards.noHit}`);
+      if (rewards.time > 0) parts.push(`за оставшееся время +${rewards.time}`);
+      const medal = BOSS_MEDALS[boss.id];
+      const medalLine = medal
+        ? `<p class="overlay-text">Значок «${escapeHtml(medal.name)}» ${g.bossMedalNew ? '— новый! Он останется в коллекции.' : 'уже в коллекции.'}</p>`
+        : '';
       return `
       <div class="overlay-kicker">${PAW_SVG}Победа!</div>
       <h2 class="overlay-title" id="overlayTitle">Босс побеждён!</h2>
-      <p class="overlay-text">Ты победил босса «${escapeHtml(boss.name)}»: съел 13 рыбок, ушёл от погони и получил +${BOSS_WIN_COINS} монет.</p>
+      <p class="overlay-text">Ты победил босса «${escapeHtml(boss.name)}»: съел 13 рыбок и ушёл от погони.</p>
+      <p class="overlay-text">Награда: +${rewards.total} монет (${parts.join(', ')}).</p>
+      ${medalLine}
       ${chips}
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>

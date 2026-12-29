@@ -11,7 +11,7 @@ if (!globalThis.document) {
   globalThis.document = { body: { classList: { contains() { return false; } } } };
 }
 
-const { popupTemplate } = await import('../src/overlay.js');
+const { overlayTemplate, popupTemplate } = await import('../src/overlay.js');
 
 test('overlay: магазин содержит табы категорий', () => {
   const g = {
@@ -26,4 +26,28 @@ test('overlay: магазин содержит табы категорий', () 
   assert.match(html, /data-shop-tab="characters"/);
   assert.match(html, /data-shop-tab="cosmetics"/);
   assert.match(html, /data-shop-tab="perks"/);
+});
+
+test('overlay: победа над боссом показывает награды и значок', () => {
+  const g = {
+    mode: 'boss',
+    boss: { kind: 'king' },
+    bossRewards: { win: 150, noHit: 100, time: 108, total: 358 },
+    bossMedalNew: true,
+    score: 300,
+    segments: [1, 2, 3, 4],
+    eaten: 13,
+    level: 1,
+  };
+  const html = overlayTemplate(g, 'won');
+  assert.match(html, /Босс побеждён!/);
+  assert.match(html, /\+358 монет/);
+  assert.match(html, /без касаний \+100/);
+  assert.match(html, /за оставшееся время \+108/);
+  assert.match(html, /Корона короля/);
+  assert.match(html, /новый/);
+  // Старый вызов без готовых наград показывает хотя бы базовый бонус.
+  const plain = overlayTemplate({ ...g, bossRewards: null, bossMedalNew: false }, 'won');
+  assert.match(plain, /победа \+150/);
+  assert.match(plain, /уже в коллекции/);
 });

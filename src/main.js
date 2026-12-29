@@ -52,6 +52,7 @@ import {
   loadSfxVolume,
   loadReducedMotion,
   loadRecords,
+  loadBossMedals,
   loadSavedRun,
   loadSound,
   loadStreak,
@@ -978,6 +979,7 @@ setSfxVolume(loadSfxVolume());
 game.records = loadRecords();
 game.history = loadHistory();
 game.achState = loadAch();
+game.bossMedals = loadBossMedals();
 game.tipsSeen = loadTipsSeen();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
 game.coins = loadCoins();

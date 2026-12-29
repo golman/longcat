@@ -2,7 +2,7 @@
    Longcat Snake — сохранение настроек и прогресса в localStorage
    ============================================================ */
 
-import { ACHIEVEMENTS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODE_ALIASES, MODES, SPECIAL_TYPES } from './config.js';
+import { ACHIEVEMENTS, BOSS_KINDS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODE_ALIASES, MODES, SPECIAL_TYPES } from './config.js';
 import { TIPS } from './tips.js';
 
 const BEST_KEY = 'longcat-snake-best';
@@ -25,6 +25,7 @@ const DAILY_KEY = 'longcat-snake-daily';
 const STREAK_KEY = 'longcat-snake-streak';
 const HISTORY_KEY = 'longcat-snake-history';
 const RECORDS_KEY = 'longcat-snake-records';
+const BOSS_MEDALS_KEY = 'longcat-snake-boss-medals';
 const ACH_KEY = 'longcat-snake-achievements';
 const RUN_KEY = 'longcat-snake-run';
 const TIPS_KEY = 'longcat-snake-tips';
@@ -269,6 +270,28 @@ export function saveRecords(records) {
   }
 }
 
+/** Значки за победу над видами босса: только известные виды, без повторов. */
+export function loadBossMedals() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BOSS_MEDALS_KEY) || 'null');
+    if (Array.isArray(saved)) {
+      const ids = saved.filter((id) => BOSS_KINDS.some((b) => b.id === id));
+      return [...new Set(ids)];
+    }
+  } catch {
+    /* ignore */
+  }
+  return [];
+}
+
+export function saveBossMedals(ids) {
+  try {
+    localStorage.setItem(BOSS_MEDALS_KEY, JSON.stringify(ids));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function loadSavedRun() {
   try {
     return JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
@@ -502,7 +525,7 @@ export function saveTipsSeen(ids) {
 
 /** Удаляет весь сохранённый прогресс и настройки. */
 export function clearAllProgress() {
-  const keys = ['longcat-snake-achievements', 'longcat-snake-active-cosmetic', 'longcat-snake-best', 'longcat-snake-bow', 'longcat-snake-character', 'longcat-snake-coins', 'longcat-snake-contrast', 'longcat-snake-control', 'longcat-snake-daily', 'longcat-snake-field', 'longcat-snake-history', 'longcat-snake-master-volume', 'longcat-snake-mode', 'longcat-snake-music', 'longcat-snake-music-volume', 'longcat-snake-owned', 'longcat-snake-records', 'longcat-snake-reduce-motion', 'longcat-snake-run', 'longcat-snake-sfx-volume', 'longcat-snake-sound', 'longcat-snake-streak', 'longcat-snake-tips', 'longcat-snake-vibration'];
+  const keys = ['longcat-snake-achievements', 'longcat-snake-active-cosmetic', 'longcat-snake-best', 'longcat-snake-boss-medals', 'longcat-snake-bow', 'longcat-snake-character', 'longcat-snake-coins', 'longcat-snake-contrast', 'longcat-snake-control', 'longcat-snake-daily', 'longcat-snake-field', 'longcat-snake-history', 'longcat-snake-master-volume', 'longcat-snake-mode', 'longcat-snake-music', 'longcat-snake-music-volume', 'longcat-snake-owned', 'longcat-snake-records', 'longcat-snake-reduce-motion', 'longcat-snake-run', 'longcat-snake-sfx-volume', 'longcat-snake-sound', 'longcat-snake-streak', 'longcat-snake-tips', 'longcat-snake-vibration'];
   for (const key of keys) {
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }

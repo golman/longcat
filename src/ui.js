@@ -1,4 +1,4 @@
-import { MODES, SPEED_WORDS } from './config.js';
+import { BOSS_KINDS, BOSS_MEDALS, MODES, SPEED_WORDS } from './config.js';
 import { game } from './state.js';
 import {
   dailyValueFor,
@@ -37,6 +37,7 @@ const recRelax = document.getElementById('recRelax');
 const recTimed = document.getElementById('recTimed');
 const recLongest = document.getElementById('recLongest');
 const recEaten = document.getElementById('recEaten');
+const recBossMedals = document.getElementById('recBossMedals');
 
 // Hooks for game-logic side effects that live in main.js.
 export const uiHooks = {
@@ -123,6 +124,11 @@ export function updateUI() {
   recTimed.textContent = String(game.bests.timed);
   recLongest.textContent = String(game.records.longest);
   recEaten.textContent = String(game.records.mostEaten);
+  if (recBossMedals) {
+    const medals = Array.isArray(game.bossMedals) ? game.bossMedals : [];
+    recBossMedals.textContent = `${medals.length} / ${BOSS_KINDS.length}`;
+    recBossMedals.title = medals.map((id) => BOSS_MEDALS[id]?.name).filter(Boolean).join(', ');
+  }
   updateDailyUI();
   updateLevelUI();
   if (shopCoins) shopCoins.textContent = String(game.coins);
