@@ -1152,7 +1152,7 @@ export function tick() {
           life: 0,
           max: 1.0,
           text: voice.windup,
-          big: false,
+          big: true,
         });
       }
       game.boss = nextBoss;
