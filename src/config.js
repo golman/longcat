@@ -254,10 +254,10 @@ export const BOSS_WINDUP_MS = 500;
 export const BOSS_INTERCEPT_CELLS = 3;
 // Бонус монет за победу над боссом.
 export const BOSS_WIN_COINS = 150;
-// Ярость в конце: когда до победы осталось три рыбки, босс сначала 0,5 с
-// мигает и подаёт сигнал, а потом плавно разгоняется за 1,5 с.
+// Ярость в конце: когда до победы осталось пять рыбок (после 8-й из 13),
+// босс сначала 0,5 с мигает и подаёт сигнал, а потом плавно разгоняется за 1,5 с.
 // В конце разгона шаг становится на четверть быстрее — даже ниже минимума вида.
-export const BOSS_RAGE_AT = 10;
+export const BOSS_RAGE_AT = 8;
 export const BOSS_RAGE_WARN_MS = 500;
 export const BOSS_RAGE_RAMP_MS = 1500;
 export const BOSS_RAGE_STEP_MULT = 0.75;

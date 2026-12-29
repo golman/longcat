@@ -851,7 +851,7 @@ export function tick() {
       if (item) game.obstacles.push(item);
     }
     if (game.mode === 'boss' && game.boss && game.eaten >= BOSS_RAGE_AT) {
-      // Осталось три рыбки: босс 0,5 с мигает и подаёт сигнал, потом плавно ускоряется.
+      // Осталось пять рыбок: босс 0,5 с мигает и подаёт сигнал, потом плавно ускоряется.
       const raging = startBossRage(game.boss);
       if (raging !== game.boss) {
         soundBossAlarm();

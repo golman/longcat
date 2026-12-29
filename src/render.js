@@ -795,6 +795,19 @@ function drawMover(m, t) {
   ctx.restore();
 }
 
+// Ярость босса: красная пульсирующая рамка по краю поля — её видно сразу,
+// даже если смотреть на кота, а не на босса.
+function drawRageFrame(t) {
+  const pulse = 0.5 + 0.5 * Math.sin(t * 14);
+  const size = game.size;
+  const width = 8 + pulse * 6;
+  ctx.save();
+  ctx.strokeStyle = `rgba(255, 72, 48, ${0.45 + pulse * 0.4})`;
+  ctx.lineWidth = width;
+  ctx.strokeRect(width / 2, width / 2, size - width, size - width);
+  ctx.restore();
+}
+
 function drawObstacles(t) {
   for (const o of game.obstacles) {
     const cx = (o.x + 0.5) * CELL;
@@ -1258,7 +1271,7 @@ function drawBoss(b, t) {
     const pulse = 0.5 + 0.5 * Math.sin(t * 14);
     ctx.save();
     for (const p of [tailP, bodyP, headP]) {
-      const radius = 27 + pulse * 7;
+      const radius = 31 + pulse * 9;
       const glow = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, radius);
       glow.addColorStop(0, `rgba(255, 72, 48, ${0.5 + pulse * 0.2})`);
       glow.addColorStop(1, 'rgba(255, 72, 48, 0)');
@@ -2087,6 +2100,7 @@ export function draw(now) {
   const t = now / 1000;
   drawBoard();
   drawObstacles(t);
+  if (game.boss && game.boss.rage === 2) drawRageFrame(t);
   if (game.specialFood) drawSpecial(game.specialFood, t);
   if (game.food) drawFood(game.food, t);
   if (game.goldenFish) drawFood(game.goldenFish, t, true);

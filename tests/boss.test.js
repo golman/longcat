@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   BOSS_NEAR_DISTANCE,
+  BOSS_RAGE_AT,
   BOSS_RAGE_MIN_STEP_MS,
   BOSS_RAGE_RAMP_MS,
   BOSS_RAGE_STEP_MULT,
@@ -300,6 +301,16 @@ test('ярость: сначала 0,5 с мигает, потом плавно 
   assert.equal(carried.rageT, 300);
   assert.equal(carried.stepMs, bossRageStepMs(carried));
   assert.ok(carried.stepMs < base && carried.stepMs > target);
+});
+
+test('ярость начинается с 8-й рыбки и длится не меньше пяти рыбок', () => {
+  // Победа — на 13-й рыбке: ярость идёт с 8-й по 13-ю, то есть пять рыбок.
+  assert.equal(BOSS_RAGE_AT, 8);
+  assert.ok(13 - BOSS_RAGE_AT >= 5);
+  // Ярость можно включить только один раз, порог не сбрасывается.
+  const warned = startBossRage(makeBoss());
+  assert.equal(warned.rage, 1);
+  assert.equal(startBossRage(warned).rage, 1);
 });
 
 test('ярость отменяет замах, не включает замах заново и уважает пол скорости', () => {
