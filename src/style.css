@@ -513,30 +513,24 @@ canvas {
 /* ---------- Баннер победы над боссом ---------- */
 
 .boss-banner {
-  position: absolute;
-  left: 50%;
-  top: 12px;
-  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  max-width: min(92%, 430px);
-  padding: 8px 14px;
-  border-radius: 14px;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 16px;
   border: 2px solid var(--ink);
   background: var(--paper-light);
   color: var(--ink);
   box-shadow: 3px 3px 0 rgba(15, 34, 29, 0.55);
   text-align: center;
-  pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, -8px);
+  transform: translateY(-6px);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .boss-banner.is-visible {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
 }
 
 .boss-banner[hidden] {
@@ -546,15 +540,42 @@ canvas {
 .boss-banner-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   line-height: 1.3;
 }
 
 .boss-banner-text {
-  font-size: 0.64rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.45;
   color: var(--ink-soft);
+}
+
+#bossHud .daily-title {
+  font-size: 0.68rem;
+}
+
+#bossHud .daily-status {
+  font-size: 0.58rem;
+}
+
+#bossHud .daily-head {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+@media (max-width: 640px) {
+  .boss-banner {
+    padding: 9px 12px;
+  }
+
+  .boss-banner-title {
+    font-size: 0.9rem;
+  }
+
+  .boss-banner-text {
+    font-size: 0.8rem;
+  }
 }
 
 /* ---------- Overlay ---------- */
