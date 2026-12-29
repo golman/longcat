@@ -2334,15 +2334,16 @@ body.theme-dark .result-chip span {
   color: rgba(31, 39, 34, 0.72);
 }
 body.theme-dark .picker-label {
-  color: rgba(232, 228, 220, 0.72);
+  color: rgba(var(--ink-rgb), 0.72);
 }
+body.theme-dark .volume-panel,
 body.theme-dark .volume-row {
-  color: #1f2722;
+  color: var(--paper);
 }
 body.theme-dark .result-chip strong,
 body.theme-dark .overlay-motivation,
 body.theme-dark .overlay-motivation .overlay-text {
-  color: #1f2722;
+  color: var(--paper);
 }
 body.theme-dark .overlay,
 body.theme-dark .overlay .overlay-title,
@@ -2350,44 +2351,31 @@ body.theme-dark .overlay-card,
 body.theme-dark .overlay-actions {
   color: var(--ink);
 }
-body.theme-dark .info-tab {
-  color: rgba(31, 39, 34, 0.72);
-}
 body.theme-dark .info-tab.is-active {
-  background: #1f2722;
-  color: #fffaf0;
-  border-color: #1f2722;
-}
-body.theme-dark .eyebrow {
-  color: #1f2722;
-}
-body.theme-dark .volume-panel,
-body.theme-dark .volume-row {
-  color: #1f2722;
-}
-body.theme-dark .daily-status {
-  color: rgba(31, 39, 34, 0.72);
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
 }
 body.theme-dark .daily.is-done .daily-status {
   background: var(--green);
-  color: #fffaf0;
+  color: var(--ink);
 }
 body.theme-dark .daily-streak.is-active {
-  color: #1f2722;
+  color: var(--paper);
 }
 body.theme-dark .popup {
   background: #163f35;
-  color: #e8e4dc;
+  color: var(--ink);
   border-color: rgba(255, 250, 240, 0.2);
 }
 body.theme-dark .shop-tab {
-  color: #1f2722;
+  color: var(--paper);
 }
 body.theme-dark .shop-tab.is-active {
-  background: #1f2722;
-  color: #fffaf0;
-  border-color: #1f2722;
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
 }
 body.theme-dark .mode-btn.is-active {
-  color: #1f2722;
+  color: var(--paper);
 }
