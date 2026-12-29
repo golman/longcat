@@ -478,7 +478,7 @@ test('ярость отменяет замах, не включает замах
 
 test('старое сохранение босса из двух клеток превращается в три', () => {
   const saved = {
-    mode: 'boss',
+    mode: 'classic',
     field: 'normal',
     segments: [{ x: 3, y: 3 }],
     direction: { x: 1, y: 0 },

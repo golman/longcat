@@ -192,14 +192,6 @@ test('бой с боссом сохраняется и в обычном реж�
   assert.equal(afterWin.bossWon, true);
   assert.equal(afterWin.bossBestKind, 'king');
   assert.equal(afterWin.bossBestNew, true);
-  // Старый забег «Босс» без поля боя берёт число рыбок из общего счётчика.
-  const legacySaved = sampleGame({ mode: 'boss', boss, eaten: 7 });
-  delete legacySaved.bossEaten;
-  legacySaved.bossTouched = false;
-  legacySaved.bossMinDistance = 3;
-  legacySaved.bossRageMs = 2400;
-  const legacy = sanitizeSavedRun(legacySaved);
-  assert.equal(legacy.bossEaten, 7);
 });
 
 test('интервал шага восстанавливается в допустимых границах', () => {

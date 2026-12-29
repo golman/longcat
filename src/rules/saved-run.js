@@ -316,12 +316,7 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     goldenCombo: Math.floor(cleanNumber(saved.goldenCombo)),
     fishCombo: Math.floor(cleanNumber(saved.fishCombo)),
     shield: Boolean(saved.shield),
-    // Старый забег «Босс» хранил только общий счётчик съеденного.
-    bossEaten: Math.floor(
-      saved.bossEaten === undefined && saved.mode === 'boss'
-        ? cleanNumber(saved.eaten, 0, 12)
-        : cleanNumber(saved.bossEaten, 0, 1000000),
-    ),
+    bossEaten: Math.floor(cleanNumber(saved.bossEaten, 0, 1000000)),
     bossTimeMs: cleanNumber(saved.bossTimeMs, 0, 10000000),
     bossWon: Boolean(saved.bossWon),
     bossBestKind: BOSS_KINDS.some((b) => b.id === saved.bossBestKind) ? saved.bossBestKind : null,

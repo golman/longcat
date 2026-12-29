@@ -61,7 +61,7 @@ test('рекорд и серия дней учитывают старт забе
 test('победитель босса считает рыбок боя в любом режиме', () => {
   assert.deepEqual(achievementProgress('boss', { mode: 'classic', eaten: 40, bossEaten: 5 }), { current: 5, target: 13 });
   assert.deepEqual(achievementProgress('boss', { mode: 'classic', bossEaten: 20 }), { current: 13, target: 13 });
-  assert.deepEqual(achievementProgress('boss', { mode: 'boss', eaten: 13 }), { current: 0, target: 13 });
+  assert.deepEqual(achievementProgress('boss', { mode: 'classic', eaten: 13 }), { current: 0, target: 13 });
 });
 
 test('очки в режимах считаются только в своём режиме', () => {

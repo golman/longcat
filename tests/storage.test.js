@@ -45,6 +45,9 @@ test('storage: старые режимы переносятся в сущест�
   assert.equal(loadMode(), 'relax');
   store.set('longcat-snake-mode', 'survival');
   assert.equal(loadMode(), 'timed');
+  // Отдельного режима «Босс» больше нет: неизвестный режим даёт «Классику».
+  store.set('longcat-snake-mode', 'boss');
+  assert.equal(loadMode(), 'classic');
   saveHistory([
     { mode: 'calm', score: 10, length: 5, eaten: 2, date: '2026-01-01' },
     { mode: 'survival', score: 20, length: 6, eaten: 3, date: '2026-01-02' },
