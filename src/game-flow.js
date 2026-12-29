@@ -562,6 +562,7 @@ export function continueRun() {
         rest: saved.boss.rest,
         steps: saved.boss.steps,
         dash: saved.boss.dash ? { x: saved.boss.dash.x, y: saved.boss.dash.y } : null,
+        dashLeft: saved.boss.dashLeft || 0,
         rage: saved.boss.rage,
         rageWarn: saved.boss.rageWarn,
         rageT: saved.boss.rageT,

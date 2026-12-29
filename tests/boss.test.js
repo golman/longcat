@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   BOSS_NEAR_DISTANCE,
+  BOSS_NIGHT_VISION_CELLS,
   BOSS_RAGE_AT,
   BOSS_RAGE_MIN_STEP_MS,
   BOSS_RAGE_RAMP_MS,
@@ -19,6 +20,7 @@ import {
   advanceBossRest,
   advanceBossWindup,
   bossDistance,
+  bossInterceptCells,
   bossRageStepMs,
   bossSqueakDelay,
   bossTarget,
@@ -44,6 +46,7 @@ function makeBoss(over = {}) {
     rest: 0,
     steps: 0,
     dash: null,
+    dashLeft: 0,
     rage: 0,
     seed: 0.5,
     ...over,
@@ -175,6 +178,7 @@ test('перед ускорением босс замирает, злится и
   assert.equal(done.stepMs, base - BOSS_SPEED_STEP_MS);
   assert.equal(done.acc, 0);
   assert.deepEqual(done.dash, { x: 1, y: 0 });
+  assert.equal(done.dashLeft, 1);
   // Рывок идёт туда, куда босс замахнулся, и сбрасывает телеграф.
   const dashed = stepBoss(done, { ...board, segments: [{ x: 8, y: 14 }], direction: { x: 0, y: 1 } });
   assert.deepEqual([dashed.segments[0].x, dashed.segments[0].y], [9, 8]);
@@ -222,10 +226,10 @@ test('на минимальной скорости босс больше не з
 });
 
 test('у каждого вида босса свой характер движения', () => {
-  assert.deepEqual(BOSS_TRAITS.gray, { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0 });
-  assert.deepEqual(BOSS_TRAITS.king, { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0 });
-  assert.deepEqual(BOSS_TRAITS.bully, { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85 });
-  assert.deepEqual(BOSS_TRAITS.night, { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130 });
+  assert.deepEqual(BOSS_TRAITS.gray, { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0, dashCells: 1, dashRestMs: 0, interceptAlt: [2, 4] });
+  assert.deepEqual(BOSS_TRAITS.king, { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: null });
+  assert.deepEqual(BOSS_TRAITS.bully, { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85, dashCells: 1, dashRestMs: 340, interceptAlt: null });
+  assert.deepEqual(BOSS_TRAITS.night, { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130, dashCells: 1, dashRestMs: 0, interceptAlt: null });
   assert.equal(BOSS_WINDUP_MS, 500);
   const king = BOSS_TRAITS.king;
   const gray = BOSS_TRAITS.gray;
@@ -252,20 +256,69 @@ test('босс метит вперёд по ходу кота, чтобы вст
   assert.deepEqual(bossTarget(cat, null, board), { x: 5, y: 8 });
   assert.equal(bossTarget([], { x: 1, y: 0 }, board), null);
   // Кот внизу идёт вправо: босс не поворачивает назад к голове, а идёт вперёд
-  // к месту на пути кота.
-  const ahead = stepBoss(makeBoss(), { ...board, segments: cat, direction: { x: 1, y: 0 } });
+  // к месту на пути кота. Король метит ровно на три клетки вперёд.
+  const ahead = stepBoss(makeBoss({ kind: 'king' }), { ...board, segments: cat, direction: { x: 1, y: 0 } });
   assert.equal(ahead.dx, 1);
   assert.equal(ahead.dy, 0);
   // Кот идёт вправо по соседней строке: босс сворачивает на его путь.
-  const across = stepBoss(makeBoss({ dx: 1, dy: 0 }), {
+  const across = stepBoss(makeBoss({ kind: 'king', dx: 1, dy: 0 }), {
     ...board,
     segments: [{ x: 5, y: 9 }],
     direction: { x: 1, y: 0 },
   });
   assert.deepEqual([across.segments[0].x, across.segments[0].y], [8, 9]);
   // Старое поведение без направления: босс идёт к голове кота.
-  const old = stepBoss(makeBoss(), { ...board, segments: [{ x: 12, y: 11 }] });
+  const old = stepBoss(makeBoss({ kind: 'king' }), { ...board, segments: [{ x: 12, y: 11 }] });
   assert.equal(old.dx, 1);
+});
+
+test('у боссов разные угрозы: рывок короля, пауза хулигана, маршрут серого, темнота ночного', () => {
+  assert.equal(BOSS_NIGHT_VISION_CELLS, 5);
+  assert.equal(BOSS_TRAITS.king.dashCells, 2);
+  assert.ok(BOSS_TRAITS.bully.dashRestMs > 0);
+  assert.deepEqual(BOSS_TRAITS.gray.interceptAlt, [2, 4]);
+  // Серый чередует дальность перехвата, остальные виды метят на три клетки.
+  assert.equal(bossInterceptCells({ kind: 'gray', steps: 0 }), 2);
+  assert.equal(bossInterceptCells({ kind: 'gray', steps: 1 }), 4);
+  assert.equal(bossInterceptCells({ kind: 'gray', steps: 2 }), 2);
+  for (const kind of ['king', 'bully', 'night']) {
+    assert.equal(bossInterceptCells({ kind, steps: 1 }), 3);
+  }
+  assert.equal(bossInterceptCells(null), 3);
+  // Цель перехвата можно сдвинуть: 2 или 4 клетки вперёд.
+  const cat = [{ x: 5, y: 8 }];
+  assert.deepEqual(bossTarget(cat, { x: 1, y: 0 }, { ...board, cells: 2 }), { x: 7, y: 8 });
+  assert.deepEqual(bossTarget(cat, { x: 1, y: 0 }, { ...board, cells: 4 }), { x: 9, y: 8 });
+});
+
+test('король делает рывок на две клетки, хулиган после рывка отдыхает', () => {
+  const cell = (x, y) => ({ x, y, px: x, py: y });
+  const cat = [{ x: 8, y: 14 }];
+  const dir = { x: 0, y: 1 };
+  const line = [cell(8, 8), cell(7, 8), cell(6, 8)];
+  // Король: после замаха бежит две клетки в одну сторону.
+  const king = makeBoss({ kind: 'king', stepMs: BOSS_TRAITS.king.stepMs, segments: line, dx: 1, dy: 0 });
+  const kingReady = advanceBossWindup(startBossWindup(king), BOSS_WINDUP_MS);
+  assert.equal(kingReady.dashLeft, 2);
+  const k1 = stepBoss(kingReady, { ...board, segments: cat, direction: dir });
+  assert.deepEqual([k1.segments[0].x, k1.segments[0].y], [9, 8]);
+  assert.deepEqual(k1.dash, { x: 1, y: 0 });
+  assert.equal(k1.dashLeft, 1);
+  const k2 = stepBoss(k1, { ...board, segments: cat, direction: dir });
+  assert.deepEqual([k2.segments[0].x, k2.segments[0].y], [10, 8]);
+  assert.equal(k2.dash, null);
+  assert.equal(k2.dashLeft, 0);
+  // Хулиган: короткий рывок на одну клетку и пауза подольше.
+  const bully = makeBoss({ kind: 'bully', stepMs: BOSS_TRAITS.bully.stepMs, segments: line, dx: 1, dy: 0 });
+  const bullyReady = advanceBossWindup(startBossWindup(bully), BOSS_WINDUP_MS);
+  assert.equal(bullyReady.dashLeft, 1);
+  const b1 = stepBoss(bullyReady, { ...board, segments: cat, direction: dir });
+  assert.deepEqual([b1.segments[0].x, b1.segments[0].y], [9, 8]);
+  assert.equal(b1.rest, BOSS_TRAITS.bully.dashRestMs);
+  assert.equal(b1.dash, null);
+  // Обычный шаг хулигана паузу после рывка не даёт.
+  const plain = stepBoss(makeBoss({ kind: 'bully', stepMs: BOSS_TRAITS.bully.stepMs }), { ...board, segments: cat, direction: dir });
+  assert.equal(plain.rest, 0);
 });
 
 test('босс отдыхает после рывков по повадкам вида', () => {
@@ -451,6 +504,7 @@ test('старое сохранение босса из двух клеток п
   assert.equal(restored.boss.rest, 0);
   assert.equal(restored.boss.steps, 0);
   assert.equal(restored.boss.rage, 0);
+  assert.equal(restored.boss.dashLeft, 0);
   assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 250 } }).boss.windup, 250);
   assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 'много' } }).boss.windup, 0);
   const saved2 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, rest: 300, steps: 4, rage: 2 } });
@@ -490,4 +544,14 @@ test('старое сохранение босса из двух клеток п
   const cancelled = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, rage: 1, windup: 300, dash: { x: 1, y: 0 } } });
   assert.equal(cancelled.boss.windup, 0);
   assert.equal(cancelled.boss.dash, null);
+  assert.equal(cancelled.boss.dashLeft, 0);
+  // Остаток рывка короля сохраняется; без счётчика старый рывок — одна клетка.
+  const saved5 = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, kind: 'king', dash: { x: 1, y: 0 }, dashLeft: 2 },
+  });
+  assert.equal(saved5.boss.dashLeft, 2);
+  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 1, y: 0 } } }).boss.dashLeft, 1);
+  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 5, y: 5 }, dashLeft: 2 } }).boss.dashLeft, 0);
+  assert.equal(legacy3.boss.dashLeft, 1);
 });

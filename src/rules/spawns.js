@@ -492,7 +492,7 @@ export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS) {
   // Во время ярости обычный замах не нужен: босс не должен замирать.
   if (!boss || boss.windup > 0 || boss.rage > 0 || boss.stepMs <= bossTrait(boss.kind).minStepMs) return boss;
   // Телеграф рывка: босс показывает направление, куда рванёт после замаха.
-  return { ...boss, windup: windupMs, acc: 0, dash: { x: boss.dx, y: boss.dy } };
+  return { ...boss, windup: windupMs, acc: 0, dash: { x: boss.dx, y: boss.dy }, dashLeft: 0 };
 }
 
 /**
@@ -509,9 +509,9 @@ export function startBossRage(
   if (!(warnMs > 0)) {
     // Без предупреждения ярость включается сразу и сразу на полной скорости.
     const stepMs = Math.max(rageMinStepMs, Math.round(from * rageMult));
-    return { ...boss, stepMs, windup: 0, dash: null, rage: 2, acc: 0, rageWarn: 0, rageT: rampMs, rageFrom: from };
+    return { ...boss, stepMs, windup: 0, dash: null, dashLeft: 0, rage: 2, acc: 0, rageWarn: 0, rageT: rampMs, rageFrom: from };
   }
-  return { ...boss, windup: 0, dash: null, acc: 0, rage: 1, rageWarn: warnMs, rageT: 0, rageFrom: from };
+  return { ...boss, windup: 0, dash: null, dashLeft: 0, acc: 0, rage: 1, rageWarn: warnMs, rageT: 0, rageFrom: from };
 }
 
 /** Шаг босса в ярости: плавно идёт от rageFrom к цели за rampMs. */
@@ -573,9 +573,12 @@ export function advanceBossWindup(
   const stepMs = raging
     ? Math.max(rageMinStepMs, Math.round(boss.stepMs * rageMult))
     : Math.max(bossTrait(boss.kind).minStepMs, boss.stepMs - speedStepMs);
-  // Старое сохранение без поля dash: рывок идёт в текущую сторону босса.
-  const dash = boss.dash && (boss.dash.x || boss.dash.y) ? boss.dash : { x: boss.dx, y: boss.dy };
-  return { ...boss, windup: 0, dash, stepMs, acc: 0, rage: raging ? 2 : boss.rage };
+  // Ярость отменяет рывок. Иначе рывок идёт туда, куда босс замахнулся
+  // (старое сохранение без поля dash — в текущую сторону босса).
+  // Король бежит две клетки, остальные виды — одну.
+  const dash = raging ? null : boss.dash && (boss.dash.x || boss.dash.y) ? boss.dash : { x: boss.dx, y: boss.dy };
+  const dashLeft = raging ? 0 : Math.max(1, Math.floor(Number(bossTrait(boss.kind).dashCells) || 1));
+  return { ...boss, windup: 0, dash, dashLeft, stepMs, acc: 0, rage: raging ? 2 : boss.rage };
 }
 
 /** Отсчитывает передышку босса между рывками. */
@@ -649,6 +652,7 @@ export function spawnBoss({
     rest: 0,
     steps: 0,
     dash: null,
+    dashLeft: 0,
     rage: 0,
     rageWarn: 0,
     rageT: 0,
@@ -661,12 +665,28 @@ export function spawnBoss({
  * Куда метит босс: не в голову кота, а вперёд по его ходу, чтобы встать на пути.
  * Если направления нет, метит в голову кота. Точка не выходит за края поля.
  */
-export function bossTarget(segments = [], direction = null, { cols = Infinity, rows = Infinity } = {}) {
+/**
+ * Сколько клеток вперёд метит босс на этом шаге. Серый мыш чередует дальность,
+ * поэтому его маршрут перехвата меняется от шага к шагу.
+ */
+export function bossInterceptCells(boss) {
+  if (!boss || !boss.kind) return BOSS_INTERCEPT_CELLS;
+  const trait = bossTrait(boss.kind);
+  const alt = trait.interceptAlt;
+  if (Array.isArray(alt) && alt.length > 0) {
+    const step = Math.max(0, Math.floor(Number(boss?.steps) || 0));
+    const cells = Number(alt[step % alt.length]);
+    if (cells > 0) return cells;
+  }
+  return BOSS_INTERCEPT_CELLS;
+}
+
+export function bossTarget(segments = [], direction = null, { cols = Infinity, rows = Infinity, cells = BOSS_INTERCEPT_CELLS } = {}) {
   const head = segments[0];
   if (!head) return null;
   if (!direction || (!direction.x && !direction.y)) return head;
-  const x = head.x + direction.x * BOSS_INTERCEPT_CELLS;
-  const y = head.y + direction.y * BOSS_INTERCEPT_CELLS;
+  const x = head.x + direction.x * cells;
+  const y = head.y + direction.y * cells;
   return {
     x: Math.max(0, Math.min(cols - 1, x)),
     y: Math.max(0, Math.min(rows - 1, y)),
@@ -681,7 +701,7 @@ export function stepBoss(
   const head = boss.segments[0];
   const body = boss.segments[1];
   const tail = boss.segments[boss.segments.length - 1];
-  const target = bossTarget(segments, direction, { cols, rows });
+  const target = bossTarget(segments, direction, { cols, rows, cells: bossInterceptCells(boss) });
   const blocked = new Set();
   const mark = (p) => {
     if (p) blocked.add(p.y * cols + p.x);
@@ -719,11 +739,13 @@ export function stepBoss(
       ? { x: catHead.x + direction.x, y: catHead.y + direction.y }
       : null;
   const unfair = (x, y) => Boolean(catFront && x === catFront.x && y === catFront.y);
-  const moveTo = (d) => {
+  const moveTo = (d, { nextDash = null, nextDashLeft = 0, afterDash = false } = {}) => {
     // Считаем шаги: после рывка по повадкам вида босс может передохнуть.
     const steps = (boss.steps || 0) + 1;
     const trait = bossTrait(boss.kind);
-    const rest = trait.restEvery > 0 && steps % trait.restEvery === 0 ? trait.restMs : 0;
+    let rest = trait.restEvery > 0 && steps % trait.restEvery === 0 ? trait.restMs : 0;
+    // Хулиган после короткого рывка берёт паузу подольше.
+    if (afterDash && trait.dashRestMs > 0) rest = Math.max(rest, trait.dashRestMs);
     return {
       ...boss,
       segments: [
@@ -736,18 +758,24 @@ export function stepBoss(
       steps,
       rest,
       acc: 0,
-      dash: null,
+      dash: nextDash,
+      dashLeft: nextDashLeft,
     };
   };
   // Телеграф рывка: после замаха босс шагает строго туда, куда замахнулся.
-  // Если путь закрыт или там клетка перед головой кота — босс ждёт.
+  // Король бежит две клетки подряд. Если путь закрыт или там клетка перед
+  // головой кота — босс ждёт, и рывок заканчивается.
   if (boss.dash && (boss.dash.x || boss.dash.y)) {
     const d = { x: boss.dash.x, y: boss.dash.y };
-    if (can(head.x + d.x, head.y + d.y) && !unfair(head.x + d.x, head.y + d.y)) return moveTo(d);
-    return { ...boss, acc: 0, dash: null };
+    if (!can(head.x + d.x, head.y + d.y) || unfair(head.x + d.x, head.y + d.y)) {
+      return { ...boss, acc: 0, dash: null, dashLeft: 0 };
+    }
+    const left = Math.max(1, Number(boss.dashLeft) || 1) - 1;
+    if (left > 0) return moveTo(d, { nextDash: { x: d.x, y: d.y }, nextDashLeft: left });
+    return moveTo(d, { afterDash: true });
   }
   const valid = dirs.filter((d) => can(head.x + d.x, head.y + d.y) && !unfair(head.x + d.x, head.y + d.y));
-  if (valid.length === 0) return { ...boss, acc: 0, dash: null };
+  if (valid.length === 0) return { ...boss, acc: 0, dash: null, dashLeft: 0 };
   const distAfter = (d) => (target ? Math.abs(target.x - head.x - d.x) + Math.abs(target.y - head.y - d.y) : 0);
   const distNow = target ? Math.abs(dx) + Math.abs(dy) : 0;
   // Босс идёт к цели кратчайшим путём, а при равных вариантах держит курс

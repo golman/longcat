@@ -230,16 +230,20 @@ export const BOSS_KINDS = [
   { id: 'night', name: 'Ночной мыш' },
 ];
 
-// Повадки видов: скорость шага и передышки между рывками.
-// Серый — золотая середина, король едет ровно и медленнее,
-// хулиган делает три быстрых шага и коротко отдыхает,
-// ночной мыш самый быстрый, но замирает чаще и дольше.
+// Повадки видов: скорость шага, передышки и своя угроза.
+// Серый — золотая середина и чередует дальность перехвата (interceptAlt).
+// Король едет ровно и медленнее, но делает рывок на две клетки (dashCells).
+// Хулиган делает три быстрых шага, коротко отдыхает, а после рывка берёт паузу
+// подольше (dashRestMs).
+// Ночной мыш самый быстрый, замирает чаще и гасит свет вокруг кота.
 export const BOSS_TRAITS = {
-  gray: { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0 },
-  king: { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0 },
-  bully: { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85 },
-  night: { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130 },
+  gray: { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0, dashCells: 1, dashRestMs: 0, interceptAlt: [2, 4] },
+  king: { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: null },
+  bully: { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85, dashCells: 1, dashRestMs: 340, interceptAlt: null },
+  night: { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130, dashCells: 1, dashRestMs: 0, interceptAlt: null },
 };
+// Ночной мыш: кот видит только вокруг себя, дальше поле тонет в темноте.
+export const BOSS_NIGHT_VISION_CELLS = 5;
 
 // Звуки босса: писк чаще и громче, когда босс близко к коту.
 export const BOSS_NEAR_DISTANCE = 5;

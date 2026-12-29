@@ -83,6 +83,7 @@ export function snapshotRun(g) {
             rest: cleanNumber(g.boss.rest, 0, 3000),
             steps: Math.floor(cleanNumber(g.boss.steps, 0, 1000000)),
             dash: g.boss.dash ? { x: g.boss.dash.x, y: g.boss.dash.y } : null,
+            dashLeft: Math.floor(cleanNumber(g.boss.dashLeft, 0, 10)),
             rage: Math.floor(cleanNumber(g.boss.rage, 0, 2)),
             rageWarn: cleanNumber(g.boss.rageWarn, 0, 5000),
             rageT: cleanNumber(g.boss.rageT, 0, 100000),
@@ -212,12 +213,14 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
       let rageT = cleanNumber(raw.rageT, 0, 100000);
       let rageFrom = cleanNumber(raw.rageFrom, 0, 5000);
       let dash = isUnitDir(raw.dash) ? { x: raw.dash.x, y: raw.dash.y } : null;
+      let dashLeft = Math.floor(cleanNumber(raw.dashLeft, 0, 10));
       // Старые сохранения: ярость после замаха (rage 1 + windup) и ярость
       // без плавного разгона (rage 2 без полей ярости).
       if (rage === 1) {
         if (windup > 0) {
           windup = 0;
           dash = null;
+          dashLeft = 0;
           rageWarn = BOSS_RAGE_WARN_MS;
           rageFrom = stepMs;
           rageT = 0;
@@ -240,6 +243,9 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
       const dirY = dirOk ? raw.dy : Math.sign(segments[0].y - segments[1].y);
       // Старый замах без поля dash: телеграф рывка смотрит в сторону босса.
       if (windup > 0 && rage === 0 && !dash) dash = { x: dirX, y: dirY };
+      // Ярость и замах без рывка не хранят остаток рывка.
+      if (rage > 0) { dash = null; dashLeft = 0; }
+      else if (dash && !(dashLeft > 0)) dashLeft = 1;
       boss = {
         kind: bossKind,
         segments,
@@ -251,6 +257,7 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
         rest: cleanNumber(raw.rest, 0, 3000),
         steps: Math.floor(cleanNumber(raw.steps, 0, 1000000)),
         dash,
+        dashLeft: dash ? Math.max(1, dashLeft) : 0,
         rage,
         rageWarn,
         rageT,
