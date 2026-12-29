@@ -21,6 +21,7 @@ export const game = {
   reduceMotionPref: false,
   lessFlash: false,
   lessFlashPref: false,
+  themeMode: 'auto',
   bossDifficulty: 'normal',
   bossDailyPref: false,
 

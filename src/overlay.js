@@ -113,6 +113,15 @@ function settingsHTML(g) {
           <label class="toggle-row"><input type="checkbox" data-less-flash ${g.lessFlashPref ? 'checked' : ''}> Меньше вспышек</label>
           <label class="toggle-row"><input type="checkbox" data-toggle="contrast" ${contrast ? 'checked' : ''}> Контрастная тема</label>
         </div>
+        <span class="picker-label">Тема</span>
+        <div class="mode-row" role="group" aria-label="Тема">
+          ${['auto', 'light', 'dark']
+            .map(
+              (id) =>
+                `<button class="mode-btn${g.themeMode === id ? ' is-active' : ''}" type="button" data-theme="${id}" aria-pressed="${g.themeMode === id}">${id === 'auto' ? 'Авто' : id === 'light' ? 'Светлая' : 'Тёмная'}</button>`,
+            )
+            .join('')}
+        </div>
         <span class="picker-label">Боссы</span>
         <div class="mode-row" role="group" aria-label="Сложность босса">
           ${Object.entries(BOSS_DIFFICULTIES)

@@ -58,6 +58,7 @@ import {
   loadBossDifficulty,
   loadBossMedals,
   loadLessFlash,
+  loadTheme,
   loadSavedRun,
   loadSound,
   loadStreak,
@@ -74,6 +75,7 @@ import {
   saveCharacter,
   saveField,
   saveLessFlash,
+  saveTheme,
   saveMode,
   saveMusic,
   saveMasterVolume,
@@ -256,6 +258,17 @@ async function handleClick(event) {
     if (BOSS_DIFFICULTIES[next]) {
       game.bossDifficulty = next;
       saveBossDifficulty(next);
+      openPopup('settings');
+    }
+    return;
+  }
+  const themeButton = event.target.closest('[data-theme]');
+  if (themeButton) {
+    const next = themeButton.dataset.theme;
+    if (next === 'auto' || next === 'light' || next === 'dark') {
+      game.themeMode = next;
+      saveTheme(next);
+      applyTheme();
       openPopup('settings');
     }
     return;
@@ -551,6 +564,15 @@ function updateLessFlash() {
   game.lessFlash = Boolean(game.lessFlashPref);
   document.body.classList.toggle('less-flash', game.lessFlash);
   if (game.lessFlash) game.particles = [];
+}
+
+const colorSchemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function applyTheme() {
+  const mode = game.themeMode || 'auto';
+  const dark = mode === 'dark' || (mode === 'auto' && colorSchemeQuery && colorSchemeQuery.matches);
+  document.body.classList.toggle('theme-dark', dark);
+  document.body.classList.toggle('theme-light', mode === 'light');
 }
 
 /* ---------- Фокус в окне ---------- */
@@ -1051,6 +1073,13 @@ if (game.dailyDone) {
 
 overlay.inert = true;
 if (loadContrast()) document.body.classList.add('theme-contrast');
+game.themeMode = loadTheme();
+applyTheme();
+if (colorSchemeQuery && colorSchemeQuery.addEventListener) {
+  colorSchemeQuery.addEventListener('change', () => {
+    if (game.themeMode === 'auto') applyTheme();
+  });
+}
 game.reduceMotionPref = loadReducedMotion();
 updateReducedMotion();
 game.lessFlashPref = loadLessFlash();
