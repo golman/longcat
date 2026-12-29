@@ -9,7 +9,7 @@ export { coinsForRun, bossWinBonus, bossNoHitBonus, bossTimeBonus, bossRewards, 
 
 /* ---------- Столкновения ---------- */
 export { eatsAt, collisionReason } from './rules/collisions.js';
-export { freeCells, reachableCells, isReachable, pickFreeCell, pickSpawnCell, placeObstacles, obstacleTarget, spawnObstacle, placeMaze, openGate, passedGate, removeMazeWalls, moverCountTarget, spawnMover, stepMover, spawnBoss, stepBoss, bossCells, bossDistance, bossSqueakDelay, startBossWindup, advanceBossWindup, advanceBossRest, startBossRage, advanceBossRage, bossRageStepMs, bossTarget, bossInterceptCells, bossNightVision, bossFinalUnlocked, bossOfDay, dropBossBox } from './rules/spawns.js';
+export { freeCells, reachableCells, isReachable, pickFreeCell, pickSpawnCell, placeObstacles, obstacleTarget, spawnObstacle, placeMaze, openGate, passedGate, removeMazeWalls, moverCountTarget, spawnMover, stepMover, spawnBoss, bossStepMsForCat, stepBoss, bossCells, bossDistance, bossSqueakDelay, startBossWindup, advanceBossWindup, advanceBossRest, startBossRage, advanceBossRage, bossRageStepMs, bossTarget, bossInterceptCells, bossNightVision, bossFinalUnlocked, bossOfDay, dropBossBox } from './rules/spawns.js';
 
 /* ---------- Спавн предметов и вещей ---------- */
 

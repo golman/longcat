@@ -50,7 +50,8 @@ const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
 const { startNewRun, tick, checkLevel, inputDir, endRun, shareText, completeLevel } = await import('../src/game-flow.js');
 const { uiHooks, hideBossBanner } = await import('../src/ui.js');
-const { coinsForRun } = await import('../src/rules.js');
+const { coinsForRun, bossStepMsForCat } = await import('../src/rules.js');
+const { BOSS_TRAITS } = await import('../src/config.js');
 
 uiHooks.checkLevel = checkLevel;
 
@@ -487,5 +488,44 @@ test('game flow: сложность босса задаёт скорость и 
   beginBossBattle(13, { difficulty: 'evil' });
   assert.ok(game.boss.stepMs < normalStep);
   assert.equal(game.boss.difficulty, 'evil');
+  game.bossDifficulty = 'normal';
+});
+
+test('game flow: скорость босса привязана к темпу кота на 5-м и 15-м уровне', () => {
+  const enterBoss = (level, eaten, interval, difficulty = 'normal') => {
+    applyFieldSpec(game, 'normal');
+    game.rng = createRng(18);
+    game.mode = 'classic';
+    game.bossMedals = {};
+    game.bossBests = {};
+    game.bossDailyPref = true;
+    game.bossDifficulty = difficulty;
+    startNewRun();
+    game.level = level;
+    game.eaten = eaten;
+    game.interval = interval;
+    completeLevel();
+    return game.boss;
+  };
+  // 5-й уровень: кот уже разогнан, шаг босса подстроен под него.
+  const at5 = enterBoss(5, 12, 107);
+  assert.ok(at5, 'на 5-м уровне начинается бой');
+  assert.equal(at5.stepMs, bossStepMsForCat(at5.kind, 107, 'normal'));
+  assert.ok(at5.stepMs < BOSS_TRAITS[at5.kind].stepMs, 'босс быстрее своей базовой скорости');
+  // 15-й уровень: кот на предельной скорости, босс тоже быстрее, чем на 5-м.
+  const at15 = enterBoss(15, 45, 78);
+  assert.ok(at15, 'на 15-м уровне начинается бой');
+  assert.equal(at15.kind, at5.kind);
+  assert.equal(at15.stepMs, bossStepMsForCat(at15.kind, 78, 'normal'));
+  assert.ok(at15.stepMs < at5.stepMs, 'на 15-м уровне босс быстрее, чем на 5-м');
+  assert.ok(at15.stepMs >= 120, 'шаг босса не падает ниже общего предела');
+  // «Без спешки»: шаг кота не растёт, босс получает базовую скорость вида.
+  const relax = enterBoss(5, 0, 155);
+  assert.equal(relax.kind, at5.kind);
+  assert.equal(relax.stepMs, BOSS_TRAITS[relax.kind].stepMs);
+  // Сложность по-прежнему меняет скорость поверх привязки к коту.
+  const evil = enterBoss(5, 12, 107, 'evil');
+  assert.ok(evil.stepMs < at5.stepMs);
+  assert.equal(evil.difficulty, 'evil');
   game.bossDifficulty = 'normal';
 });

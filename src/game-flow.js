@@ -578,6 +578,7 @@ export function startBossFight() {
     direction: game.direction,
     forcedKind,
     difficulty: game.bossDifficulty,
+    catInterval: game.interval,
     random: game.rng,
   });
   if (!game.boss) return false;

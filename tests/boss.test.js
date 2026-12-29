@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  BASE_INTERVAL,
   BOSS_DASH_STAGE2_BONUS,
   BOSS_DIFFICULTIES,
   BOSS_KINDS,
+  BOSS_MIN_STEP_MS,
   BOSS_NEAR_DISTANCE,
   BOSS_NIGHT_VISION_CELLS,
   BOSS_NIGHT_VISION_STAGE2_CELLS,
@@ -20,6 +22,7 @@ import {
   BOSS_TRAITS,
   BOSS_VOICES,
   BOSS_WINDUP_MS,
+  MIN_INTERVAL,
 } from '../src/config.js';
 import {
   advanceBossRage,
@@ -32,6 +35,7 @@ import {
   bossOfDay,
   bossRageStepMs,
   bossSqueakDelay,
+  bossStepMsForCat,
   bossTarget,
   dropBossBox,
   sanitizeSavedRun,
@@ -626,6 +630,31 @@ test('вторая стадия усиливает угрозы видов с 11
   const box = dropBossBox(bully, { ...board, segments: [{ x: 2, y: 2 }], random: () => 0.5 });
   assert.deepEqual(box, { x: 5, y: 8, kind: 'box', seed: 0.5 });
   assert.equal(dropBossBox(bully, { ...board, segments: [{ x: 2, y: 2 }], obstacles: [{ x: 5, y: 8, kind: 'box' }] }), null);
+});
+
+test('в обычном забеге шаг босса привязан к шагу кота', () => {
+  assert.equal(bossStepMsForCat('gray', BASE_INTERVAL, 'normal'), BOSS_TRAITS.gray.stepMs);
+  const level5 = bossStepMsForCat('gray', 107, 'normal');
+  assert.equal(level5, Math.round((BOSS_TRAITS.gray.stepMs * 107) / BASE_INTERVAL));
+  const level15 = bossStepMsForCat('gray', MIN_INTERVAL, 'normal');
+  assert.equal(level15, Math.round((BOSS_TRAITS.gray.stepMs * MIN_INTERVAL) / BASE_INTERVAL));
+  assert.ok(level15 < level5 && level5 < BOSS_TRAITS.gray.stepMs);
+  assert.ok(level15 >= BOSS_MIN_STEP_MS);
+  // Шаг кота зажимается в пределы скорости забега.
+  assert.equal(bossStepMsForCat('gray', 10, 'normal'), level15);
+  assert.equal(bossStepMsForCat('gray', 9999, 'normal'), BOSS_TRAITS.gray.stepMs);
+  assert.equal(bossStepMsForCat('gray', NaN, 'normal'), BOSS_TRAITS.gray.stepMs);
+  // Сложность и повадки вида сохраняются поверх привязки к коту.
+  assert.ok(bossStepMsForCat('gray', 107, 'easy') > level5);
+  assert.ok(bossStepMsForCat('gray', 107, 'evil') < level5);
+  assert.ok(bossStepMsForCat('night', 107, 'normal') < level5);
+  // spawnBoss передаёт шаг кота в расчёт.
+  const opts = { ...board, segments: [{ x: 1, y: 1 }], random: () => 0.4, forcedKind: 'gray' };
+  const slow = spawnBoss({ ...opts, catInterval: BASE_INTERVAL });
+  const fast = spawnBoss({ ...opts, catInterval: 100 });
+  assert.equal(slow.stepMs, BOSS_TRAITS.gray.stepMs);
+  assert.equal(fast.stepMs, bossStepMsForCat('gray', 100, 'normal'));
+  assert.ok(fast.stepMs < slow.stepMs);
 });
 
 test('сложность босса меняет скорость и порог ярости', () => {

@@ -1,7 +1,9 @@
 import {
+  BASE_INTERVAL,
   BOSS_DASH_STAGE2_BONUS,
   BOSS_DIFFICULTIES,
   BOSS_KINDS,
+  BOSS_MIN_STEP_MS,
   BOSS_NIGHT_VISION_CELLS,
   BOSS_NIGHT_VISION_STAGE2_CELLS,
   BOSS_INTERCEPT_CELLS,
@@ -15,6 +17,7 @@ import {
   BOSS_SQUEAK_NEAR_MS,
   BOSS_TRAITS,
   BOSS_WINDUP_MS,
+  MIN_INTERVAL,
   MOVER_MIN_EATEN,
   MOVER_SPAWN_GAP,
   MOVER_STEP_MS,
@@ -631,6 +634,20 @@ export function dropBossBox(boss, { cols, rows, segments = [], obstacles = [], m
   return { x, y, kind: 'box', seed: random() };
 }
 
+/**
+ * Шаг босса на старте боя в обычном забеге. Привязан к текущему шагу кота:
+ * чем быстрее кот, тем быстрее босс. Сложность и повадки вида сохраняются.
+ * Шаг кота зажимается в пределы скорости забега, чтобы босс не был слишком
+ * быстрым или слишком медленным.
+ */
+export function bossStepMsForCat(kind, catInterval = BASE_INTERVAL, difficulty = 'normal') {
+  const trait = bossTrait(kind);
+  const diff = BOSS_DIFFICULTIES[difficulty] || BOSS_DIFFICULTIES.normal;
+  const interval = Math.min(BASE_INTERVAL, Math.max(MIN_INTERVAL, Number.isFinite(catInterval) ? catInterval : BASE_INTERVAL));
+  const speedScale = interval / BASE_INTERVAL;
+  return Math.max(BOSS_MIN_STEP_MS, Math.round(trait.stepMs * speedScale * diff.stepMult));
+}
+
 export function spawnBoss({
   cols,
   rows,
@@ -644,6 +661,7 @@ export function spawnBoss({
   direction = null,
   forcedKind = null,
   difficulty = 'normal',
+  catInterval = BASE_INTERVAL,
   random = Math.random,
 } = {}) {
   const catHead = segments[0];
@@ -697,7 +715,6 @@ export function spawnBoss({
   const kind = BOSS_KINDS.some((b) => b.id === forcedKind)
     ? forcedKind
     : normalKinds[Math.min(normalKinds.length - 1, Math.max(0, Math.floor(random() * normalKinds.length)))].id;
-  const diff = BOSS_DIFFICULTIES[difficulty] || BOSS_DIFFICULTIES.normal;
   return {
     kind,
     difficulty: BOSS_DIFFICULTIES[difficulty] ? difficulty : 'normal',
@@ -709,7 +726,7 @@ export function spawnBoss({
     ],
     dx: dir.x,
     dy: dir.y,
-    stepMs: Math.max(120, Math.round(bossTrait(kind).stepMs * diff.stepMult)),
+    stepMs: bossStepMsForCat(kind, catInterval, difficulty),
     acc: 0,
     windup: 0,
     rest: 0,
