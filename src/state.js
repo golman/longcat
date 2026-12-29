@@ -60,8 +60,10 @@ export const game = {
   boss: null,
   bossSqueakAcc: 0,
   bossEaten: 0,
+  bossScore: 0,
   bossTimeMs: 0,
   bossWon: false,
+  bossWins: 0,
   // Награды за бой: касался ли кот босса, итог наград и значки видов.
   bossTouched: false,
   bossRewards: null,

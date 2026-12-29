@@ -11,6 +11,7 @@ import {
   BOSS_KINDS,
   BOSS_LEVEL_EVERY,
   BOSS_MEDALS,
+  BOSS_MEDAL_LEVELS,
   BOSS_RAGE_AT,
   BOSS_SHIELD_AT,
   BOSS_STAGE2_AT,
@@ -29,7 +30,7 @@ import {
   SPECIAL_MIN_EATEN,
   SPECIAL_TYPES,
 } from './config.js';
-import { applyFieldSpec, game } from './state.js';import { updateDailyUI, updateUI } from './ui.js';import {
+import { applyFieldSpec, game } from './state.js';import { hideBossBanner, showBossBanner, updateDailyUI, updateUI } from './ui.js';import {
   addRunToHistory,
   bossDistance,
   bossEffortBonus,
@@ -37,6 +38,7 @@ import { applyFieldSpec, game } from './state.js';import { updateDailyUI, update
   bossMedalLevel,
   bossOfDay,
   bossRecordBonus,
+  bossRewardParts,
   bossRewards,
   coinsForRun,
   collisionReason,
@@ -417,6 +419,7 @@ export function expireGoldenFish() {
 
 export function resetRound() {
   hideCoachTip();
+  hideBossBanner();
   const hx = Math.max(3, Math.floor(game.cols * 0.3));
   const hy = Math.floor(game.rows / 2);
   game.segments = [
@@ -460,8 +463,10 @@ export function resetRound() {
   game.boss = null;
   game.bossSqueakAcc = 0;
   game.bossEaten = 0;
+  game.bossScore = 0;
   game.bossTimeMs = 0;
   game.bossWon = false;
+  game.bossWins = 0;
   game.bossTouched = false;
   game.bossRewards = null;
   game.bossMedal = null;
@@ -531,6 +536,7 @@ export function shareText(g = game) {
 
 /** Начинает бой с боссом: чистит поле от вещей и ставит босса. */
 export function startBossFight() {
+  hideBossBanner();
   game.obstacles = [];
   game.movers = [];
   game.maze = null;
@@ -543,6 +549,7 @@ export function startBossFight() {
   game.specialStreak = 0;
   game.bossSqueakAcc = 0;
   game.bossEaten = 0;
+  game.bossScore = 0;
   game.bossTimeMs = 0;
   game.bossWon = false;
   game.bossTouched = false;
@@ -586,9 +593,10 @@ function winBossFight() {
   const kind = game.boss.kind;
   const prevBest = Number(game.bossBests[kind]) || 0;
   game.bossBestKind = kind;
-  game.bossBestNew = game.score > prevBest && game.score > 0;
+  // Рекорд вида считается по очкам, набранным в бою, а не за весь забег.
+  game.bossBestNew = game.bossScore > prevBest && game.bossScore > 0;
   if (game.bossBestNew) {
-    game.bossBests = { ...game.bossBests, [kind]: game.score };
+    game.bossBests = { ...game.bossBests, [kind]: game.bossScore };
     saveBossBests(game.bossBests);
   }
   // Награды за победу: победа, чистая победа, время боя и рекорд вида.
@@ -614,6 +622,7 @@ function winBossFight() {
     }
   }
   game.coins += rewards.total;
+  game.bossWins += 1;
   saveCoins(game.coins);
   // Бой окончен — босс уходит, забег продолжается со следующего уровня.
   game.boss = null;
@@ -621,7 +630,28 @@ function winBossFight() {
   unlock('boss');
   soundBossWin();
   soundCoins();
-  recordEvent('boss_win', { kind, score: game.score, rewards: rewards.total });
+  recordEvent('boss_win', {
+    kind,
+    score: game.score,
+    fightScore: game.bossScore,
+    fightTimeMs: Math.round(game.bossTimeMs),
+    rewards: rewards.total,
+  });
+  // Короткий баннер с разбором наград и статистикой боя, без остановки забега.
+  const dist = game.bossMinDistance === null || game.bossMinDistance === undefined ? '—' : `${game.bossMinDistance}`;
+  const rage = ((Number(game.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
+  let medalInfo = '';
+  if (BOSS_MEDALS[kind] && game.bossMedalLevel) {
+    const medalName = BOSS_MEDALS[kind].name;
+    const levelName = (BOSS_MEDAL_LEVELS[game.bossMedalLevel] || '').toLowerCase();
+    if (game.bossMedalNew) medalInfo = ` · ${medalName}: ${levelName} — новый!`;
+    else if (game.bossMedalUpgrade) medalInfo = ` · ${medalName}: ${levelName} — улучшен!`;
+    else medalInfo = ` · ${medalName}: ${levelName}`;
+  }
+  showBossBanner(
+    `Босс побеждён! +${rewards.total} монет`,
+    `${bossRewardParts(rewards).join(' · ')}${medalInfo} · Дистанция ${dist} кл · Ярость ${rage} с · Счёт боя ${game.bossScore}`,
+  );
   beginLevel();
   const head = game.segments[0];
   const voice = BOSS_VOICES[kind] || BOSS_VOICES.gray;
@@ -762,13 +792,15 @@ export function continueRun() {
   game.shield = Boolean(saved.shield);
   game.bossTouched = Boolean(saved.bossTouched);
   game.bossEaten = Number.isFinite(saved.bossEaten) ? saved.bossEaten : 0;
+  game.bossScore = Number.isFinite(saved.bossScore) ? saved.bossScore : 0;
   game.bossTimeMs = Number.isFinite(saved.bossTimeMs) ? saved.bossTimeMs : 0;
   game.bossWon = Boolean(saved.bossWon);
-  game.bossRewards = null;
-  game.bossMedal = null;
-  game.bossMedalNew = false;
-  game.bossMedalUpgrade = false;
-  game.bossMedalLevel = null;
+  game.bossWins = Number.isFinite(saved.bossWins) ? saved.bossWins : 0;
+  game.bossRewards = saved.bossRewards ? { ...saved.bossRewards } : null;
+  game.bossMedal = saved.bossMedal || null;
+  game.bossMedalNew = Boolean(saved.bossMedalNew);
+  game.bossMedalUpgrade = Boolean(saved.bossMedalUpgrade);
+  game.bossMedalLevel = saved.bossMedalLevel || null;
   game.bossMinDistance = Number.isFinite(saved.bossMinDistance) ? saved.bossMinDistance : null;
   game.bossRageMs = Number.isFinite(saved.bossRageMs) ? Math.max(0, saved.bossRageMs) : 0;
   game.bossBestKind = saved.bossBestKind || null;
@@ -822,6 +854,7 @@ export function pauseGame() {
 export function endRun(reason) {
   if (game.state !== 'running') return;
   stopMusic();
+  hideBossBanner();
   const won = reason === 'won';
   const timeUp = reason === 'time';
   game.state = won ? 'won' : timeUp ? 'time' : 'over';
@@ -853,9 +886,9 @@ export function endRun(reason) {
     const kind = game.boss.kind;
     const prev = Number(game.bossBests[kind]) || 0;
     game.bossBestKind = kind;
-    game.bossBestNew = game.score > prev && game.score > 0;
+    game.bossBestNew = game.bossScore > prev && game.bossScore > 0;
     if (game.bossBestNew) {
-      game.bossBests = { ...game.bossBests, [kind]: game.score };
+      game.bossBests = { ...game.bossBests, [kind]: game.bossScore };
       saveBossBests(game.bossBests);
     }
     const rewards = bossRewards({ won: false, touched: game.bossTouched, runTimeMs: game.bossTimeMs });
@@ -995,6 +1028,7 @@ export function tick() {
     game.eaten += 1;
     if (game.boss) {
       game.bossEaten += 1;
+      game.bossScore += points * scoreMult;
       // Щит в подарок на 10-й рыбке боя: один шанс спастись.
       if (game.bossEaten === BOSS_SHIELD_AT && !game.shield) {
         game.shield = true;

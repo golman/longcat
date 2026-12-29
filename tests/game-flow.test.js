@@ -49,7 +49,7 @@ globalThis.performance = { now: () => 0 };
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
 const { startNewRun, tick, checkLevel, inputDir, endRun, shareText, completeLevel } = await import('../src/game-flow.js');
-const { uiHooks } = await import('../src/ui.js');
+const { uiHooks, hideBossBanner } = await import('../src/ui.js');
 const { coinsForRun } = await import('../src/rules.js');
 
 uiHooks.checkLevel = checkLevel;
@@ -226,6 +226,7 @@ test('game flow: победа над боссом даёт монеты, зна�
   game.bossTouched = false;
   game.bossTimeMs = 0;
   game.bossEaten = 12;
+  game.bossScore = 90;
   game.eaten = 40;
   game.score = 100;
   const coinsBefore = game.coins;
@@ -243,10 +244,12 @@ test('game flow: победа над боссом даёт монеты, зна�
   assert.equal(game.bossMedalLevel, 'gold');
   assert.equal(game.bossMedalUpgrade, false);
   assert.deepEqual(game.bossMedals, { [kind]: 'gold' });
-  // Лучший результат вида обновлён победой.
+  // Лучший результат вида обновлён счётом боя, а не всем счётом забега.
   assert.equal(game.bossBestKind, kind);
   assert.equal(game.bossBestNew, true);
-  assert.equal(game.bossBests[kind], game.score);
+  assert.ok(game.bossScore > 90, 'счёт боя вырос за 13-ю рыбку');
+  assert.equal(game.bossBests[kind], game.bossScore);
+  assert.equal(game.bossWins, 1);
   // Рыбки боя не засчитаны в цель следующего уровня.
   assert.equal(game.levelFish, 0);
   // После победы обычная цель уровня снова работает.
@@ -255,6 +258,71 @@ test('game flow: победа над боссом даёт монеты, зна�
   tick();
   assert.equal(game.state, 'running');
   assert.equal(game.levelFish, 1);
+  hideBossBanner();
+});
+
+test('game flow: повторная победа в том же забеге не даёт рекорд и значок без заслуг', () => {
+  beginBossBattle(15, { bests: {}, medals: {}, difficulty: 'normal' });
+  const kind = game.boss.kind;
+  const winFight = (bossScore, touched) => {
+    game.segments = [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }, { x: 2, y: 5 }];
+    game.direction = { x: 1, y: 0 };
+    game.turnQueue = [];
+    game.goldenFish = null;
+    game.specialFood = null;
+    game.obstacles = [];
+    game.movers = [];
+    game.boss.segments = [
+      { x: 11, y: 12, px: 11, py: 12 },
+      { x: 10, y: 12, px: 10, py: 12 },
+      { x: 9, y: 12, px: 9, py: 12 },
+    ];
+    game.boss.dx = 1;
+    game.boss.dy = 0;
+    game.boss.acc = 0;
+    game.boss.windup = 0;
+    game.boss.rest = 0;
+    game.boss.rage = 0;
+    game.boss.dash = null;
+    game.boss.dashLeft = 0;
+    game.food = { x: 6, y: 5 };
+    game.bossTouched = touched;
+    game.bossEaten = 12;
+    game.bossScore = bossScore;
+    tick();
+  };
+  // Первая победа: рекорд и золотой значок.
+  game.bossBests = { [kind]: 100 };
+  game.bossTimeMs = 0;
+  winFight(150, false);
+  assert.equal(game.bossBestNew, true);
+  assert.ok(game.bossBests[kind] > 150);
+  assert.equal(game.bossMedalNew, true);
+  assert.equal(game.bossMedalLevel, 'gold');
+  const bestAfterFirst = game.bossBests[kind];
+  hideBossBanner();
+  // Второй бой в том же забеге: босс с тем же видом, счёт боя хуже, было касание.
+  game.level = 10;
+  completeLevel();
+  game.boss = { ...game.boss, kind };
+  game.bossBests = { ...game.bossBests, [kind]: bestAfterFirst };
+  game.bossTimeMs = 0;
+  winFight(60, true);
+  assert.equal(game.bossBestNew, false, 'слабый бой не даёт рекорд вида');
+  assert.equal(game.bossBests[kind], bestAfterFirst);
+  assert.equal(game.bossRewards.record, 0, 'без рекорда нет бонуса за рекорд');
+  assert.equal(game.bossRewards.noHit, 0, 'с касанием нет бонуса за чистую победу');
+  assert.equal(game.bossMedalNew, false);
+  assert.equal(game.bossMedalUpgrade, false, 'серебро не ухудшает золото');
+  assert.deepEqual(game.bossMedals, { [kind]: 'gold' });
+  assert.equal(game.bossWins, 2);
+  hideBossBanner();
+  // Конец забега после победы не платит награды за бой второй раз.
+  const coinsBeforeEnd = game.coins;
+  game.score = 120;
+  endRun('over');
+  assert.equal(game.coins, coinsBeforeEnd + coinsForRun(120));
+  clearTimeout(game.overlayTimer);
 });
 
 test('game flow: статистика босса считает минимальную дистанцию до босса', () => {
@@ -282,6 +350,7 @@ test('game flow: рекорд вида босса не уменьшается о
   beginBossBattle(10);
   const kind = game.boss.kind;
   game.bossBests = { [kind]: 500 };
+  game.bossScore = 60;
   game.score = 60;
   game.bossMinDistance = 4;
   game.bossRageMs = 3200;
@@ -342,6 +411,7 @@ test('game flow: утешительный приз за 10 рыбок боя б�
   beginBossBattle(14, { bests: {}, medals: {}, difficulty: 'normal' });
   const kind = game.boss.kind;
   game.bossEaten = 10;
+  game.bossScore = 80;
   game.score = 80;
   const coinsBefore = game.coins;
   endRun('over');
@@ -350,6 +420,7 @@ test('game flow: утешительный приз за 10 рыбок боя б�
   assert.equal(game.coins, coinsBefore + coinsForRun(80) + 90);
   assert.equal(game.bossBestKind, kind);
   assert.equal(game.bossBestNew, true);
+  assert.equal(game.bossBests[kind], 80);
   assert.equal(game.bossWon, false);
   clearTimeout(game.overlayTimer);
 });

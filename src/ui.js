@@ -47,8 +47,39 @@ const recBossNight = document.getElementById('recBossNight');
 const recBossFinal = document.getElementById('recBossFinal');
 const recBossDaily = document.getElementById('recBossDaily');
 const bossHud = document.getElementById('bossHud');
+const bossHudTitle = document.getElementById('bossHudTitle');
 const bossHudStatus = document.getElementById('bossHudStatus');
 const bossHudText = document.getElementById('bossHudText');
+const bossBanner = document.getElementById('bossBanner');
+const bossBannerTitle = document.getElementById('bossBannerTitle');
+const bossBannerText = document.getElementById('bossBannerText');
+let bossBannerTimer = null;
+
+/** Показывает короткий баннер победы над боссом и сам прячет его через паузу. */
+export function showBossBanner(title, text, duration = 5600) {
+  if (!bossBanner) return;
+  clearTimeout(bossBannerTimer);
+  if (bossBannerTitle) bossBannerTitle.textContent = title;
+  if (bossBannerText) bossBannerText.textContent = text;
+  bossBanner.hidden = false;
+  bossBanner.classList.remove('is-visible');
+  void bossBanner.offsetWidth;
+  bossBanner.classList.add('is-visible');
+  bossBannerTimer = setTimeout(() => {
+    bossBanner.hidden = true;
+    bossBanner.classList.remove('is-visible');
+    bossBannerTimer = null;
+  }, duration);
+}
+
+/** Прячет баннер боя: перед новым боем, в конце забега и при новом старте. */
+export function hideBossBanner() {
+  clearTimeout(bossBannerTimer);
+  bossBannerTimer = null;
+  if (!bossBanner) return;
+  bossBanner.hidden = true;
+  bossBanner.classList.remove('is-visible');
+}
 
 // Hooks for game-logic side effects that live in main.js.
 export const uiHooks = {
@@ -169,10 +200,15 @@ export function updateUI() {
     const showHud = Boolean(game.boss) && game.state === 'running';
     bossHud.hidden = !showHud;
     if (showHud) {
+      const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
+      const eaten = Math.min(BOSS_WIN_AT, Math.max(0, Math.floor(Number(game.bossEaten) || 0)));
       const dist = bossDistance(game.boss, game.segments);
       const rage = ((Number(game.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
-      bossHudStatus.textContent = game.boss.rage > 0 ? 'Ярость!' : 'Спокоен';
-      bossHudText.textContent = `Дистанция: ${Number.isFinite(dist) ? dist : '—'} кл · Ярость: ${rage} с`;
+      if (bossHudTitle) bossHudTitle.textContent = kind.name;
+      const stage2 = game.boss.stage >= 2;
+      if (game.boss.rage > 0) bossHudStatus.textContent = stage2 ? 'Ярость! · стадия 2' : 'Ярость!';
+      else bossHudStatus.textContent = stage2 ? 'Стадия 2' : 'Спокоен';
+      bossHudText.textContent = `Рыбок: ${eaten} / ${BOSS_WIN_AT} · Дистанция: ${Number.isFinite(dist) ? dist : '—'} кл · Ярость: ${rage} с`;
     }
   }
   updateDailyUI();

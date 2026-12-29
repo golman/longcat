@@ -33,10 +33,17 @@ function sampleGame(overrides = {}) {
     slowRemaining: 2000,
     shield: false,
     bossEaten: 0,
+    bossScore: 0,
     bossTimeMs: 0,
     bossWon: false,
+    bossWins: 0,
     bossBestKind: null,
     bossBestNew: false,
+    bossRewards: null,
+    bossMedal: null,
+    bossMedalNew: false,
+    bossMedalUpgrade: false,
+    bossMedalLevel: null,
     bossTouched: false,
     bossMinDistance: 3,
     bossRageMs: 2400,
@@ -171,13 +178,26 @@ test('бой с боссом сохраняется и в обычном реж�
     rageFrom: 0,
     seed: 0.5,
   };
-  const game = sampleGame({ mode: 'classic', boss, bossEaten: 4, bossTimeMs: 1200, bossTouched: true, bossBestKind: 'gray', bossBestNew: true, bossMinDistance: 2 });
+  const game = sampleGame({
+    mode: 'classic',
+    boss,
+    bossEaten: 4,
+    bossScore: 45,
+    bossTimeMs: 1200,
+    bossWins: 1,
+    bossTouched: true,
+    bossBestKind: 'gray',
+    bossBestNew: true,
+    bossMinDistance: 2,
+  });
   const saved = JSON.parse(JSON.stringify(snapshotRun(game)));
   const restored = sanitizeSavedRun(saved);
   assert.equal(restored.mode, 'classic');
   assert.equal(restored.boss.kind, 'gray');
   assert.equal(restored.bossEaten, 4);
+  assert.equal(restored.bossScore, 45);
   assert.equal(restored.bossTimeMs, 1200);
+  assert.equal(restored.bossWins, 1);
   assert.equal(restored.bossWon, false);
   assert.equal(restored.bossBestKind, 'gray');
   assert.equal(restored.bossBestNew, true);
@@ -186,12 +206,39 @@ test('бой с боссом сохраняется и в обычном реж�
   const won = sanitizeSavedRun(sampleGame({ mode: 'classic', boss, bossWon: true, bossEaten: 13 }));
   assert.equal(won.bossWon, true);
   assert.equal(won.bossEaten, 13);
+  const rewards = { win: 150, noHit: 100, time: 60, record: 50, effort: 0, total: 360 };
   const afterWin = sanitizeSavedRun(
-    sampleGame({ mode: 'classic', boss: null, bossWon: true, bossBestKind: 'king', bossBestNew: true, bossMinDistance: 2 }),
+    sampleGame({
+      mode: 'classic',
+      boss: null,
+      bossWon: true,
+      bossBestKind: 'king',
+      bossBestNew: true,
+      bossMinDistance: 2,
+      bossScore: 180,
+      bossTimeMs: 20000,
+      bossRewards: rewards,
+      bossMedal: 'king',
+      bossMedalNew: true,
+      bossMedalLevel: 'gold',
+      bossWins: 1,
+    }),
   );
   assert.equal(afterWin.bossWon, true);
   assert.equal(afterWin.bossBestKind, 'king');
   assert.equal(afterWin.bossBestNew, true);
+  assert.equal(afterWin.bossScore, 180);
+  assert.deepEqual(afterWin.bossRewards, rewards);
+  assert.equal(afterWin.bossMedal, 'king');
+  assert.equal(afterWin.bossMedalNew, true);
+  assert.equal(afterWin.bossMedalLevel, 'gold');
+  // Мусор в наградах и значке чистится.
+  const dirty = sanitizeSavedRun(
+    sampleGame({ bossRewards: { win: 'много', total: -5 }, bossMedal: 'чужой', bossMedalLevel: 'платина' }),
+  );
+  assert.deepEqual(dirty.bossRewards, { win: 0, noHit: 0, time: 0, record: 0, effort: 0, total: 0 });
+  assert.equal(dirty.bossMedal, null);
+  assert.equal(dirty.bossMedalLevel, null);
 });
 
 test('интервал шага восстанавливается в допустимых границах', () => {

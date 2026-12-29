@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { BOSS_EFFORT_AT, BOSS_EFFORT_COINS, BOSS_NO_HIT_COINS, BOSS_RECORD_COINS, BOSS_TIME_COIN_PER_SEC, BOSS_TIME_MAX_COINS, BOSS_TIME_PAR_MS, BOSS_WIN_COINS, COINS_PER_POINT, COINS_RUN_BASE, SHOP_ITEMS } from '../src/config.js';
-import { bossEffortBonus, bossMedalLevel, bossNoHitBonus, bossRecordBonus, bossRewards, bossTimeBonus, bossWinBonus, coinsForRun, isMedalUpgrade } from '../src/rules.js';
+import { bossEffortBonus, bossMedalLevel, bossNoHitBonus, bossRecordBonus, bossRewardParts, bossRewards, bossTimeBonus, bossWinBonus, coinsForRun, isMedalUpgrade } from '../src/rules.js';
 
 test('монеты за забег растут вместе со счётом', () => {
   assert.equal(coinsForRun(0), COINS_RUN_BASE);
@@ -61,6 +61,24 @@ test('награды за босса: чистая победа, время до
   assert.equal(isMedalUpgrade('silver', 'silver'), false);
   assert.equal(isMedalUpgrade('silver', 'gold'), true);
   assert.equal(isMedalUpgrade('gold', 'silver'), false);
+});
+
+test('разбор наград за бой перечисляет только ненулевые статьи', () => {
+  assert.deepEqual(bossRewards({ won: true, touched: false, runTimeMs: 20000 }), {
+    win: 150,
+    noHit: 100,
+    time: 60,
+    total: 310,
+  });
+  assert.deepEqual(bossRewardParts({ win: 150, noHit: 100, time: 60, record: 50, effort: 0 }), [
+    'победа +150',
+    'без касаний +100',
+    'за время боя +60',
+    'рекорд вида +50',
+  ]);
+  assert.deepEqual(bossRewardParts({ win: 0, noHit: 0, time: 0, record: 0, effort: 40 }), ['за старание +40']);
+  assert.deepEqual(bossRewardParts({}), []);
+  assert.deepEqual(bossRewardParts(null), []);
 });
 
 test('баланс: первый товар после 1–2 средних забегов, дорогой — после 5–8', () => {

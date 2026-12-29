@@ -2,7 +2,8 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { BOSS_DIFFICULTIES, FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_VOICES, BOSS_WIN_AT, FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { bossRewardParts } from './rules.js';
 import { getSummary } from './telemetry.js';
 import {
   getMasterVolume,
@@ -17,15 +18,60 @@ import { escapeHtml } from './escape.js';
 
 const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.3" ry="4.4"/><ellipse cx="5.1" cy="10.2" rx="2.2" ry="2.9" transform="rotate(-22 5.1 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.2" ry="3" transform="rotate(-7 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.2" ry="3" transform="rotate(7 14.7 5.9)"/><ellipse cx="18.9" cy="10.2" rx="2.2" ry="2.9" transform="rotate(22 18.9 10.2)"/></svg>`;
 
-/** Строка статистики боя с боссом: дистанция, время ярости, рекорд вида. */
-function bossStatsLine(g) {
-  const kind = (g.boss && g.boss.kind) || g.bossBestKind;
-  if (!kind) return '';
+/** Строка статистики боя: дистанция, ярость, счёт и время боя, рекорд вида. */
+function bossStatsLine(g, kind) {
   const best = Number((g.bossBests || {})[kind]) || 0;
   const distance = g.bossMinDistance === null || g.bossMinDistance === undefined ? '—' : `${g.bossMinDistance} кл`;
   const rage = ((Number(g.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
+  const fightScore = Math.max(0, Math.floor(Number(g.bossScore) || 0));
+  const fightTime = ((Number(g.bossTimeMs) || 0) / 1000).toFixed(1).replace('.', ',');
   const bestText = g.bossBestNew ? `${best} — новый рекорд вида` : `${best}`;
-  return `<p class="overlay-text">Минимальная дистанция до босса: ${distance}. Время ярости: ${rage} с. Лучший результат вида: ${bestText}.</p>`;
+  return `<p class="overlay-text">Минимальная дистанция до босса: ${distance}. Время ярости: ${rage} с. Счёт боя: ${fightScore}. Время боя: ${fightTime} с. Лучший результат вида: ${bestText}.</p>`;
+}
+
+/** Итог последнего боя с боссом: победа или поражение, награды, значок и статистика. */
+function bossSummaryHTML(g) {
+  const kindId = (g.boss && g.boss.kind) || g.bossBestKind;
+  if (!kindId) return '';
+  const kind = BOSS_KINDS.find((b) => b.id === kindId) || BOSS_KINDS[0];
+  const active = Boolean(g.boss);
+  const won = !active && Boolean(g.bossWon);
+  const eaten = Math.max(0, Math.floor(Number(g.bossEaten) || 0));
+  const rewards = g.bossRewards && typeof g.bossRewards === 'object' ? g.bossRewards : null;
+  const lines = [];
+  if (won) {
+    lines.push(
+      `<p class="overlay-text"><strong>Бой с боссом: победа.</strong> Ты победил босса «${escapeHtml(kind.name)}»: съел ${BOSS_WIN_AT} рыбок и ушёл от погони.</p>`,
+    );
+    if (rewards && rewards.total > 0) {
+      lines.push(`<p class="overlay-text">Награда: +${rewards.total} монет (${escapeHtml(bossRewardParts(rewards).join(', '))}).</p>`);
+    }
+    const medal = BOSS_MEDALS[kindId];
+    if (medal && g.bossMedalLevel) {
+      const levelName = (BOSS_MEDAL_LEVELS[g.bossMedalLevel] || BOSS_MEDAL_LEVELS.silver).toLowerCase();
+      if (g.bossMedalNew) {
+        lines.push(`<p class="overlay-text">Значок «${escapeHtml(medal.name)}» (${levelName}) — новый! Он останется в коллекции.</p>`);
+      } else if (g.bossMedalUpgrade) {
+        lines.push(`<p class="overlay-text">Значок «${escapeHtml(medal.name)}» теперь ${levelName}!</p>`);
+      } else {
+        lines.push(`<p class="overlay-text">Значок «${escapeHtml(medal.name)}» (${levelName}) уже в коллекции.</p>`);
+      }
+    }
+    const voice = BOSS_VOICES[kindId];
+    if (voice && voice.defeat) lines.push(`<p class="overlay-text">${escapeHtml(voice.defeat)}</p>`);
+  } else {
+    lines.push(
+      `<p class="overlay-text"><strong>Бой с боссом: поражение.</strong> Не победил босса «${escapeHtml(kind.name)}»: съел ${eaten} из ${BOSS_WIN_AT} рыбок.</p>`,
+    );
+    if (rewards && rewards.effort > 0) {
+      lines.push(`<p class="overlay-text">Утешительный приз: +${rewards.effort} монет за ${eaten} рыбок.</p>`);
+    }
+    if (rewards && rewards.record > 0) {
+      lines.push(`<p class="overlay-text">Рекорд вида: +${rewards.record} монет.</p>`);
+    }
+  }
+  lines.push(bossStatsLine(g, kindId));
+  return lines.join('');
 }
 
 function volumeHTML() {
@@ -266,6 +312,7 @@ export function overlayTemplate(g, type, data = {}) {
       <div class="overlay-kicker">${PAW_SVG}Идеально!</div>
       <h2 class="overlay-title" id="overlayTitle">Кот занял всё поле!</h2>
       <p class="overlay-text">Всё поле в коте. Дальше расти уже некуда — только любоваться.</p>
+      ${bossSummaryHTML(g)}
       ${chips}
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
@@ -285,6 +332,7 @@ export function overlayTemplate(g, type, data = {}) {
       <div class="overlay-kicker">Забег на время</div>
       <h2 class="overlay-title" id="overlayTitle">Время вышло!</h2>
       <p class="overlay-text">${recordText}</p>
+      ${bossSummaryHTML(g)}
       ${chips}
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
@@ -295,16 +343,11 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-hint">Enter — сыграть снова</p>`;
   }
 
-  const effortFish = Number.isFinite(g.bossEaten) ? g.bossEaten : g.eaten;
-  const effortLine = g.bossRewards && g.bossRewards.effort > 0
-    ? `<p class="overlay-text">Утешительный приз: +${g.bossRewards.effort} монет за ${effortFish} рыбок.</p>`
-    : '';
   return `
     <div class="overlay-kicker">Забег окончен</div>
     <h2 class="overlay-title" id="overlayTitle">Кот запутался!</h2>
     <p class="overlay-text">${recordText}</p>
-    ${effortLine}
-    ${bossStatsLine(g)}
+    ${bossSummaryHTML(g)}
     ${chips}
     <div class="overlay-actions">
       <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>

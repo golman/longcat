@@ -38,6 +38,22 @@ export function bossRewards({ won = false, touched = false, runTimeMs = 0 } = {}
   return { win, noHit, time, total: win + noHit + time };
 }
 
+/** Разбор наград за бой по статьям: победа, чистая победа, время, рекорд, старание. */
+export function bossRewardParts(rewards = {}) {
+  const source = rewards && typeof rewards === 'object' ? rewards : {};
+  const parts = [];
+  const add = (value, text) => {
+    const num = Math.max(0, Math.floor(Number(value) || 0));
+    if (num > 0) parts.push(`${text} +${num}`);
+  };
+  add(source.win, 'победа');
+  add(source.noHit, 'без касаний');
+  add(source.time, 'за время боя');
+  add(source.record, 'рекорд вида');
+  add(source.effort, 'за старание');
+  return parts;
+}
+
 /** Бонус за новый рекорд вида босса. */
 export function bossRecordBonus(isNew = false) {
   return isNew ? BOSS_RECORD_COINS : 0;

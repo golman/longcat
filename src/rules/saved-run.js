@@ -72,10 +72,17 @@ export function snapshotRun(g) {
     fishCombo: g.fishCombo,
     shield: Boolean(g.shield),
     bossEaten: cleanNumber(g.bossEaten, 0, 1000000),
+    bossScore: cleanNumber(g.bossScore, 0, 1000000),
     bossTimeMs: cleanNumber(g.bossTimeMs, 0, 10000000),
     bossWon: Boolean(g.bossWon),
+    bossWins: Math.floor(cleanNumber(g.bossWins, 0, 10000)),
     bossBestKind: BOSS_KINDS.some((b) => b.id === g.bossBestKind) ? g.bossBestKind : null,
     bossBestNew: Boolean(g.bossBestNew),
+    bossRewards: cleanBossRewards(g.bossRewards),
+    bossMedal: BOSS_KINDS.some((b) => b.id === g.bossMedal) ? g.bossMedal : null,
+    bossMedalNew: Boolean(g.bossMedalNew),
+    bossMedalUpgrade: Boolean(g.bossMedalUpgrade),
+    bossMedalLevel: g.bossMedalLevel === 'silver' || g.bossMedalLevel === 'gold' ? g.bossMedalLevel : null,
     bossTouched: Boolean(g.bossTouched),
     bossMinDistance: g.bossMinDistance === null || g.bossMinDistance === undefined ? null : cleanNumber(g.bossMinDistance, 0, 100000),
     bossRageMs: cleanNumber(g.bossRageMs, 0, 10000000),
@@ -110,6 +117,13 @@ function cleanNumber(value, fallback = 0, max = Infinity) {
   const num = Number(value);
   if (!Number.isFinite(num)) return fallback;
   return Math.min(max, Math.max(0, num));
+}
+
+/** Чистит разбор наград за бой; без наград возвращает null. */
+function cleanBossRewards(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const keys = ['win', 'noHit', 'time', 'record', 'effort', 'total'];
+  return Object.fromEntries(keys.map((key) => [key, Math.floor(cleanNumber(raw[key], 0, 1000000))]));
 }
 
 function isCell(point) {
@@ -317,10 +331,17 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     fishCombo: Math.floor(cleanNumber(saved.fishCombo)),
     shield: Boolean(saved.shield),
     bossEaten: Math.floor(cleanNumber(saved.bossEaten, 0, 1000000)),
+    bossScore: Math.floor(cleanNumber(saved.bossScore, 0, 1000000)),
     bossTimeMs: cleanNumber(saved.bossTimeMs, 0, 10000000),
     bossWon: Boolean(saved.bossWon),
+    bossWins: Math.floor(cleanNumber(saved.bossWins, 0, 10000)),
     bossBestKind: BOSS_KINDS.some((b) => b.id === saved.bossBestKind) ? saved.bossBestKind : null,
     bossBestNew: Boolean(saved.bossBestNew),
+    bossRewards: cleanBossRewards(saved.bossRewards),
+    bossMedal: BOSS_KINDS.some((b) => b.id === saved.bossMedal) ? saved.bossMedal : null,
+    bossMedalNew: Boolean(saved.bossMedalNew),
+    bossMedalUpgrade: Boolean(saved.bossMedalUpgrade),
+    bossMedalLevel: saved.bossMedalLevel === 'silver' || saved.bossMedalLevel === 'gold' ? saved.bossMedalLevel : null,
     bossTouched: Boolean(saved.bossTouched),
     bossMinDistance:
       saved.bossMinDistance === null || saved.bossMinDistance === undefined

@@ -37,17 +37,19 @@ test('overlay: в выборе режимов четыре режима и не�
   assert.equal((html.match(/data-mode=/g) || []).length, 4);
 });
 
-test('overlay: при поражении в бою видны утешительный приз и статистика босса', () => {
+test('overlay: при поражении в бою видны утешительный приз, рекорд и статистика босса', () => {
   const g = {
     mode: 'classic',
     boss: { kind: 'king' },
     bossWon: false,
     bossEaten: 10,
-    bossRewards: { win: 0, noHit: 0, time: 0, record: 0, effort: 40, total: 40 },
+    bossScore: 120,
+    bossTimeMs: 4000,
+    bossRewards: { win: 0, noHit: 0, time: 0, record: 50, effort: 40, total: 90 },
     bossMinDistance: 1,
     bossRageMs: 0,
-    bossBests: { king: 0 },
-    bossBestNew: false,
+    bossBests: { king: 120 },
+    bossBestNew: true,
     eaten: 40,
     coins: 5,
     score: 80,
@@ -55,11 +57,60 @@ test('overlay: при поражении в бою видны утешитель
     level: 6,
   };
   const html = overlayTemplate(g, 'over');
+  assert.match(html, /Бой с боссом: поражение/);
+  assert.match(html, /Не победил босса «Мыш-король»: съел 10 из 13 рыбок/);
   assert.match(html, /Утешительный приз: \+40 монет за 10 рыбок/);
+  assert.match(html, /Рекорд вида: \+50 монет/);
   assert.match(html, /Минимальная дистанция до босса: 1 кл/);
   assert.match(html, /Время ярости: 0,0 с/);
+  assert.match(html, /Счёт боя: 120\. Время боя: 4,0 с/);
+  assert.match(html, /Лучший результат вида: 120 — новый рекорд вида\./);
   // Бой с боссом больше не заканчивает забег победой.
   const board = overlayTemplate({ ...g, segments: new Array(25).fill(1), boss: null }, 'won');
   assert.match(board, /Кот занял всё поле!/);
   assert.doesNotMatch(board, /Босс побеждён!/);
+});
+
+test('overlay: после победы над боссом итоги показывают награду, значок и статистику боя', () => {
+  const g = {
+    mode: 'classic',
+    boss: null,
+    bossWon: true,
+    bossBestKind: 'king',
+    bossBestNew: true,
+    bossEaten: 13,
+    bossScore: 180,
+    bossTimeMs: 20000,
+    bossRewards: { win: 150, noHit: 100, time: 60, record: 50, effort: 0, total: 360 },
+    bossMedal: 'king',
+    bossMedalNew: true,
+    bossMedalUpgrade: false,
+    bossMedalLevel: 'gold',
+    bossMinDistance: 2,
+    bossRageMs: 5400,
+    bossBests: { king: 180 },
+    eaten: 40,
+    coins: 300,
+    score: 600,
+    segments: [1, 2, 3, 4],
+    level: 8,
+  };
+  for (const type of ['over', 'time', 'won']) {
+    const html = overlayTemplate(g, type);
+    assert.match(html, /Бой с боссом: победа/);
+    assert.match(html, /Ты победил босса «Мыш-король»: съел 13 рыбок и ушёл от погони/);
+    assert.match(html, /Награда: \+360 монет \(победа \+150, без касаний \+100, за время боя \+60, рекорд вида \+50\)/);
+    assert.match(html, /Значок «Корона короля» \(золото\) — новый!/);
+    assert.match(html, /Король потерял корону и сдался/);
+    assert.match(html, /Минимальная дистанция до босса: 2 кл/);
+    assert.match(html, /Время ярости: 5,4 с/);
+    assert.match(html, /Счёт боя: 180\. Время боя: 20,0 с/);
+    assert.match(html, /Лучший результат вида: 180 — новый рекорд вида\./);
+  }
+  // Серебряный значок повышается до золотого.
+  const upgrade = overlayTemplate({ ...g, bossMedalNew: false, bossMedalUpgrade: true }, 'over');
+  assert.match(upgrade, /Значок «Корона короля» теперь золото!/);
+  // Повторный значок уже в коллекции.
+  const already = overlayTemplate({ ...g, bossMedalNew: false, bossMedalUpgrade: false }, 'over');
+  assert.match(already, /Значок «Корона короля» \(золото\) уже в коллекции\./);
 });
