@@ -1160,7 +1160,9 @@ export function tick() {
     const baseRageAt =
       (game.boss && BOSS_DIFFICULTIES[game.boss.difficulty] ? BOSS_DIFFICULTIES[game.boss.difficulty].rageAt : BOSS_RAGE_AT) || BOSS_RAGE_AT;
     const kindOffset = game.boss ? (BOSS_RAGE_OFFSETS[game.boss.kind] || 0) : 0;
-    const rageAt = Math.max(1, Math.min(BOSS_WIN_AT - 1, baseRageAt + kindOffset));
+    // На поздних уровнях ярость чуть мягче: начинается на одну рыбку позже.
+    const levelOffset = game.level >= 15 ? 1 : 0;
+    const rageAt = Math.max(1, Math.min(BOSS_WIN_AT - 1, baseRageAt + kindOffset + levelOffset));
     if (game.boss && game.bossEaten >= rageAt) {
       // Босс 0,5 с мигает и подаёт сигнал, потом плавно ускоряется.
       const raging = startBossRage(game.boss);
@@ -1177,6 +1179,24 @@ export function tick() {
           text: voice.rage,
           big: true,
         });
+      }
+      // Хулиган при ярости бросает коробку — ещё одна угроза на поле.
+      if (raging !== game.boss && raging.kind === 'bully') {
+        const box = dropBossBox(raging, {
+          cols: game.cols,
+          rows: game.rows,
+          segments: game.segments,
+          obstacles: game.obstacles,
+          movers: game.movers,
+          food: game.food,
+          goldenFish: game.goldenFish,
+          specialFood: game.specialFood,
+          random: game.rng,
+        });
+        if (box) {
+          game.obstacles.push(box);
+          spawnBurst(box.x, box.y, false);
+        }
       }
       game.boss = raging;
     }

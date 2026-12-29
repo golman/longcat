@@ -1,4 +1,4 @@
-import { BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_WIN_AT, MODES, SPEED_WORDS } from './config.js';
+import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_RAGE_AT, BOSS_RAGE_OFFSETS, BOSS_WIN_AT, MODES, SPEED_WORDS } from './config.js';
 import { game } from './state.js';
 import {
   bossDistance,
@@ -203,12 +203,21 @@ export function updateUI() {
       const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
       const eaten = Math.min(BOSS_WIN_AT, Math.max(0, Math.floor(Number(game.bossEaten) || 0)));
       const dist = bossDistance(game.boss, game.segments);
-      const rage = ((Number(game.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
       if (bossHudTitle) bossHudTitle.textContent = kind.name;
       const stage2 = game.boss.stage >= 2;
       if (game.boss.rage > 0) bossHudStatus.textContent = stage2 ? 'Ярость! · стадия 2' : 'Ярость!';
       else bossHudStatus.textContent = stage2 ? 'Стадия 2' : 'Спокоен';
-      bossHudText.textContent = `Рыбок: ${eaten} / ${BOSS_WIN_AT} · Дистанция: ${Number.isFinite(dist) ? dist : '—'} кл · Ярость: ${rage} с`;
+      const diff = BOSS_DIFFICULTIES[game.boss.difficulty] || BOSS_DIFFICULTIES.normal;
+      const baseRageAt = diff.rageAt || BOSS_RAGE_AT;
+      const kindOffset = BOSS_RAGE_OFFSETS[game.boss.kind] || 0;
+      const levelOffset = game.level >= 15 ? 1 : 0;
+      const rageAt = Math.max(1, Math.min(BOSS_WIN_AT - 1, baseRageAt + kindOffset + levelOffset));
+      const rageHint = game.boss.rage > 0
+        ? 'Ярость!'
+        : eaten < rageAt
+          ? `До ярости: ${rageAt - eaten}`
+          : 'Ярость скоро';
+      bossHudText.textContent = `Рыбок: ${eaten} / ${BOSS_WIN_AT} · Дистанция: ${Number.isFinite(dist) ? dist : '—'} кл · ${rageHint}`;
     }
   }
   updateDailyUI();
