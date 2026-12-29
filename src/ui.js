@@ -38,6 +38,10 @@ const recTimed = document.getElementById('recTimed');
 const recLongest = document.getElementById('recLongest');
 const recEaten = document.getElementById('recEaten');
 const recBossMedals = document.getElementById('recBossMedals');
+const recBossGray = document.getElementById('recBossGray');
+const recBossKing = document.getElementById('recBossKing');
+const recBossBully = document.getElementById('recBossBully');
+const recBossNight = document.getElementById('recBossNight');
 
 // Hooks for game-logic side effects that live in main.js.
 export const uiHooks = {
@@ -129,6 +133,11 @@ export function updateUI() {
     recBossMedals.textContent = `${medals.length} / ${BOSS_KINDS.length}`;
     recBossMedals.title = medals.map((id) => BOSS_MEDALS[id]?.name).filter(Boolean).join(', ');
   }
+  const bossBests = game.bossBests || {};
+  if (recBossGray) recBossGray.textContent = String(Number(bossBests.gray) || 0);
+  if (recBossKing) recBossKing.textContent = String(Number(bossBests.king) || 0);
+  if (recBossBully) recBossBully.textContent = String(Number(bossBests.bully) || 0);
+  if (recBossNight) recBossNight.textContent = String(Number(bossBests.night) || 0);
   updateDailyUI();
   updateLevelUI();
   if (shopCoins) shopCoins.textContent = String(game.coins);

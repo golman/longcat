@@ -33,6 +33,8 @@ function sampleGame(overrides = {}) {
     slowRemaining: 2000,
     shield: false,
     bossTouched: false,
+    bossMinDistance: 3,
+    bossRageMs: 2400,
     goldenRemaining: 3000,
     goldenStreak: 2,
     score: 40,

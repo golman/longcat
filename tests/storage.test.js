@@ -19,6 +19,8 @@ const {
   loadOwned,
   saveBossMedals,
   loadBossMedals,
+  saveBossBests,
+  loadBossBests,
   loadMode,
   clearAllProgress,
 } = await import('../src/storage.js');
@@ -72,6 +74,15 @@ test('storage: значки боссов сохраняются без повт�
   assert.deepEqual(loadBossMedals(), ['king', 'night']);
   store.set('longcat-snake-boss-medals', '{bad json');
   assert.deepEqual(loadBossMedals(), []);
+});
+
+test('storage: лучшие результаты по видам босса сохраняются без мусора', () => {
+  store.clear();
+  assert.deepEqual(loadBossBests(), {});
+  saveBossBests({ king: 350, gray: 120.7, bully: -5, night: 'abc', чужой: 999 });
+  assert.deepEqual(loadBossBests(), { king: 350, gray: 120 });
+  store.set('longcat-snake-boss-bests', '{bad json');
+  assert.deepEqual(loadBossBests(), {});
 });
 
 test('storage: clearAllProgress removes saved data', () => {

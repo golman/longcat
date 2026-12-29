@@ -61,6 +61,12 @@ export const game = {
   bossMedal: null,
   bossMedalNew: false,
   bossMedals: [],
+  // Статистика босса за забег и лучший результат по каждому виду.
+  bossMinDistance: null,
+  bossRageMs: 0,
+  bossBests: {},
+  bossBestKind: null,
+  bossBestNew: false,
 
   // Змейка и предметы
   segments: [],

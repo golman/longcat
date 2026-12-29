@@ -17,6 +17,17 @@ import { escapeHtml } from './escape.js';
 
 const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.3" ry="4.4"/><ellipse cx="5.1" cy="10.2" rx="2.2" ry="2.9" transform="rotate(-22 5.1 10.2)"/><ellipse cx="9.3" cy="5.9" rx="2.2" ry="3" transform="rotate(-7 9.3 5.9)"/><ellipse cx="14.7" cy="5.9" rx="2.2" ry="3" transform="rotate(7 14.7 5.9)"/><ellipse cx="18.9" cy="10.2" rx="2.2" ry="2.9" transform="rotate(22 18.9 10.2)"/></svg>`;
 
+/** Строка статистики забега «Босс»: дистанция, время ярости, рекорд вида. */
+function bossStatsLine(g) {
+  if (g.mode !== 'boss') return '';
+  const kind = (g.boss && g.boss.kind) || g.bossBestKind || 'gray';
+  const best = Number((g.bossBests || {})[kind]) || 0;
+  const distance = g.bossMinDistance === null || g.bossMinDistance === undefined ? '—' : `${g.bossMinDistance} кл`;
+  const rage = ((Number(g.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
+  const bestText = g.bossBestNew ? `${best} — новый рекорд вида` : `${best}`;
+  return `<p class="overlay-text">Минимальная дистанция до босса: ${distance}. Время ярости: ${rage} с. Лучший результат вида: ${bestText}.</p>`;
+}
+
 function volumeHTML() {
   const master = Math.round(getMasterVolume() * 100);
   const music = Math.round(getMusicVolume() * 100);
@@ -256,6 +267,7 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-text">Награда: +${rewards.total} монет (${parts.join(', ')}).</p>
       ${medalLine}
       <p class="overlay-text">${escapeHtml(voice.defeat)}</p>
+      ${bossStatsLine(g)}
       ${chips}
       <div class="overlay-actions">
         <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>
@@ -302,6 +314,7 @@ export function overlayTemplate(g, type, data = {}) {
     <div class="overlay-kicker">Забег окончен</div>
     <h2 class="overlay-title" id="overlayTitle">Кот запутался!</h2>
     <p class="overlay-text">${recordText}</p>
+    ${bossStatsLine(g)}
     ${chips}
     <div class="overlay-actions">
       <button class="btn btn--primary" type="button" data-action="restart">Ещё раз</button>

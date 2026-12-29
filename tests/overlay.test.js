@@ -34,6 +34,10 @@ test('overlay: победа над боссом показывает награ�
     boss: { kind: 'king' },
     bossRewards: { win: 150, noHit: 100, time: 108, total: 358 },
     bossMedalNew: true,
+    bossMinDistance: 2,
+    bossRageMs: 5400,
+    bossBests: { king: 300 },
+    bossBestNew: true,
     score: 300,
     segments: [1, 2, 3, 4],
     eaten: 13,
@@ -47,6 +51,9 @@ test('overlay: победа над боссом показывает награ�
   assert.match(html, /Корона короля/);
   assert.match(html, /новый/);
   assert.match(html, /Король потерял корону и сдался/);
+  assert.match(html, /Минимальная дистанция до босса: 2 кл/);
+  assert.match(html, /Время ярости: 5,4 с/);
+  assert.match(html, /Лучший результат вида: 300 — новый рекорд вида\./);
   // Старый вызов без готовых наград показывает хотя бы базовый бонус.
   const plain = overlayTemplate({ ...g, bossRewards: null, bossMedalNew: false }, 'won');
   assert.match(plain, /победа \+150/);

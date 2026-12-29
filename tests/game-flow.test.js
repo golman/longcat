@@ -48,7 +48,7 @@ globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { startNewRun, tick, checkLevel, inputDir } = await import('../src/game-flow.js');
+const { startNewRun, tick, checkLevel, inputDir, endRun } = await import('../src/game-flow.js');
 const { uiHooks } = await import('../src/ui.js');
 const { coinsForRun } = await import('../src/rules.js');
 
@@ -170,6 +170,7 @@ test('game flow: победа над боссом даёт монеты, бон�
   game.rng = createRng(8);
   game.mode = 'boss';
   game.bossMedals = [];
+  game.bossBests = {};
   startNewRun();
   const head = game.segments[0];
   const dir = game.direction;
@@ -193,6 +194,57 @@ test('game flow: победа над боссом даёт монеты, бон�
   assert.equal(game.bossMedal, game.boss.kind);
   assert.equal(game.bossMedalNew, true);
   assert.deepEqual(game.bossMedals, [game.boss.kind]);
+  // Лучший результат вида обновлён победой.
+  assert.equal(game.bossBestKind, game.boss.kind);
+  assert.equal(game.bossBestNew, true);
+  assert.equal(game.bossBests[game.boss.kind], game.score);
+  clearTimeout(game.overlayTimer);
+  game.mode = 'classic';
+});
+
+test('game flow: статистика босса считает минимальную дистанцию до босса', () => {
+  applyFieldSpec(game, 'small');
+  game.rng = createRng(9);
+  game.mode = 'boss';
+  game.bossBests = {};
+  startNewRun();
+  game.obstacles = [];
+  game.movers = [];
+  game.goldenFish = null;
+  game.specialFood = null;
+  game.segments = [{ x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
+  game.direction = { x: 1, y: 0 };
+  game.turnQueue = [];
+  game.food = { x: game.cols - 1, y: game.rows - 1 };
+  game.boss.segments = [
+    { x: 5, y: 2, px: 5, py: 2 },
+    { x: 6, y: 2, px: 6, py: 2 },
+    { x: 7, y: 2, px: 7, py: 2 },
+  ];
+  game.bossMinDistance = null;
+  tick();
+  // Кот шагнул на (3,2), голова босса на (5,2): дистанция 2 клетки.
+  assert.equal(game.bossMinDistance, 2);
+  game.mode = 'classic';
+});
+
+test('game flow: рекорд вида босса не уменьшается от слабого забега', () => {
+  applyFieldSpec(game, 'small');
+  game.rng = createRng(10);
+  game.mode = 'boss';
+  game.bossBests = {};
+  startNewRun();
+  const kind = game.boss.kind;
+  game.bossBests = { [kind]: 500 };
+  game.score = 60;
+  game.bossMinDistance = 4;
+  game.bossRageMs = 3200;
+  endRun('over');
+  assert.equal(game.bossBestKind, kind);
+  assert.equal(game.bossBestNew, false);
+  assert.equal(game.bossBests[kind], 500);
+  assert.equal(game.bossMinDistance, 4);
+  assert.equal(game.bossRageMs, 3200);
   clearTimeout(game.overlayTimer);
   game.mode = 'classic';
 });

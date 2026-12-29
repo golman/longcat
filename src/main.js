@@ -52,6 +52,7 @@ import {
   loadSfxVolume,
   loadReducedMotion,
   loadRecords,
+  loadBossBests,
   loadBossMedals,
   loadSavedRun,
   loadSound,
@@ -602,6 +603,8 @@ function frame(now) {
     if (game.boss) {
       if (game.boss.rage > 0) {
         // Ярость идёт по часам: сначала предупреждение, потом плавный разгон.
+        // Считаем всё время ярости для статистики забега.
+        game.bossRageMs += dt * 1000;
         game.boss = advanceBossRage(game.boss, dt * 1000);
       }
       if (game.boss.windup > 0) {
@@ -983,6 +986,7 @@ game.records = loadRecords();
 game.history = loadHistory();
 game.achState = loadAch();
 game.bossMedals = loadBossMedals();
+game.bossBests = loadBossBests();
 game.tipsSeen = loadTipsSeen();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
 game.coins = loadCoins();

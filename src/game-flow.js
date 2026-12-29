@@ -24,6 +24,7 @@ import {
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';import { updateDailyUI, updateUI } from './ui.js';import {
   addRunToHistory,
+  bossDistance,
   bossRewards,
   coinsForRun,
   collisionReason,
@@ -64,6 +65,7 @@ import {
   clearSavedRun,
   saveAch,
   saveBest,
+  saveBossBests,
   saveBossMedals,
   saveCoins,
   saveDailyDone,
@@ -445,6 +447,10 @@ export function resetRound() {
   game.bossRewards = null;
   game.bossMedal = null;
   game.bossMedalNew = false;
+  game.bossMinDistance = null;
+  game.bossRageMs = 0;
+  game.bossBestKind = null;
+  game.bossBestNew = false;
   game.maze = null;
   game.mazePassed = false;
   game.level = 1;
@@ -464,6 +470,7 @@ export function resetRound() {
       specialFood: game.specialFood,
       random: game.rng,
     });
+    if (game.boss) game.bossMinDistance = bossDistance(game.boss, game.segments);
   }
   beginLevel();
 }
@@ -609,6 +616,10 @@ export function continueRun() {
   game.bossRewards = null;
   game.bossMedal = null;
   game.bossMedalNew = false;
+  game.bossMinDistance = Number.isFinite(saved.bossMinDistance) ? saved.bossMinDistance : null;
+  game.bossRageMs = Number.isFinite(saved.bossRageMs) ? Math.max(0, saved.bossRageMs) : 0;
+  game.bossBestKind = null;
+  game.bossBestNew = false;
   game.goldenCombo = saved.goldenCombo;
   game.fishCombo = saved.fishCombo;
   game.patternSeed = Math.floor(game.rng() * 0x7fffffff);
@@ -700,6 +711,19 @@ export function endRun(reason) {
       soundBossMedal();
     }
   }
+  // Лучший результат по виду босса: считается за любой забег — и победу и поражение.
+  game.bossBestKind = null;
+  game.bossBestNew = false;
+  if (game.mode === 'boss' && game.boss) {
+    const kind = game.boss.kind;
+    const prev = Number(game.bossBests[kind]) || 0;
+    game.bossBestKind = kind;
+    game.bossBestNew = game.score > prev && game.score > 0;
+    if (game.bossBestNew) {
+      game.bossBests = { ...game.bossBests, [kind]: game.score };
+      saveBossBests(game.bossBests);
+    }
+  }
   game.coins += coinsForRun(game.score) + rewards.total;
   saveCoins(game.coins);
   updateUI();
@@ -746,6 +770,13 @@ export function tick() {
 
   const bossHit = Boolean(game.boss) && game.boss.segments.some((s) => nx === s.x && ny === s.y);
   if (bossHit && game.mode === 'boss') game.bossTouched = true;
+  // Минимальная дистанция до босса за забег (головы в клетках).
+  if (game.mode === 'boss' && game.boss) {
+    const dist = bossDistance(game.boss, [{ x: nx, y: ny }]);
+    if (Number.isFinite(dist) && (game.bossMinDistance === null || dist < game.bossMinDistance)) {
+      game.bossMinDistance = dist;
+    }
+  }
   const reason = bossHit
     ? 'obstacle'
     : collisionReason({

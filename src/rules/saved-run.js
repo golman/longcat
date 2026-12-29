@@ -71,6 +71,8 @@ export function snapshotRun(g) {
     fishCombo: g.fishCombo,
     shield: Boolean(g.shield),
     bossTouched: Boolean(g.bossTouched),
+    bossMinDistance: g.bossMinDistance === null || g.bossMinDistance === undefined ? null : cleanNumber(g.bossMinDistance, 0, 100000),
+    bossRageMs: cleanNumber(g.bossRageMs, 0, 10000000),
     ...(g.boss
       ? {
           boss: {
@@ -305,6 +307,11 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     fishCombo: Math.floor(cleanNumber(saved.fishCombo)),
     shield: Boolean(saved.shield),
     bossTouched: Boolean(saved.bossTouched),
+    bossMinDistance:
+      saved.bossMinDistance === null || saved.bossMinDistance === undefined
+        ? null
+        : cleanNumber(saved.bossMinDistance, 0, 100000),
+    bossRageMs: cleanNumber(saved.bossRageMs, 0, 10000000),
     boss,
   };
 }
