@@ -2315,13 +2315,9 @@ body.theme-dark {
   --paper-light-rgb: 255, 250, 240;
   --tomato-rgb: 255, 122, 98;
   --mustard-rgb: 255, 198, 79;
-}
-
-body.theme-dark {
   background-color: var(--paper);
 }
 
-/* Тёмная тема: приглушаем светлые полупрозрачные плашки. */
 body.theme-dark .info-tab,
 body.theme-dark .eyebrow,
 body.theme-dark .volume-panel,
@@ -2334,20 +2330,13 @@ body.theme-dark .picker-label,
 body.theme-dark .result-chip span {
   color: rgba(var(--paper-light-rgb), 0.68);
 }
-/* Тёмная тема: текст на тёмных плашках остаётся светлым. */
 body.theme-dark .result-chip strong,
 body.theme-dark .overlay-motivation,
-body.theme-dark .overlay-motivation .overlay-text {
-  color: var(--ink);
-}
-
-/* Тёмная тема: оверлей всегда на тёмном фоне — текст остаётся светлым. */
+body.theme-dark .overlay-motivation .overlay-text,
 body.theme-dark .overlay,
 body.theme-dark .overlay .overlay-title {
   color: var(--ink);
 }
-
-/* Тёмная тема: всплывающие окна остаются тёмно-зелёными со светлым текстом. */
 body.theme-dark .popup {
   background: #163f35;
   color: #e8e4dc;
