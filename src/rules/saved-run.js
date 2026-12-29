@@ -1,6 +1,9 @@
 import {
   BASE_INTERVAL,
   BOSS_KINDS,
+  BOSS_RAGE_RAMP_MS,
+  BOSS_RAGE_STEP_MULT,
+  BOSS_RAGE_WARN_MS,
   FIELDS,
   GATE_KIND,
   MIN_INTERVAL,
@@ -80,6 +83,9 @@ export function snapshotRun(g) {
             rest: cleanNumber(g.boss.rest, 0, 3000),
             steps: Math.floor(cleanNumber(g.boss.steps, 0, 1000000)),
             rage: Math.floor(cleanNumber(g.boss.rage, 0, 2)),
+            rageWarn: cleanNumber(g.boss.rageWarn, 0, 5000),
+            rageT: cleanNumber(g.boss.rageT, 0, 100000),
+            rageFrom: cleanNumber(g.boss.rageFrom, 0, 5000),
             seed: cleanNumber(g.boss.seed, 0, 1),
           },
         }
@@ -198,17 +204,49 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
         };
       });
       const dirOk = bossDir(raw);
+      const stepMs = Math.min(3000, Math.max(100, cleanNumber(raw.stepMs, 800)));
+      let rage = Math.floor(cleanNumber(raw.rage, 0, 2));
+      let windup = cleanNumber(raw.windup, 0, 3000);
+      let rageWarn = cleanNumber(raw.rageWarn, 0, 5000);
+      let rageT = cleanNumber(raw.rageT, 0, 100000);
+      let rageFrom = cleanNumber(raw.rageFrom, 0, 5000);
+      // Старые сохранения: ярость после замаха (rage 1 + windup) и ярость
+      // без плавного разгона (rage 2 без полей ярости).
+      if (rage === 1) {
+        if (windup > 0) {
+          windup = 0;
+          rageWarn = BOSS_RAGE_WARN_MS;
+          rageFrom = stepMs;
+          rageT = 0;
+        } else {
+          if (!(rageWarn > 0)) rageWarn = BOSS_RAGE_WARN_MS;
+          if (!(rageFrom > 0)) rageFrom = stepMs;
+        }
+      } else if (rage === 2) {
+        if (!(rageFrom > 0)) {
+          rageFrom = Math.max(100, Math.round(stepMs / BOSS_RAGE_STEP_MULT));
+          rageT = BOSS_RAGE_RAMP_MS;
+        }
+        rageWarn = 0;
+      } else {
+        rageWarn = 0;
+        rageT = 0;
+        rageFrom = 0;
+      }
       boss = {
         kind: bossKind,
         segments,
         dx: dirOk ? raw.dx : Math.sign(segments[0].x - segments[1].x),
         dy: dirOk ? raw.dy : Math.sign(segments[0].y - segments[1].y),
-        stepMs: Math.min(3000, Math.max(100, cleanNumber(raw.stepMs, 800))),
+        stepMs,
         acc: cleanNumber(raw.acc, 0, 3000),
-        windup: cleanNumber(raw.windup, 0, 3000),
+        windup,
         rest: cleanNumber(raw.rest, 0, 3000),
         steps: Math.floor(cleanNumber(raw.steps, 0, 1000000)),
-        rage: Math.floor(cleanNumber(raw.rage, 0, 2)),
+        rage,
+        rageWarn,
+        rageT,
+        rageFrom,
         seed: cleanNumber(raw.seed, 0, 1),
       };
     }

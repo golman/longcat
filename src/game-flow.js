@@ -562,6 +562,9 @@ export function continueRun() {
         rest: saved.boss.rest,
         steps: saved.boss.steps,
         rage: saved.boss.rage,
+        rageWarn: saved.boss.rageWarn,
+        rageT: saved.boss.rageT,
+        rageFrom: saved.boss.rageFrom,
         seed: saved.boss.seed,
       }
     : null;
@@ -848,7 +851,7 @@ export function tick() {
       if (item) game.obstacles.push(item);
     }
     if (game.mode === 'boss' && game.boss && game.eaten >= BOSS_RAGE_AT) {
-      // Осталось три рыбки: босс сразу впадает в ярость — глаза горят, шаг быстрее.
+      // Осталось три рыбки: босс 0,5 с мигает и подаёт сигнал, потом плавно ускоряется.
       const raging = startBossRage(game.boss);
       if (raging !== game.boss) {
         soundBossAlarm();

@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {
   BOSS_NEAR_DISTANCE,
   BOSS_RAGE_MIN_STEP_MS,
+  BOSS_RAGE_RAMP_MS,
   BOSS_RAGE_STEP_MULT,
+  BOSS_RAGE_WARN_MS,
   BOSS_SPEED_STEP_MS,
   BOSS_SQUEAK_FAR_MS,
   BOSS_SQUEAK_NEAR_MS,
@@ -12,9 +14,11 @@ import {
   BOSS_WINDUP_MS,
 } from '../src/config.js';
 import {
+  advanceBossRage,
   advanceBossRest,
   advanceBossWindup,
   bossDistance,
+  bossRageStepMs,
   bossSqueakDelay,
   bossTarget,
   sanitizeSavedRun,
@@ -248,38 +252,90 @@ test('босс отдыхает после рывков по повадкам в
   }
 });
 
-test('в конце босс злится сразу: глаза горят и шаг становится быстрее', () => {
+test('ярость: сначала 0,5 с мигает, потом плавно ускоряется', () => {
   const boss = makeBoss();
   const base = BOSS_TRAITS.gray.stepMs;
-  const raging = startBossRage(boss);
-  assert.notEqual(raging, boss);
-  assert.equal(raging.rage, 2);
-  assert.equal(raging.windup, 0);
-  assert.equal(raging.acc, 0);
-  assert.equal(raging.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
+  const target = Math.round(base * BOSS_RAGE_STEP_MULT);
+  const warned = startBossRage(boss);
+  assert.notEqual(warned, boss);
+  // Сначала предупреждение: скорость ещё прежняя, замах отменён.
+  assert.equal(warned.rage, 1);
+  assert.equal(warned.windup, 0);
+  assert.equal(warned.acc, 0);
+  assert.equal(warned.rageWarn, BOSS_RAGE_WARN_MS);
+  assert.equal(warned.rageT, 0);
+  assert.equal(warned.rageFrom, base);
+  assert.equal(warned.stepMs, base);
   // Повторно ярость не включается.
-  assert.equal(startBossRage(raging), raging);
-  // После ярости обычные замахи больше не нужны, когда шаг уже ниже предела вида.
+  assert.equal(startBossRage(warned), warned);
+  // Часы идут, но предупреждение ещё не кончилось.
+  const half = advanceBossRage(warned, 250);
+  assert.equal(half.rage, 1);
+  assert.equal(half.rageWarn, 250);
+  assert.equal(half.stepMs, base);
+  // Ровно 500 мс: предупреждение кончилось, разгон только начался.
+  const started = advanceBossRage(half, 250);
+  assert.equal(started.rage, 2);
+  assert.equal(started.rageWarn, 0);
+  assert.equal(started.rageT, 0);
+  assert.equal(started.stepMs, base);
+  // Плавный разгон: каждый следующий шаг короче предыдущего, без скачка.
+  let cur = started;
+  const steps = [];
+  for (let i = 0; i < 5; i++) {
+    cur = advanceBossRage(cur, 300);
+    steps.push(cur.stepMs);
+  }
+  assert.ok(steps.every((v, i) => i === 0 || v <= steps[i - 1]), 'шаг должен только уменьшаться');
+  assert.ok(steps[0] < base, 'скорость должна расти сразу после предупреждения');
+  assert.ok(steps[0] > target, 'скорость не должна прыгать в цель скачком');
+  // К концу разгона шаг выходит на цель.
+  const done = advanceBossRage(cur, 5000);
+  assert.equal(done.rage, 2);
+  assert.equal(done.stepMs, target);
+  assert.equal(advanceBossRage(done, 100).stepMs, target);
+  // От остатка времени предупреждения разгон начинается сразу.
+  const carried = advanceBossRage(warned, 800);
+  assert.equal(carried.rage, 2);
+  assert.equal(carried.rageT, 300);
+  assert.equal(carried.stepMs, bossRageStepMs(carried));
+  assert.ok(carried.stepMs < base && carried.stepMs > target);
+});
+
+test('ярость отменяет замах, не включает замах заново и уважает пол скорости', () => {
+  const boss = makeBoss();
+  const base = BOSS_TRAITS.gray.stepMs;
+  // Ярость отменяет начатый обычный замах, чтобы не стоять на месте.
+  const winding = startBossWindup(boss);
+  assert.ok(winding.windup > 0);
+  const warnedNow = startBossRage(winding);
+  assert.equal(warnedNow.rage, 1);
+  assert.equal(warnedNow.windup, 0);
+  assert.equal(warnedNow.rageWarn, BOSS_RAGE_WARN_MS);
+  assert.equal(warnedNow.stepMs, base);
+  // После ярости обычные замахи больше не нужны.
+  const raging = advanceBossRage(warnedNow, BOSS_RAGE_WARN_MS + BOSS_RAGE_RAMP_MS);
+  assert.equal(raging.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
+  assert.equal(startBossWindup(raging), raging);
+  // На пределе вида ярость всё равно ускоряет босса ниже минимума вида.
   const slow = makeBoss({ stepMs: BOSS_TRAITS.gray.minStepMs });
-  const slowRage = startBossRage(slow);
+  const slowRage = advanceBossRage(startBossRage(slow), BOSS_RAGE_WARN_MS + BOSS_RAGE_RAMP_MS);
   assert.equal(slowRage.rage, 2);
   assert.equal(slowRage.stepMs, Math.round(BOSS_TRAITS.gray.minStepMs * BOSS_RAGE_STEP_MULT));
   assert.ok(slowRage.stepMs < BOSS_TRAITS.gray.minStepMs);
-  assert.equal(startBossWindup(slowRage), slowRage);
-  // Ярость отменяет начатый обычный замах, чтобы не стоять на месте.
-  const winding = startBossWindup(makeBoss());
-  assert.ok(winding.windup > 0);
-  const ragingNow = startBossRage(winding);
-  assert.equal(ragingNow.rage, 2);
-  assert.equal(ragingNow.windup, 0);
-  assert.equal(ragingNow.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
-  // Сохранение старой ярости с замахом: после замаха скорость всё равно растёт.
+  // Ниже общего пола скорости ярости шаг не падает.
+  const tiny = makeBoss({ stepMs: 100 });
+  const tinyRage = advanceBossRage(startBossRage(tiny), BOSS_RAGE_WARN_MS + BOSS_RAGE_RAMP_MS);
+  assert.equal(tinyRage.stepMs, BOSS_RAGE_MIN_STEP_MS);
+  // Старое сохранение ярости с замахом: после замаха скорость всё равно растёт.
   const oldRage = advanceBossWindup({ ...boss, rage: 1, windup: 100 }, 100);
   assert.equal(oldRage.rage, 2);
   assert.equal(oldRage.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
-  // Ниже общего пола скорости ярости шаг не падает.
-  const tiny = makeBoss({ stepMs: 100 });
-  assert.equal(startBossRage(tiny).stepMs, BOSS_RAGE_MIN_STEP_MS);
+  // Без предупреждения ярость включается сразу на полной скорости.
+  const instant = startBossRage(boss, { warnMs: 0 });
+  assert.equal(instant.rage, 2);
+  assert.equal(instant.stepMs, Math.round(base * BOSS_RAGE_STEP_MULT));
+  assert.equal(instant.rageT, BOSS_RAGE_RAMP_MS);
 });
 
 test('старое сохранение босса из двух клеток превращается в три', () => {
@@ -349,4 +405,25 @@ test('старое сохранение босса из двух клеток п
   assert.equal(saved2.boss.steps, 4);
   assert.equal(saved2.boss.rage, 2);
   assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, rage: 'злой' } }).boss.rage, 0);
+  // Часы предупреждения и разгона сохраняются.
+  const saved3 = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, stepMs: 520, rage: 1, rageWarn: 200, rageFrom: 520, rageT: 0 },
+  });
+  assert.equal(saved3.boss.rage, 1);
+  assert.equal(saved3.boss.rageWarn, 200);
+  assert.equal(saved3.boss.rageFrom, 520);
+  assert.equal(saved3.boss.rageT, 0);
+  // Старое сохранение с замахом перед яростью становится предупреждением.
+  const legacy = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, stepMs: 520, rage: 1, windup: 300 } });
+  assert.equal(legacy.boss.rage, 1);
+  assert.equal(legacy.boss.windup, 0);
+  assert.equal(legacy.boss.rageWarn, BOSS_RAGE_WARN_MS);
+  assert.equal(legacy.boss.rageFrom, 520);
+  assert.equal(legacy.boss.rageT, 0);
+  // Старая ярость без разгона остаётся на своей скорости.
+  const legacy2 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, stepMs: 390, rage: 2 } });
+  assert.equal(legacy2.boss.rage, 2);
+  assert.equal(legacy2.boss.rageT, BOSS_RAGE_RAMP_MS);
+  assert.equal(bossRageStepMs(legacy2.boss), 390);
 });

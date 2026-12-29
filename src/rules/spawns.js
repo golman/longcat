@@ -3,7 +3,9 @@ import {
   BOSS_INTERCEPT_CELLS,
   BOSS_NEAR_DISTANCE,
   BOSS_RAGE_MIN_STEP_MS,
+  BOSS_RAGE_RAMP_MS,
   BOSS_RAGE_STEP_MULT,
+  BOSS_RAGE_WARN_MS,
   BOSS_SPEED_STEP_MS,
   BOSS_SQUEAK_FAR_MS,
   BOSS_SQUEAK_NEAR_MS,
@@ -487,25 +489,76 @@ function bossTrait(kind) {
 }
 
 export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS) {
-  if (!boss || boss.windup > 0 || boss.stepMs <= bossTrait(boss.kind).minStepMs) return boss;
+  // Во время ярости обычный замах не нужен: босс не должен замирать.
+  if (!boss || boss.windup > 0 || boss.rage > 0 || boss.stepMs <= bossTrait(boss.kind).minStepMs) return boss;
   return { ...boss, windup: windupMs, acc: 0 };
 }
 
 /**
- * Ярость в конце: когда до победы осталось мало рыбок, босс сразу злится.
- * Скорость растёт тут же, без замаха: иначе последние рыбки можно съесть
- * быстрее, чем замах кончится, и ярость никто не увидит.
+ * Ярость в конце: когда до победы осталось мало рыбок, босс сначала злится
+ * 0,5 с (мигает и подаёт сигнал), а затем плавно разгоняется. Замах при этом
+ * отменяется, чтобы босс не стоял на месте.
  */
-export function startBossRage(boss, { rageMult = BOSS_RAGE_STEP_MULT, rageMinStepMs = BOSS_RAGE_MIN_STEP_MS } = {}) {
+export function startBossRage(
+  boss,
+  { warnMs = BOSS_RAGE_WARN_MS, rageMult = BOSS_RAGE_STEP_MULT, rageMinStepMs = BOSS_RAGE_MIN_STEP_MS, rampMs = BOSS_RAGE_RAMP_MS } = {},
+) {
   if (!boss || boss.rage > 0) return boss;
-  const stepMs = Math.max(rageMinStepMs, Math.round(boss.stepMs * rageMult));
-  return { ...boss, stepMs, windup: 0, rage: 2, acc: 0 };
+  const from = boss.stepMs;
+  if (!(warnMs > 0)) {
+    // Без предупреждения ярость включается сразу и сразу на полной скорости.
+    const stepMs = Math.max(rageMinStepMs, Math.round(from * rageMult));
+    return { ...boss, stepMs, windup: 0, rage: 2, acc: 0, rageWarn: 0, rageT: rampMs, rageFrom: from };
+  }
+  return { ...boss, windup: 0, acc: 0, rage: 1, rageWarn: warnMs, rageT: 0, rageFrom: from };
+}
+
+/** Шаг босса в ярости: плавно идёт от rageFrom к цели за rampMs. */
+export function bossRageStepMs(
+  boss,
+  { rageMult = BOSS_RAGE_STEP_MULT, rageMinStepMs = BOSS_RAGE_MIN_STEP_MS, rampMs = BOSS_RAGE_RAMP_MS } = {},
+) {
+  const from = Number.isFinite(boss?.rageFrom) && boss.rageFrom > 0 ? boss.rageFrom : boss.stepMs;
+  const target = Math.max(rageMinStepMs, Math.round(from * rageMult));
+  const span = Math.max(1, rampMs);
+  const t = Math.max(0, Math.min(1, (Number(boss?.rageT) || 0) / span));
+  return Math.max(rageMinStepMs, Math.round(from + (target - from) * t));
+}
+
+/**
+ * Отсчитывает ярость по часам: сначала предупреждение (rage 1), потом
+ * плавный разгон (rage 2). Скорость меняется по времени, а не скачком.
+ */
+export function advanceBossRage(
+  boss,
+  dtMs,
+  {
+    warnMs = BOSS_RAGE_WARN_MS,
+    rampMs = BOSS_RAGE_RAMP_MS,
+    rageMult = BOSS_RAGE_STEP_MULT,
+    rageMinStepMs = BOSS_RAGE_MIN_STEP_MS,
+  } = {},
+) {
+  if (!boss || !(boss.rage > 0)) return boss;
+  const dt = Math.max(0, dtMs);
+  if (boss.rage === 1) {
+    const warnLeft = Number.isFinite(boss.rageWarn) && boss.rageWarn > 0 ? boss.rageWarn : warnMs;
+    if (dt < warnLeft) return { ...boss, rageWarn: warnLeft - dt };
+    const carried = dt - warnLeft;
+    const from = Number.isFinite(boss.rageFrom) && boss.rageFrom > 0 ? boss.rageFrom : boss.stepMs;
+    const next = { ...boss, rage: 2, rageWarn: 0, rageFrom: from, rageT: carried };
+    return { ...next, stepMs: bossRageStepMs(next, { rageMult, rageMinStepMs, rampMs }) };
+  }
+  const next = { ...boss, rageT: (Number(boss.rageT) || 0) + dt };
+  const stepMs = bossRageStepMs(next, { rageMult, rageMinStepMs, rampMs });
+  return stepMs === boss.stepMs ? next : { ...next, stepMs };
 }
 
 /**
  * Отсчитывает замах, а по его окончании ускоряет босса.
- * Обычный рывок ускоряет на один шаг до минимума вида, а ярость — на четверть
- * и может уйти ниже этого минимума: иначе на пределе вида её не было бы видно.
+ * Обычный рывок ускоряет на один шаг до минимума вида.
+ * Ветка rage === 1 здесь осталась для старых сохранений: тогда ярость
+ * включалась сразу после замаха. Новая ярость идёт через advanceBossRage.
  */
 export function advanceBossWindup(
   boss,
@@ -593,6 +646,9 @@ export function spawnBoss({
     rest: 0,
     steps: 0,
     rage: 0,
+    rageWarn: 0,
+    rageT: 0,
+    rageFrom: 0,
     seed: random(),
   };
 }

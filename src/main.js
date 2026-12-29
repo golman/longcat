@@ -17,6 +17,7 @@ import {
   SHOP_ITEMS,
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';import { createRng } from './rng.js';import { joystickDirection, swipeDirection } from './touch.js';import { updateTimerUI, updateUI, uiHooks } from './ui.js';import {
+  advanceBossRage,
   advanceBossRest,
   advanceBossWindup,
   bossDistance,
@@ -597,6 +598,10 @@ function frame(now) {
 
     // Босс преследует кота в режиме «Босс».
     if (game.boss) {
+      if (game.boss.rage > 0) {
+        // Ярость идёт по часам: сначала предупреждение, потом плавный разгон.
+        game.boss = advanceBossRage(game.boss, dt * 1000);
+      }
       if (game.boss.windup > 0) {
         // Замах: босс замер и злится, шаг не идёт.
         game.boss = advanceBossWindup(game.boss, dt * 1000);

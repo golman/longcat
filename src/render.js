@@ -1219,16 +1219,37 @@ function drawBoss(b, t) {
   const bodyP = at(cells[1]);
   const tailP = at(cells[cells.length - 1]);
   // Замах перед рывком: босс замирает, злится (красные глаза) и дрожит.
-  // Ярость в конце: то же самое, но дольше, сильнее и с красным пламенем.
+  // Ярость в конце: сначала 0,5 с мигает, потом злится с красным пламенем.
   const winding = b.windup > 0;
+  const warning = b.rage === 1;
   const raging = b.rage === 2;
-  if (winding || raging) {
-    const shake = Math.sin(t * 46) * (raging ? 2.2 : 1.6);
+  if (winding || warning || raging) {
+    const shake = Math.sin(t * 46) * (raging ? 2.2 : warning ? 1.9 : 1.6);
     headP.x += shake;
     bodyP.x += shake;
     tailP.x += shake;
   }
-  const enraged = winding || raging || b.stepMs <= 350;
+  const enraged = winding || warning || raging || b.stepMs <= 350;
+
+  // Предупреждение перед яростью: частое мигание красным по всему телу
+  // и пульсирующие кольца, чтобы кот успел отреагировать.
+  if (warning) {
+    const blink = 0.5 + 0.5 * Math.sin(t * 36);
+    ctx.save();
+    for (const p of [tailP, bodyP, headP]) {
+      const radius = 22 + blink * 8;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, TAU);
+      ctx.strokeStyle = `rgba(255, 120, 60, ${0.35 + blink * 0.55})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius - 4, 0, TAU);
+      ctx.fillStyle = `rgba(255, 72, 48, ${0.18 + blink * 0.32})`;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
   const look = BOSS_LOOKS[b.kind] || BOSS_LOOKS.gray;
 
   // Красный ореол ярости и языки пламени над головой — чтобы ярость
