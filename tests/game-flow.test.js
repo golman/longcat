@@ -169,8 +169,10 @@ test('game flow: победа над боссом даёт монеты, бон�
   applyFieldSpec(game, 'small');
   game.rng = createRng(8);
   game.mode = 'boss';
-  game.bossMedals = [];
+  game.bossMedals = {};
   game.bossBests = {};
+  game.bossDailyPref = false;
+  game.bossDifficulty = 'normal';
   startNewRun();
   const head = game.segments[0];
   const dir = game.direction;
@@ -188,12 +190,14 @@ test('game flow: победа над боссом даёт монеты, бон�
   tick();
   assert.equal(game.eaten, 13);
   assert.equal(game.state, 'won');
-  // Победа 150 + без касаний 100 + за время 120 (45 с по 4 монеты, но не больше 120).
-  assert.deepEqual(game.bossRewards, { win: 150, noHit: 100, time: 120, total: 370 });
-  assert.equal(game.coins, coinsBefore + coinsForRun(game.score) + 370);
+  // Победа 150 + без касаний 100 + за время 120 + рекорд вида 50.
+  assert.deepEqual(game.bossRewards, { win: 150, noHit: 100, time: 120, total: 420, record: 50, effort: 0 });
+  assert.equal(game.coins, coinsBefore + coinsForRun(game.score) + 420);
   assert.equal(game.bossMedal, game.boss.kind);
   assert.equal(game.bossMedalNew, true);
-  assert.deepEqual(game.bossMedals, [game.boss.kind]);
+  assert.equal(game.bossMedalLevel, 'gold');
+  assert.equal(game.bossMedalUpgrade, false);
+  assert.deepEqual(game.bossMedals, { [game.boss.kind]: 'gold' });
   // Лучший результат вида обновлён победой.
   assert.equal(game.bossBestKind, game.boss.kind);
   assert.equal(game.bossBestNew, true);
@@ -246,5 +250,118 @@ test('game flow: рекорд вида босса не уменьшается о
   assert.equal(game.bossMinDistance, 4);
   assert.equal(game.bossRageMs, 3200);
   clearTimeout(game.overlayTimer);
+  game.mode = 'classic';
+});
+
+test('game flow: 10-я рыбка даёт щит, 11-я открывает вторую стадию', () => {
+  applyFieldSpec(game, 'normal');
+  game.rng = createRng(11);
+  game.mode = 'boss';
+  game.bossMedals = {};
+  game.bossBests = {};
+  game.bossDailyPref = false;
+  game.bossDifficulty = 'normal';
+  startNewRun();
+  game.obstacles = [];
+  game.movers = [];
+  game.goldenFish = null;
+  game.specialFood = null;
+  game.segments = [{ x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
+  game.direction = { x: 1, y: 0 };
+  game.turnQueue = [];
+  game.boss = {
+    ...game.boss,
+    kind: 'bully',
+    stage: 1,
+    windup: 0,
+    rage: 0,
+    rest: 0,
+    dash: null,
+    dashLeft: 0,
+    segments: [
+      { x: 4, y: 6, px: 4, py: 6 },
+      { x: 3, y: 6, px: 3, py: 6 },
+      { x: 2, y: 6, px: 2, py: 6 },
+    ],
+    dx: 1,
+    dy: 0,
+  };
+  game.eaten = 9;
+  game.shield = false;
+  game.food = { x: 3, y: 2 };
+  tick();
+  assert.equal(game.eaten, 10);
+  assert.equal(game.shield, true);
+  assert.equal(game.boss.stage, 1);
+  // Уровень мог поставить вещь на клетку за хвостом — освобождаем её для коробки.
+  game.obstacles = game.obstacles.filter((o) => !(o.x === 1 && o.y === 6));
+  game.movers = [];
+  game.food = { x: 4, y: 2 };
+  tick();
+  assert.equal(game.eaten, 11);
+  assert.equal(game.boss.stage, 2);
+  // Хулиган на второй стадии роняет коробку позади хвоста: (2,6) → (1,6).
+  assert.ok(game.obstacles.some((o) => o.x === 1 && o.y === 6 && o.kind === 'box'));
+  game.mode = 'classic';
+});
+
+test('game flow: утешительный приз за 10 рыбок без победы', () => {
+  applyFieldSpec(game, 'small');
+  game.rng = createRng(14);
+  game.mode = 'boss';
+  game.bossMedals = {};
+  game.bossBests = {};
+  game.bossDailyPref = false;
+  game.bossDifficulty = 'normal';
+  startNewRun();
+  game.eaten = 10;
+  game.score = 80;
+  const coinsBefore = game.coins;
+  endRun('over');
+  assert.equal(game.bossRewards.effort, 40);
+  assert.equal(game.bossRewards.record, 50);
+  assert.equal(game.coins, coinsBefore + coinsForRun(80) + 90);
+  assert.equal(game.bossBestKind, game.boss.kind);
+  assert.equal(game.bossBestNew, true);
+  clearTimeout(game.overlayTimer);
+  game.mode = 'classic';
+});
+
+test('game flow: после четырёх значков босс становится королём мышей', () => {
+  applyFieldSpec(game, 'small');
+  game.rng = createRng(12);
+  game.mode = 'boss';
+  game.bossBests = {};
+  game.bossDailyPref = false;
+  game.bossDifficulty = 'normal';
+  game.bossMedals = { gray: 'silver', king: 'gold', bully: 'silver', night: 'silver' };
+  startNewRun();
+  assert.equal(game.boss.kind, 'bossking');
+  // Пока значков не хватает, «Босс дня» даёт один и тот же обычный вид.
+  game.bossMedals = {};
+  game.bossDailyPref = true;
+  startNewRun();
+  const first = game.boss.kind;
+  startNewRun();
+  assert.equal(game.boss.kind, first);
+  assert.ok(['gray', 'king', 'bully', 'night'].includes(first));
+  game.bossDailyPref = false;
+  game.mode = 'classic';
+});
+
+test('game flow: сложность босса задаёт скорость и порог ярости', () => {
+  applyFieldSpec(game, 'small');
+  game.rng = createRng(13);
+  game.mode = 'boss';
+  game.bossMedals = {};
+  game.bossDailyPref = false;
+  game.bossDifficulty = 'normal';
+  startNewRun();
+  const normalStep = game.boss.stepMs;
+  game.bossDifficulty = 'evil';
+  startNewRun();
+  assert.ok(game.boss.stepMs < normalStep);
+  assert.equal(game.boss.difficulty, 'evil');
+  game.bossDifficulty = 'normal';
   game.mode = 'classic';
 });

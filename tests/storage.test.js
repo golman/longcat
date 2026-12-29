@@ -21,6 +21,12 @@ const {
   loadBossMedals,
   saveBossBests,
   loadBossBests,
+  loadLessFlash,
+  saveLessFlash,
+  loadBossDifficulty,
+  saveBossDifficulty,
+  loadBossDaily,
+  saveBossDaily,
   loadMode,
   clearAllProgress,
 } = await import('../src/storage.js');
@@ -67,13 +73,31 @@ test('storage: купленные предметы сохраняются спи
   saveOwned(['trail_gold', 'hat_crown']);
   assert.deepEqual(loadOwned(), ['trail_gold', 'hat_crown']);
 });
-test('storage: значки боссов сохраняются без повторов и мусора', () => {
+test('storage: значки боссов хранят уровень и читают старый список', () => {
   store.clear();
-  assert.deepEqual(loadBossMedals(), []);
-  saveBossMedals(['king', 'night', 'king', 'чужой']);
-  assert.deepEqual(loadBossMedals(), ['king', 'night']);
+  assert.deepEqual(loadBossMedals(), {});
+  saveBossMedals({ king: 'gold', night: 'silver', gray: 'нет', чужой: 'gold' });
+  assert.deepEqual(loadBossMedals(), { king: 'gold', night: 'silver' });
+  // Старое сохранение со списком видов становится серебром.
+  store.set('longcat-snake-boss-medals', JSON.stringify(['king', 'night', 'king', 'чужой']));
+  assert.deepEqual(loadBossMedals(), { king: 'silver', night: 'silver' });
   store.set('longcat-snake-boss-medals', '{bad json');
-  assert.deepEqual(loadBossMedals(), []);
+  assert.deepEqual(loadBossMedals(), {});
+});
+
+test('storage: настройки босса и меньше вспышек сохраняются', () => {
+  store.clear();
+  assert.equal(loadLessFlash(), false);
+  saveLessFlash(true);
+  assert.equal(loadLessFlash(), true);
+  assert.equal(loadBossDifficulty(), 'normal');
+  saveBossDifficulty('evil');
+  assert.equal(loadBossDifficulty(), 'evil');
+  store.set('longcat-snake-boss-difficulty', '??');
+  assert.equal(loadBossDifficulty(), 'normal');
+  assert.equal(loadBossDaily(), false);
+  saveBossDaily(true);
+  assert.equal(loadBossDaily(), true);
 });
 
 test('storage: лучшие результаты по видам босса сохраняются без мусора', () => {
@@ -89,7 +113,11 @@ test('storage: clearAllProgress removes saved data', () => {
   store.clear();
   saveHistory([{ mode: 'classic', score: 10, length: 5, eaten: 2, date: '2026-01-01' }]);
   saveStreak({ lastDoneDate: '2026-01-01', streak: 3 });
-  saveBossMedals(['gray']);
+  saveBossMedals({ gray: 'silver' });
+  saveBossBests({ gray: 100 });
+  saveBossDifficulty('evil');
+  saveBossDaily(true);
+  saveLessFlash(true);
   clearAllProgress();
   assert.equal(store.size, 0);
   assert.deepEqual(loadHistory(), []);

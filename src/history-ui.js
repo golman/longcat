@@ -1,6 +1,6 @@
 import { game } from './state.js';
-import { historyList, leaderboardList } from './dom.js';
-import { MODES } from './config.js';
+import { historyList, leaderboardList, leaderboardBossList } from './dom.js';
+import { BOSS_KINDS, MODES } from './config.js';
 import { escapeHtml } from './escape.js';
 import { formatRunDate } from './rules.js';
 
@@ -26,7 +26,26 @@ export function renderLeaderboard() {
     .slice(0, 5);
   if (top.length === 0) {
     leaderboardList.innerHTML = '<li class="history-empty">Пока нет результатов.</li>';
+  } else {
+    leaderboardList.innerHTML = top.map((run, i) => runRow(run, `#${i + 1}`)).join('');
+  }
+  renderBossLeaderboard();
+}
+
+/** Лучший счёт по каждому виду босса в таблице лидеров. */
+function renderBossLeaderboard() {
+  if (!leaderboardBossList) return;
+  const bests = game.bossBests || {};
+  const kinds = BOSS_KINDS.filter((kind) => !kind.final || (Number(bests[kind.id]) || 0) > 0);
+  const rows = kinds.map((kind) => ({ kind, score: Number(bests[kind.id]) || 0 }));
+  if (!rows.some((row) => row.score > 0)) {
+    leaderboardBossList.innerHTML = '<li class="history-empty">Пока нет побед над боссами.</li>';
     return;
   }
-  leaderboardList.innerHTML = top.map((run, i) => runRow(run, `#${i + 1}`)).join('');
+  leaderboardBossList.innerHTML = rows
+    .map(
+      ({ kind, score }) =>
+        `<li class="history-item"><span class="history-mode">Босс · ${escapeHtml(kind.name)}</span><strong class="history-score">${score > 0 ? score : '—'}</strong></li>`,
+    )
+    .join('');
 }

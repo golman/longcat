@@ -2,7 +2,7 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { BOSS_KINDS, BOSS_MEDALS, BOSS_VOICES, BOSS_WIN_COINS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_VOICES, BOSS_WIN_COINS, FIELDS, MODES, SHOP_ITEMS } from './config.js';
 import { getSummary } from './telemetry.js';
 import {
   getMasterVolume,
@@ -64,7 +64,20 @@ function settingsHTML(g) {
         <span class="picker-label">Экран и язык</span>
         <div class="toggle-grid">
           <label class="toggle-row"><input type="checkbox" data-reduce-motion ${g.reduceMotionPref ? 'checked' : ''}> Меньше движения</label>
+          <label class="toggle-row"><input type="checkbox" data-less-flash ${g.lessFlashPref ? 'checked' : ''}> Меньше вспышек</label>
           <label class="toggle-row"><input type="checkbox" data-toggle="contrast" ${contrast ? 'checked' : ''}> Контрастная тема</label>
+        </div>
+        <span class="picker-label">Режим «Босс»</span>
+        <div class="mode-row" role="group" aria-label="Сложность босса">
+          ${Object.entries(BOSS_DIFFICULTIES)
+            .map(
+              ([id, diff]) =>
+                `<button class="mode-btn${g.bossDifficulty === id ? ' is-active' : ''}" type="button" data-boss-diff="${id}" aria-pressed="${g.bossDifficulty === id}">${escapeHtml(diff.name)}</button>`,
+            )
+            .join('')}
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-row"><input type="checkbox" data-toggle="bossDaily" ${g.bossDailyPref ? 'checked' : ''}> Босс дня — один вид для всех</label>
         </div>
         <div class="mode-row" role="group" aria-label="Язык">
           <button class="mode-btn${lang === 'ru' ? ' is-active' : ''}" type="button" data-lang-choice="ru" aria-pressed="${lang === 'ru'}">RU</button>
@@ -251,15 +264,21 @@ export function overlayTemplate(g, type, data = {}) {
   if (type === 'won') {
     if (g.mode === 'boss') {
       const boss = BOSS_KINDS.find((b) => b.id === (g.boss && g.boss.kind)) || BOSS_KINDS[0];
-      const rewards = g.bossRewards || { win: BOSS_WIN_COINS, noHit: 0, time: 0, total: BOSS_WIN_COINS };
+      const rewards = g.bossRewards || { win: BOSS_WIN_COINS, noHit: 0, time: 0, record: 0, effort: 0, total: BOSS_WIN_COINS };
       const parts = [`победа +${rewards.win}`];
       if (rewards.noHit > 0) parts.push(`без касаний +${rewards.noHit}`);
       if (rewards.time > 0) parts.push(`за оставшееся время +${rewards.time}`);
+      if (rewards.record > 0) parts.push(`рекорд вида +${rewards.record}`);
+      if (rewards.effort > 0) parts.push(`за старание +${rewards.effort}`);
       const voice = BOSS_VOICES[boss.id] || BOSS_VOICES.gray;
       const medal = BOSS_MEDALS[boss.id];
-      const medalLine = medal
-        ? `<p class="overlay-text">Значок «${escapeHtml(medal.name)}» ${g.bossMedalNew ? '— новый! Он останется в коллекции.' : 'уже в коллекции.'}</p>`
-        : '';
+      const levelName = BOSS_MEDAL_LEVELS[g.bossMedalLevel] || BOSS_MEDAL_LEVELS.silver;
+      let medalLine = '';
+      if (medal) {
+        if (g.bossMedalNew) medalLine = `<p class="overlay-text">Значок «${escapeHtml(medal.name)}» (${levelName.toLowerCase()}) — новый! Он останется в коллекции.</p>`;
+        else if (g.bossMedalUpgrade) medalLine = `<p class="overlay-text">Значок «${escapeHtml(medal.name)}» теперь ${levelName.toLowerCase()}!</p>`;
+        else medalLine = `<p class="overlay-text">Значок «${escapeHtml(medal.name)}» (${levelName.toLowerCase()}) уже в коллекции.</p>`;
+      }
       return `
       <div class="overlay-kicker">${PAW_SVG}Победа!</div>
       <h2 class="overlay-title" id="overlayTitle">Босс побеждён!</h2>
@@ -310,10 +329,14 @@ export function overlayTemplate(g, type, data = {}) {
       <p class="overlay-hint">Enter — сыграть снова</p>`;
   }
 
+  const effortLine = g.mode === 'boss' && g.bossRewards && g.bossRewards.effort > 0
+    ? `<p class="overlay-text">Утешительный приз: +${g.bossRewards.effort} монет за ${g.eaten} рыбок.</p>`
+    : '';
   return `
     <div class="overlay-kicker">Забег окончен</div>
     <h2 class="overlay-title" id="overlayTitle">Кот запутался!</h2>
     <p class="overlay-text">${recordText}</p>
+    ${effortLine}
     ${bossStatsLine(g)}
     ${chips}
     <div class="overlay-actions">

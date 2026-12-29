@@ -6,8 +6,13 @@
 
 import {
   BASE_INTERVAL,
+  BOSS_DIFFICULTIES,
+  BOSS_FINAL_ID,
   BOSS_KINDS,
+  BOSS_MEDALS,
   BOSS_RAGE_AT,
+  BOSS_SHIELD_AT,
+  BOSS_STAGE2_AT,
   BOSS_VOICES,
   CELL,
   DIRS,
@@ -25,10 +30,17 @@ import {
 import { applyFieldSpec, game } from './state.js';import { updateDailyUI, updateUI } from './ui.js';import {
   addRunToHistory,
   bossDistance,
+  bossEffortBonus,
+  bossFinalUnlocked,
+  bossMedalLevel,
+  bossOfDay,
+  bossRecordBonus,
   bossRewards,
   coinsForRun,
   collisionReason,
   comboAfterFish,
+  dropBossBox,
+  isMedalUpgrade,
   comboAfterFishMiss,
   comboAfterGolden,
   comboAfterGoldenMiss,
@@ -447,6 +459,8 @@ export function resetRound() {
   game.bossRewards = null;
   game.bossMedal = null;
   game.bossMedalNew = false;
+  game.bossMedalUpgrade = false;
+  game.bossMedalLevel = null;
   game.bossMinDistance = null;
   game.bossRageMs = 0;
   game.bossBestKind = null;
@@ -459,6 +473,10 @@ export function resetRound() {
   game.levelSpecial = 0;
   game.food = spawnFood();
   if (game.mode === 'boss') {
+    // Финальный босс открыт после всех четырёх видов, а «Босс дня» даёт один вид на дату.
+    let forcedKind = null;
+    if (bossFinalUnlocked(game.bossMedals)) forcedKind = BOSS_FINAL_ID;
+    else if (game.bossDailyPref) forcedKind = bossOfDay(todayKey());
     game.boss = spawnBoss({
       cols: game.cols,
       rows: game.rows,
@@ -468,6 +486,9 @@ export function resetRound() {
       food: game.food,
       goldenFish: game.goldenFish,
       specialFood: game.specialFood,
+      direction: game.direction,
+      forcedKind,
+      difficulty: game.bossDifficulty,
       random: game.rng,
     });
     if (game.boss) game.bossMinDistance = bossDistance(game.boss, game.segments);
@@ -504,7 +525,8 @@ function announceBoss() {
   if (game.mode !== 'boss' || !game.boss) return;
   const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
   const voice = BOSS_VOICES[kind.id] || BOSS_VOICES.gray;
-  showCoachMessage(`Босс: ${kind.name}. ${voice.start} Съешь 13 рыбок и не врезайся в него!`);
+  const prefix = kind.final ? 'Финальный босс! ' : 'Босс: ';
+  showCoachMessage(`${prefix}${kind.name}. ${voice.start} Съешь 13 рыбок и не врезайся в него!`);
   const head = game.segments[0];
   game.floaters.push({
     x: (head.x + 0.5) * CELL,
@@ -568,6 +590,8 @@ export function continueRun() {
   game.boss = saved.boss
     ? {
         kind: saved.boss.kind,
+        difficulty: saved.boss.difficulty || 'normal',
+        stage: saved.boss.stage || 1,
         segments: saved.boss.segments.map((s) => ({ x: s.x, y: s.y, px: s.px, py: s.py })),
         dx: saved.boss.dx,
         dy: saved.boss.dy,
@@ -616,6 +640,8 @@ export function continueRun() {
   game.bossRewards = null;
   game.bossMedal = null;
   game.bossMedalNew = false;
+  game.bossMedalUpgrade = false;
+  game.bossMedalLevel = null;
   game.bossMinDistance = Number.isFinite(saved.bossMinDistance) ? saved.bossMinDistance : null;
   game.bossRageMs = Number.isFinite(saved.bossRageMs) ? Math.max(0, saved.bossRageMs) : 0;
   game.bossBestKind = null;
@@ -694,23 +720,6 @@ export function endRun(reason) {
     soundCrash();
   }
 
-  // Награды за забег. В режиме «Босс» — победа, чистая победа без касаний,
-  // бонус за оставшееся время и значок вида босса.
-  const rewards = bossRewards({ mode: game.mode, won, touched: game.bossTouched, runTimeMs: game.runTime });
-  game.bossRewards = null;
-  game.bossMedal = null;
-  game.bossMedalNew = false;
-  if (won && game.mode === 'boss' && game.boss) {
-    const kind = game.boss.kind;
-    game.bossRewards = rewards;
-    game.bossMedal = kind;
-    game.bossMedalNew = !game.bossMedals.includes(kind);
-    if (game.bossMedalNew) {
-      game.bossMedals = [...game.bossMedals, kind];
-      saveBossMedals(game.bossMedals);
-      soundBossMedal();
-    }
-  }
   // Лучший результат по виду босса: считается за любой забег — и победу и поражение.
   game.bossBestKind = null;
   game.bossBestNew = false;
@@ -722,6 +731,37 @@ export function endRun(reason) {
     if (game.bossBestNew) {
       game.bossBests = { ...game.bossBests, [kind]: game.score };
       saveBossBests(game.bossBests);
+    }
+  }
+  // Награды за забег. В режиме «Босс» — победа, чистая победа без касаний,
+  // бонус за оставшееся время, рекорд вида, утешительный приз за 10+ рыбок
+  // и значок вида (серебро за победу, золото за победу без касаний).
+  const rewards = bossRewards({ mode: game.mode, won, touched: game.bossTouched, runTimeMs: game.runTime });
+  rewards.record = bossRecordBonus(game.bossBestNew);
+  rewards.effort = bossEffortBonus({ mode: game.mode, won, eaten: game.eaten });
+  rewards.total += rewards.record + rewards.effort;
+  game.bossRewards = null;
+  game.bossMedal = null;
+  game.bossMedalNew = false;
+  game.bossMedalUpgrade = false;
+  game.bossMedalLevel = null;
+  if (game.mode === 'boss' && game.boss && (won || game.bossBestNew || rewards.effort > 0)) {
+    game.bossRewards = rewards;
+  }
+  if (won && game.mode === 'boss' && game.boss) {
+    const kind = game.boss.kind;
+    game.bossMedal = kind;
+    if (BOSS_MEDALS[kind]) {
+      const level = bossMedalLevel(game.bossTouched);
+      game.bossMedalLevel = level;
+      const prev = game.bossMedals[kind] || null;
+      if (isMedalUpgrade(prev, level)) {
+        game.bossMedals = { ...game.bossMedals, [kind]: level };
+        game.bossMedalNew = !prev;
+        game.bossMedalUpgrade = Boolean(prev);
+        saveBossMedals(game.bossMedals);
+        soundBossMedal();
+      }
     }
   }
   game.coins += coinsForRun(game.score) + rewards.total;
@@ -848,6 +888,53 @@ export function tick() {
     const scoreMult = game.owned.includes('double_points') ? 2 : 1;
     game.score += points * scoreMult;
     game.eaten += 1;
+    if (game.mode === 'boss' && game.boss) {
+      // Щит в подарок на 10-й рыбке: один шанс спастись.
+      if (game.eaten === BOSS_SHIELD_AT && !game.shield) {
+        game.shield = true;
+        game.floaters.push({
+          x: (nx + 0.5) * CELL,
+          y: (ny + 0.5) * CELL + 16,
+          life: 0,
+          max: 1.2,
+          text: 'Щит на 10-й!',
+          big: false,
+        });
+        soundShield();
+      }
+      // Вторая стадия: с 11-й рыбки угрозы видов усиливаются.
+      if (game.boss.stage < 2 && game.eaten >= BOSS_STAGE2_AT) {
+        const kind = game.boss.kind;
+        const voice = BOSS_VOICES[kind] || BOSS_VOICES.gray;
+        game.boss = { ...game.boss, stage: 2 };
+        soundBossAlarm(kind, 'windup');
+        game.floaters.push({
+          x: (nx + 0.5) * CELL,
+          y: (ny + 0.5) * CELL - 6,
+          life: 0,
+          max: 1.2,
+          text: voice.stage2 || 'Вторая стадия!',
+          big: true,
+        });
+        if (kind === 'bully') {
+          const box = dropBossBox(game.boss, {
+            cols: game.cols,
+            rows: game.rows,
+            segments: game.segments,
+            obstacles: game.obstacles,
+            movers: game.movers,
+            food: game.food,
+            goldenFish: game.goldenFish,
+            specialFood: game.specialFood,
+            random: game.rng,
+          });
+          if (box) {
+            game.obstacles.push(box);
+            spawnBurst(box.x, box.y, false);
+          }
+        }
+      }
+    }
     if (MODES[game.mode].speedUp) {
       game.interval = intervalAfterEat({ interval: game.interval, eaten: game.eaten, speedUp: true });
     }
@@ -925,8 +1012,10 @@ export function tick() {
       });
       if (item) game.obstacles.push(item);
     }
-    if (game.mode === 'boss' && game.boss && game.eaten >= BOSS_RAGE_AT) {
-      // Осталось пять рыбок: босс 0,5 с мигает и подаёт сигнал, потом плавно ускоряется.
+    const rageAt =
+      (game.mode === 'boss' && game.boss && BOSS_DIFFICULTIES[game.boss.difficulty] ? BOSS_DIFFICULTIES[game.boss.difficulty].rageAt : BOSS_RAGE_AT) || BOSS_RAGE_AT;
+    if (game.mode === 'boss' && game.boss && game.eaten >= rageAt) {
+      // Босс 0,5 с мигает и подаёт сигнал, потом плавно ускоряется.
       const raging = startBossRage(game.boss);
       if (raging !== game.boss) {
         const kind = raging.kind;

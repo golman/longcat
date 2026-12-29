@@ -2,10 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  BOSS_DASH_STAGE2_BONUS,
+  BOSS_DIFFICULTIES,
   BOSS_KINDS,
   BOSS_NEAR_DISTANCE,
   BOSS_NIGHT_VISION_CELLS,
+  BOSS_NIGHT_VISION_STAGE2_CELLS,
   BOSS_RAGE_AT,
+  BOSS_STAGE2_AT,
   BOSS_RAGE_MIN_STEP_MS,
   BOSS_RAGE_RAMP_MS,
   BOSS_RAGE_STEP_MULT,
@@ -22,10 +26,14 @@ import {
   advanceBossRest,
   advanceBossWindup,
   bossDistance,
+  bossFinalUnlocked,
   bossInterceptCells,
+  bossNightVision,
+  bossOfDay,
   bossRageStepMs,
   bossSqueakDelay,
   bossTarget,
+  dropBossBox,
   sanitizeSavedRun,
   spawnBoss,
   startBossRage,
@@ -228,10 +236,12 @@ test('на минимальной скорости босс больше не з
 });
 
 test('у каждого вида босса свой характер движения', () => {
-  assert.deepEqual(BOSS_TRAITS.gray, { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0, dashCells: 1, dashRestMs: 0, interceptAlt: [2, 4] });
-  assert.deepEqual(BOSS_TRAITS.king, { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: null });
-  assert.deepEqual(BOSS_TRAITS.bully, { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85, dashCells: 1, dashRestMs: 340, interceptAlt: null });
-  assert.deepEqual(BOSS_TRAITS.night, { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130, dashCells: 1, dashRestMs: 0, interceptAlt: null });
+  assert.deepEqual(BOSS_TRAITS.gray, { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0, dashCells: 1, dashRestMs: 0, interceptAlt: [2, 4], interceptAlt2: [5, 2] });
+  assert.deepEqual(BOSS_TRAITS.king, { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: null, interceptAlt2: null });
+  assert.deepEqual(BOSS_TRAITS.bully, { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85, dashCells: 1, dashRestMs: 340, interceptAlt: null, interceptAlt2: null });
+  assert.deepEqual(BOSS_TRAITS.night, { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130, dashCells: 1, dashRestMs: 0, interceptAlt: null, interceptAlt2: null });
+  assert.equal(BOSS_TRAITS.bossking.dashCells, 2);
+  assert.ok(BOSS_TRAITS.bossking.stepMs < BOSS_TRAITS.king.stepMs);
   assert.equal(BOSS_WINDUP_MS, 500);
   const king = BOSS_TRAITS.king;
   const gray = BOSS_TRAITS.gray;
@@ -576,4 +586,83 @@ test('старое сохранение босса из двух клеток п
   assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 1, y: 0 } } }).boss.dashLeft, 1);
   assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 5, y: 5 }, dashLeft: 2 } }).boss.dashLeft, 0);
   assert.equal(legacy3.boss.dashLeft, 1);
+  // Вторая стадия и сложность сохраняются, мусор чистится.
+  const saved6 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, stage: 2, difficulty: 'evil' } });
+  assert.equal(saved6.boss.stage, 2);
+  assert.equal(saved6.boss.difficulty, 'evil');
+  const badStage = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, stage: 'много', difficulty: '???' } });
+  assert.equal(badStage.boss.stage, 1);
+  assert.equal(badStage.boss.difficulty, 'normal');
+});
+
+test('честный старт: босс не появляется на курсе кота', () => {
+  const cat = [{ x: 2, y: 8 }, { x: 1, y: 8 }, { x: 0, y: 8 }];
+  const direction = { x: 1, y: 0 };
+  let spawned = 0;
+  for (let i = 0; i < 60; i++) {
+    const boss = spawnBoss({ ...board, segments: cat, direction, random: () => ((i * 7 + 3) % 60 + 0.5) / 60 });
+    if (!boss) continue;
+    spawned++;
+    const head = boss.segments[0];
+    assert.ok(Math.abs(head.x - cat[0].x) + Math.abs(head.y - cat[0].y) >= 6);
+    assert.ok(!(head.y === 8 && head.x > 2), 'босс встал прямо на курсе кота');
+  }
+  assert.ok(spawned > 0);
+});
+
+test('вторая стадия усиливает угрозы видов с 11-й рыбки', () => {
+  const c = (x, y) => ({ x, y, px: x, py: y });
+  assert.equal(BOSS_STAGE2_AT, 11);
+  const king2 = advanceBossWindup(makeBoss({ kind: 'king', stage: 2, windup: 10, stepMs: 600 }), 1000);
+  assert.equal(king2.dashLeft, 2 + BOSS_DASH_STAGE2_BONUS);
+  // Серый на второй стадии чередует дальний и короткий перехват.
+  assert.equal(bossInterceptCells(makeBoss({ kind: 'gray', steps: 0 })), 2);
+  assert.equal(bossInterceptCells(makeBoss({ kind: 'gray', steps: 0, stage: 2 })), BOSS_TRAITS.gray.interceptAlt2[0]);
+  // Ночной мыш на второй стадии сужает круг света.
+  assert.equal(bossNightVision(makeBoss({ kind: 'night' })), BOSS_NIGHT_VISION_CELLS);
+  assert.equal(bossNightVision(makeBoss({ kind: 'night', stage: 2 })), BOSS_NIGHT_VISION_STAGE2_CELLS);
+  // Хулиган роняет коробку позади хвоста, если клетка свободна.
+  const bully = makeBoss({ kind: 'bully', segments: [c(8, 8), c(7, 8), c(6, 8)], dx: 1, dy: 0 });
+  const box = dropBossBox(bully, { ...board, segments: [{ x: 2, y: 2 }], random: () => 0.5 });
+  assert.deepEqual(box, { x: 5, y: 8, kind: 'box', seed: 0.5 });
+  assert.equal(dropBossBox(bully, { ...board, segments: [{ x: 2, y: 2 }], obstacles: [{ x: 5, y: 8, kind: 'box' }] }), null);
+});
+
+test('сложность босса меняет скорость и порог ярости', () => {
+  const opts = { ...board, segments: [{ x: 1, y: 1 }], random: () => 0.4 };
+  const normal = spawnBoss(opts);
+  const easy = spawnBoss({ ...opts, difficulty: 'easy' });
+  const evil = spawnBoss({ ...opts, difficulty: 'evil' });
+  assert.equal(normal.difficulty, 'normal');
+  assert.equal(easy.kind, normal.kind);
+  assert.ok(easy.stepMs > normal.stepMs);
+  assert.ok(evil.stepMs < normal.stepMs);
+  assert.ok(BOSS_DIFFICULTIES.easy.rageAt > BOSS_DIFFICULTIES.normal.rageAt);
+  assert.ok(BOSS_DIFFICULTIES.evil.rageAt < BOSS_DIFFICULTIES.normal.rageAt);
+  assert.equal(BOSS_DIFFICULTIES.normal.rageAt, BOSS_RAGE_AT);
+});
+
+test('король мышей открывается после всех четырёх значков', () => {
+  const all = { gray: 'silver', king: 'gold', bully: 'silver', night: 'gold' };
+  assert.equal(bossFinalUnlocked(all), true);
+  assert.equal(bossFinalUnlocked({ ...all, night: undefined }), false);
+  assert.equal(bossFinalUnlocked({ ...all, gray: 'нет' }), false);
+  // Обычный случайный босс не бывает финальным.
+  for (let i = 0; i < 80; i++) {
+    const boss = spawnBoss({ ...board, segments: [{ x: 1, y: 1 }], random: () => ((i * 11 + 1) % 80 + 0.5) / 80 });
+    if (boss) assert.notEqual(boss.kind, 'bossking');
+  }
+  const forced = spawnBoss({ ...board, segments: [{ x: 1, y: 1 }], forcedKind: 'bossking', random: () => 0.4 });
+  assert.equal(forced.kind, 'bossking');
+});
+
+test('босс дня выбирает один вид на дату', () => {
+  assert.equal(bossOfDay('2026-12-29'), bossOfDay('2026-12-29'));
+  const seen = new Set();
+  for (let day = 1; day <= 28; day++) {
+    const id = bossOfDay(`2026-02-${String(day).padStart(2, '0')}`);
+    assert.ok(['gray', 'king', 'bully', 'night'].includes(id));
+    seen.add(id);
+  }
+  assert.ok(seen.size >= 2);
 });

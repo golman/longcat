@@ -129,6 +129,13 @@
               <div class="speed-bars" id="speedBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
               <span class="speed-text" id="speedText">спокойная</span>
             </div>
+            <div class="daily" id="bossHud" hidden>
+              <div class="daily-head">
+                <span class="daily-title">Босс</span>
+                <span class="daily-status" id="bossHudStatus">Спокоен</span>
+              </div>
+              <p class="daily-text" id="bossHudText">Дистанция: —</p>
+            </div>
             <div class="daily level" id="levelCard">
               <div class="daily-head">
                 <span class="daily-title" id="levelTitle">Уровень 1</span>
@@ -168,6 +175,8 @@
                 <div class="record"><dt>Босс: мыш-король</dt><dd id="recBossKing">0</dd></div>
                 <div class="record"><dt>Босс: мыш-хулиган</dt><dd id="recBossBully">0</dd></div>
                 <div class="record"><dt>Босс: ночной мыш</dt><dd id="recBossNight">0</dd></div>
+                <div class="record"><dt>Босс: король мышей</dt><dd id="recBossFinal">0</dd></div>
+                <div class="record"><dt>Босс дня</dt><dd id="recBossDaily">—</dd></div>
               </dl>
             </div>
             <div class="info-panel" role="tabpanel" data-info-panel="achievements">
@@ -178,6 +187,8 @@
             </div>
             <div class="info-panel" role="tabpanel" data-info-panel="leaderboard">
               <ol class="history" id="leaderboardList"></ol>
+              <p class="mode-hint">Лучшие результаты по видам босса</p>
+              <ol class="history" id="leaderboardBossList"></ol>
             </div>
             <div class="info-panel" role="tabpanel" data-info-panel="help">
               <div class="help-groups" id="helpGroups"></div>

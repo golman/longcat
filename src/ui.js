@@ -1,6 +1,8 @@
-import { BOSS_KINDS, BOSS_MEDALS, MODES, SPEED_WORDS } from './config.js';
+import { BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, MODES, SPEED_WORDS } from './config.js';
 import { game } from './state.js';
 import {
+  bossDistance,
+  bossOfDay,
   dailyValueFor,
   currentStreak,
   daysWord,
@@ -42,6 +44,11 @@ const recBossGray = document.getElementById('recBossGray');
 const recBossKing = document.getElementById('recBossKing');
 const recBossBully = document.getElementById('recBossBully');
 const recBossNight = document.getElementById('recBossNight');
+const recBossFinal = document.getElementById('recBossFinal');
+const recBossDaily = document.getElementById('recBossDaily');
+const bossHud = document.getElementById('bossHud');
+const bossHudStatus = document.getElementById('bossHudStatus');
+const bossHudText = document.getElementById('bossHudText');
 
 // Hooks for game-logic side effects that live in main.js.
 export const uiHooks = {
@@ -128,16 +135,35 @@ export function updateUI() {
   recTimed.textContent = String(game.bests.timed);
   recLongest.textContent = String(game.records.longest);
   recEaten.textContent = String(game.records.mostEaten);
+  const normalKinds = BOSS_KINDS.filter((kind) => !kind.final);
+  const medalMap = game.bossMedals && typeof game.bossMedals === 'object' && !Array.isArray(game.bossMedals) ? game.bossMedals : {};
   if (recBossMedals) {
-    const medals = Array.isArray(game.bossMedals) ? game.bossMedals : [];
-    recBossMedals.textContent = `${medals.length} / ${BOSS_KINDS.length}`;
-    recBossMedals.title = medals.map((id) => BOSS_MEDALS[id]?.name).filter(Boolean).join(', ');
+    const earned = normalKinds.filter((kind) => medalMap[kind.id] === 'silver' || medalMap[kind.id] === 'gold');
+    recBossMedals.textContent = `${earned.length} / ${normalKinds.length}`;
+    recBossMedals.title = earned
+      .map((kind) => `${BOSS_MEDALS[kind.id]?.name || kind.name} (${(BOSS_MEDAL_LEVELS[medalMap[kind.id]] || '').toLowerCase()})`)
+      .join(', ');
   }
   const bossBests = game.bossBests || {};
   if (recBossGray) recBossGray.textContent = String(Number(bossBests.gray) || 0);
   if (recBossKing) recBossKing.textContent = String(Number(bossBests.king) || 0);
   if (recBossBully) recBossBully.textContent = String(Number(bossBests.bully) || 0);
   if (recBossNight) recBossNight.textContent = String(Number(bossBests.night) || 0);
+  if (recBossFinal) recBossFinal.textContent = String(Number(bossBests.bossking) || 0);
+  if (recBossDaily) {
+    const dailyKind = BOSS_KINDS.find((kind) => kind.id === bossOfDay(todayKey()));
+    recBossDaily.textContent = dailyKind ? dailyKind.name : '—';
+  }
+  if (bossHud) {
+    const showHud = game.mode === 'boss' && game.boss && game.state === 'running';
+    bossHud.hidden = !showHud;
+    if (showHud) {
+      const dist = bossDistance(game.boss, game.segments);
+      const rage = ((Number(game.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
+      bossHudStatus.textContent = game.boss.rage > 0 ? 'Ярость!' : 'Спокоен';
+      bossHudText.textContent = `Дистанция: ${Number.isFinite(dist) ? dist : '—'} кл · Ярость: ${rage} с`;
+    }
+  }
   updateDailyUI();
   updateLevelUI();
   if (shopCoins) shopCoins.textContent = String(game.coins);

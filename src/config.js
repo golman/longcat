@@ -228,15 +228,25 @@ export const BOSS_KINDS = [
   { id: 'king', name: 'Мыш-король' },
   { id: 'bully', name: 'Мыш-хулиган' },
   { id: 'night', name: 'Ночной мыш' },
+  { id: 'bossking', name: 'Король мышей', final: true },
 ];
+// Финальный босс открывается после победы над всеми четырьмя видами.
+export const BOSS_FINAL_ID = 'bossking';
 
 // Голос босса: высота писка и реплики по этапам. У каждого вида свой голос,
 // свои фразы на старте, перед рывком, в ярости и после победы.
 export const BOSS_VOICES = {
-  gray: { pitch: 1500, start: 'Серый мыш выходит на охоту.', windup: 'Рывок!', rage: 'Ярость!', defeat: 'Серый мыш уполз, поджав хвост.' },
-  king: { pitch: 1050, start: 'Мыш-король: «С дороги, я король!»', windup: 'Королевский рывок!', rage: 'Гнев короля!', defeat: 'Король потерял корону и сдался.' },
-  bully: { pitch: 1900, start: 'Мыш-хулиган: «Эй, полосатый!»', windup: 'Держись!', rage: 'Я злюсь!', defeat: 'Хулиган получил по усам и убежал.' },
-  night: { pitch: 2300, start: 'Ночной мыш: «Темнота — мой дом.»', windup: 'Тихий рывок!', rage: 'Полная тьма!', defeat: 'Ночной мыш растворился в темноте.' },
+  gray: { pitch: 1500, start: 'Серый мыш выходит на охоту.', windup: 'Рывок!', rage: 'Ярость!', stage2: 'Серый мыш петляет вдвое хитрее!', defeat: 'Серый мыш уполз, поджав хвост.' },
+  king: { pitch: 1050, start: 'Мыш-король: «С дороги, я король!»', windup: 'Королевский рывок!', rage: 'Гнев короля!', stage2: 'Король: двойной рывок!', defeat: 'Король потерял корону и сдался.' },
+  bully: { pitch: 1900, start: 'Мыш-хулиган: «Эй, полосатый!»', windup: 'Держись!', rage: 'Я злюсь!', stage2: 'Хулиган бросил коробку!', defeat: 'Хулиган получил по усам и убежал.' },
+  night: { pitch: 2300, start: 'Ночной мыш: «Темнота — мой дом.»', windup: 'Тихий рывок!', rage: 'Полная тьма!', stage2: 'Темнота сгущается!', defeat: 'Ночной мыш растворился в темноте.' },
+  bossking: { pitch: 900, start: 'Король мышей: «Я всех вас съем!»', windup: 'Королевский прыжок!', rage: 'Ярость королей!', stage2: 'Король мышей бьёт вдвойне!', defeat: 'Король мышей пал. Все мыши в страхе!' },
+};
+// Сложность босса: множитель скорости шага и рыбка, с которой начинается ярость.
+export const BOSS_DIFFICULTIES = {
+  easy: { name: 'Лёгкий', stepMult: 1.18, rageAt: 10 },
+  normal: { name: 'Обычный', stepMult: 1, rageAt: 8 },
+  evil: { name: 'Злой', stepMult: 0.87, rageAt: 7 },
 };
 
 // Повадки видов: скорость шага, передышки и своя угроза.
@@ -246,11 +256,18 @@ export const BOSS_VOICES = {
 // подольше (dashRestMs).
 // Ночной мыш самый быстрый, замирает чаще и гасит свет вокруг кота.
 export const BOSS_TRAITS = {
-  gray: { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0, dashCells: 1, dashRestMs: 0, interceptAlt: [2, 4] },
-  king: { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: null },
-  bully: { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85, dashCells: 1, dashRestMs: 340, interceptAlt: null },
-  night: { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130, dashCells: 1, dashRestMs: 0, interceptAlt: null },
+  gray: { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0, dashCells: 1, dashRestMs: 0, interceptAlt: [2, 4], interceptAlt2: [5, 2] },
+  king: { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: null, interceptAlt2: null },
+  bully: { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85, dashCells: 1, dashRestMs: 340, interceptAlt: null, interceptAlt2: null },
+  night: { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130, dashCells: 1, dashRestMs: 0, interceptAlt: null, interceptAlt2: null },
+  bossking: { stepMs: 490, minStepMs: 215, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: [2, 4], interceptAlt2: [5, 2] },
 };
+// Вторая стадия: с 11-й рыбки угрозы видов усиливаются.
+// Король и король мышей бегут на клетку дальше, серый перехватывает хитрее,
+// хулиган роняет коробку, ночной мыш уменьшает круг света.
+export const BOSS_STAGE2_AT = 11;
+export const BOSS_DASH_STAGE2_BONUS = 1;
+export const BOSS_NIGHT_VISION_STAGE2_CELLS = 4;
 // Ночной мыш: кот видит только вокруг себя, дальше поле тонет в темноте.
 export const BOSS_NIGHT_VISION_CELLS = 5;
 
@@ -266,19 +283,26 @@ export const BOSS_WINDUP_MS = 500;
 // чтобы встать на пути.
 export const BOSS_INTERCEPT_CELLS = 3;
 // Награды за победу над боссом: монеты за победу, бонус за чистую победу
-// (ни разу не коснулся босса), бонус за оставшееся время до нормы 45 с
-// и значок вида босса, который остаётся в коллекции навсегда.
+// (ни разу не коснулся босса), бонус за оставшееся время до нормы 35 с,
+// бонус за новый рекорд вида, утешительный приз за 10+ рыбок без победы
+// и значок вида босса (серебро за победу, золото за победу без касаний).
 export const BOSS_WIN_COINS = 150;
 export const BOSS_NO_HIT_COINS = 100;
-export const BOSS_TIME_PAR_MS = 45000;
+export const BOSS_TIME_PAR_MS = 35000;
 export const BOSS_TIME_COIN_PER_SEC = 4;
 export const BOSS_TIME_MAX_COINS = 120;
+export const BOSS_RECORD_COINS = 50;
+export const BOSS_EFFORT_AT = 10;
+export const BOSS_EFFORT_COINS = 40;
 export const BOSS_MEDALS = {
   gray: { name: 'Серый значок' },
   king: { name: 'Корона короля' },
   bully: { name: 'Значок хулигана' },
   night: { name: 'Звёздочка ночи' },
 };
+export const BOSS_MEDAL_LEVELS = { silver: 'Серебро', gold: 'Золото' };
+// Щит в подарок на 10-й рыбке в режиме «Босс»: один шанс спастись.
+export const BOSS_SHIELD_AT = 10;
 // Ярость в конце: когда до победы осталось пять рыбок (после 8-й из 13),
 // босс сначала 0,5 с мигает и подаёт сигнал, а потом плавно разгоняется за 1,5 с.
 // В конце разгона шаг становится на четверть быстрее — даже ниже минимума вида.

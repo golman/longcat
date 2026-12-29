@@ -1,5 +1,6 @@
 import {
   BASE_INTERVAL,
+  BOSS_DIFFICULTIES,
   BOSS_KINDS,
   BOSS_RAGE_RAMP_MS,
   BOSS_RAGE_STEP_MULT,
@@ -77,6 +78,8 @@ export function snapshotRun(g) {
       ? {
           boss: {
             kind: g.boss.kind,
+            difficulty: g.boss.difficulty || 'normal',
+            stage: g.boss.stage || 1,
             segments: g.boss.segments.map((s) => ({ x: s.x, y: s.y, px: s.px, py: s.py })),
             dx: g.boss.dx,
             dy: g.boss.dy,
@@ -251,6 +254,8 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
       else if (dash && !(dashLeft > 0)) dashLeft = 1;
       boss = {
         kind: bossKind,
+        difficulty: BOSS_DIFFICULTIES[raw.difficulty] ? raw.difficulty : 'normal',
+        stage: Math.max(1, Math.min(2, Math.floor(cleanNumber(raw.stage, 1, 2)) || 1)),
         segments,
         dx: dirX,
         dy: dirY,

@@ -2,7 +2,7 @@
    Longcat Snake — сохранение настроек и прогресса в localStorage
    ============================================================ */
 
-import { ACHIEVEMENTS, BOSS_KINDS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODE_ALIASES, MODES, SPECIAL_TYPES } from './config.js';
+import { ACHIEVEMENTS, BOSS_DIFFICULTIES, BOSS_KINDS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODE_ALIASES, MODES, SPECIAL_TYPES } from './config.js';
 import { TIPS } from './tips.js';
 
 const BEST_KEY = 'longcat-snake-best';
@@ -18,6 +18,9 @@ const SFX_VOL_KEY = 'longcat-snake-sfx-volume';
 const VIB_KEY = 'longcat-snake-vibration';
 const CONTRAST_KEY = 'longcat-snake-contrast';
 const REDUCE_KEY = 'longcat-snake-reduce-motion';
+const LESS_FLASH_KEY = 'longcat-snake-less-flash';
+const BOSS_DIFF_KEY = 'longcat-snake-boss-difficulty';
+const BOSS_DAILY_KEY = 'longcat-snake-boss-daily';
 const COINS_KEY = 'longcat-snake-coins';
 const OWNED_KEY = 'longcat-snake-owned';
 const ACTIVE_KEY = 'longcat-snake-active-cosmetic';
@@ -271,23 +274,42 @@ export function saveRecords(records) {
   }
 }
 
-/** Значки за победу над видами босса: только известные виды, без повторов. */
+/**
+ * Значки за победы над видами босса: объект «вид → silver | gold».
+ * Старые сохранения были списком видов — считаем их серебром.
+ */
 export function loadBossMedals() {
   try {
     const saved = JSON.parse(localStorage.getItem(BOSS_MEDALS_KEY) || 'null');
+    const out = {};
+    const normal = BOSS_KINDS.filter((b) => !b.final);
     if (Array.isArray(saved)) {
-      const ids = saved.filter((id) => BOSS_KINDS.some((b) => b.id === id));
-      return [...new Set(ids)];
+      for (const id of saved) {
+        if (normal.some((b) => b.id === id)) out[id] = 'silver';
+      }
+      return out;
     }
+    if (saved && typeof saved === 'object') {
+      for (const { id } of normal) {
+        if (saved[id] === 'silver' || saved[id] === 'gold') out[id] = saved[id];
+      }
+    }
+    return out;
   } catch {
     /* ignore */
   }
-  return [];
+  return {};
 }
 
-export function saveBossMedals(ids) {
+export function saveBossMedals(medals) {
   try {
-    localStorage.setItem(BOSS_MEDALS_KEY, JSON.stringify(ids));
+    const out = {};
+    if (medals && typeof medals === 'object' && !Array.isArray(medals)) {
+      for (const { id } of BOSS_KINDS.filter((b) => !b.final)) {
+        if (medals[id] === 'silver' || medals[id] === 'gold') out[id] = medals[id];
+      }
+    }
+    localStorage.setItem(BOSS_MEDALS_KEY, JSON.stringify(out));
   } catch {
     /* ignore */
   }
@@ -456,6 +478,55 @@ export function saveReducedMotion(on) {
   }
 }
 
+export function loadLessFlash() {
+  try {
+    return localStorage.getItem(LESS_FLASH_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function saveLessFlash(on) {
+  try {
+    localStorage.setItem(LESS_FLASH_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadBossDifficulty() {
+  try {
+    const value = localStorage.getItem(BOSS_DIFF_KEY);
+    return BOSS_DIFFICULTIES[value] ? value : 'normal';
+  } catch {
+    return 'normal';
+  }
+}
+
+export function saveBossDifficulty(value) {
+  try {
+    localStorage.setItem(BOSS_DIFF_KEY, BOSS_DIFFICULTIES[value] ? value : 'normal');
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadBossDaily() {
+  try {
+    return localStorage.getItem(BOSS_DAILY_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function saveBossDaily(on) {
+  try {
+    localStorage.setItem(BOSS_DAILY_KEY, on ? 'on' : 'off');
+  } catch {
+    /* ignore */
+  }
+}
+
 export function loadContrast() {
   try {
     return localStorage.getItem(CONTRAST_KEY) === 'on';
@@ -552,7 +623,7 @@ export function saveTipsSeen(ids) {
 
 /** Удаляет весь сохранённый прогресс и настройки. */
 export function clearAllProgress() {
-  const keys = ['longcat-snake-achievements', 'longcat-snake-active-cosmetic', 'longcat-snake-best', 'longcat-snake-boss-bests', 'longcat-snake-boss-medals', 'longcat-snake-bow', 'longcat-snake-character', 'longcat-snake-coins', 'longcat-snake-contrast', 'longcat-snake-control', 'longcat-snake-daily', 'longcat-snake-field', 'longcat-snake-history', 'longcat-snake-master-volume', 'longcat-snake-mode', 'longcat-snake-music', 'longcat-snake-music-volume', 'longcat-snake-owned', 'longcat-snake-records', 'longcat-snake-reduce-motion', 'longcat-snake-run', 'longcat-snake-sfx-volume', 'longcat-snake-sound', 'longcat-snake-streak', 'longcat-snake-tips', 'longcat-snake-vibration'];
+  const keys = ['longcat-snake-achievements', 'longcat-snake-active-cosmetic', 'longcat-snake-best', 'longcat-snake-boss-bests', 'longcat-snake-boss-daily', 'longcat-snake-boss-difficulty', 'longcat-snake-less-flash', 'longcat-snake-boss-medals', 'longcat-snake-bow', 'longcat-snake-character', 'longcat-snake-coins', 'longcat-snake-contrast', 'longcat-snake-control', 'longcat-snake-daily', 'longcat-snake-field', 'longcat-snake-history', 'longcat-snake-master-volume', 'longcat-snake-mode', 'longcat-snake-music', 'longcat-snake-music-volume', 'longcat-snake-owned', 'longcat-snake-records', 'longcat-snake-reduce-motion', 'longcat-snake-run', 'longcat-snake-sfx-volume', 'longcat-snake-sound', 'longcat-snake-streak', 'longcat-snake-tips', 'longcat-snake-vibration'];
   for (const key of keys) {
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }

@@ -1,5 +1,9 @@
 import {
+  BOSS_DASH_STAGE2_BONUS,
+  BOSS_DIFFICULTIES,
   BOSS_KINDS,
+  BOSS_NIGHT_VISION_CELLS,
+  BOSS_NIGHT_VISION_STAGE2_CELLS,
   BOSS_INTERCEPT_CELLS,
   BOSS_NEAR_DISTANCE,
   BOSS_RAGE_MIN_STEP_MS,
@@ -577,7 +581,8 @@ export function advanceBossWindup(
   // (старое сохранение без поля dash — в текущую сторону босса).
   // Король бежит две клетки, остальные виды — одну.
   const dash = raging ? null : boss.dash && (boss.dash.x || boss.dash.y) ? boss.dash : { x: boss.dx, y: boss.dy };
-  const dashLeft = raging ? 0 : Math.max(1, Math.floor(Number(bossTrait(boss.kind).dashCells) || 1));
+  const stageBonus = boss.stage >= 2 ? BOSS_DASH_STAGE2_BONUS : 0;
+  const dashLeft = raging ? 0 : Math.max(1, Math.floor(Number(bossTrait(boss.kind).dashCells) || 1) + stageBonus);
   return { ...boss, windup: 0, dash, dashLeft, stepMs, acc: 0, rage: raging ? 2 : boss.rage };
 }
 
@@ -585,6 +590,52 @@ export function advanceBossWindup(
 export function advanceBossRest(boss, dtMs) {
   if (!boss || !(boss.rest > 0)) return boss;
   return { ...boss, rest: Math.max(0, boss.rest - Math.max(0, dtMs)) };
+}
+
+/** Круг света ночного мыши: на второй стадии он меньше. */
+export function bossNightVision(boss) {
+  if (!boss) return BOSS_NIGHT_VISION_CELLS;
+  return boss.stage >= 2 ? BOSS_NIGHT_VISION_STAGE2_CELLS : BOSS_NIGHT_VISION_CELLS;
+}
+
+/** Все четыре обычных вида побеждены (серебро или золото) — открыт финальный босс. */
+export function bossFinalUnlocked(medals = {}) {
+  return BOSS_KINDS.filter((kind) => !kind.final).every((kind) =>
+    medals && (medals[kind.id] === 'silver' || medals[kind.id] === 'gold'),
+  );
+}
+
+/** Вид босса дня: один и тот же для всех в эту дату. */
+export function bossOfDay(dateKey = '') {
+  const kinds = BOSS_KINDS.filter((kind) => !kind.final);
+  let hash = 0;
+  for (const char of String(dateKey)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return kinds[hash % kinds.length].id;
+}
+
+/**
+ * Хулиган на второй стадии роняет коробку позади хвоста, если клетка свободна.
+ * Возвращает новую помеху или null.
+ */
+export function dropBossBox(boss, { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null, random = Math.random } = {}) {
+  if (!boss || !Array.isArray(boss.segments) || boss.segments.length === 0) return null;
+  const tail = boss.segments[boss.segments.length - 1];
+  const x = tail.x - (boss.dx || 0);
+  const y = tail.y - (boss.dy || 0);
+  if (x < 0 || y < 0 || x >= cols || y >= rows) return null;
+  const busy = new Set();
+  const mark = (p) => {
+    if (p) busy.add(p.y * cols + p.x);
+  };
+  segments.forEach(mark);
+  boss.segments.forEach(mark);
+  obstacles.forEach(mark);
+  movers.forEach(mark);
+  mark(food);
+  mark(goldenFish);
+  mark(specialFood);
+  if (busy.has(y * cols + x)) return null;
+  return { x, y, kind: 'box', seed: random() };
 }
 
 export function spawnBoss({
@@ -597,12 +648,23 @@ export function spawnBoss({
   goldenFish = null,
   specialFood = null,
   boss = null,
+  direction = null,
+  forcedKind = null,
+  difficulty = 'normal',
   random = Math.random,
 } = {}) {
   const catHead = segments[0];
   const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood, boss }).filter(
     (c) => !catHead || Math.abs(c.x - catHead.x) + Math.abs(c.y - catHead.y) >= 6,
   );
+  // Честный старт: босс не появляется прямо на курсе кота.
+  const straightAhead = (c) => {
+    if (!catHead || !direction || !(direction.x || direction.y)) return false;
+    const dx = c.x - catHead.x;
+    const dy = c.y - catHead.y;
+    const ahead = dx * direction.x + dy * direction.y;
+    return ahead > 0 && Math.abs(dx * direction.y - dy * direction.x) === 0;
+  };
   const occupied = new Set();
   const mark = (p) => {
     if (p) occupied.add(p.y * cols + p.x);
@@ -627,18 +689,26 @@ export function spawnBoss({
     }
   }
   if (pairs.length === 0) return null;
-  const inner = pairs.filter(
+  const honest = pairs.filter(({ headCell }) => !straightAhead(headCell));
+  const pool = honest.length > 0 ? honest : pairs;
+  const inner = pool.filter(
     ({ headCell }) =>
       headCell.x >= SPAWN_EDGE_MARGIN &&
       headCell.y >= SPAWN_EDGE_MARGIN &&
       headCell.x < cols - SPAWN_EDGE_MARGIN &&
       headCell.y < rows - SPAWN_EDGE_MARGIN,
   );
-  const { headCell, dir } = pickFrom(inner.length > 0 ? inner : pairs, random);
+  const { headCell, dir } = pickFrom(inner.length > 0 ? inner : pool, random);
   const cell = (x, y) => ({ x, y, px: x, py: y });
-  const kind = BOSS_KINDS[Math.min(BOSS_KINDS.length - 1, Math.max(0, Math.floor(random() * BOSS_KINDS.length)))].id;
+  const normalKinds = BOSS_KINDS.filter((b) => !b.final);
+  const kind = BOSS_KINDS.some((b) => b.id === forcedKind)
+    ? forcedKind
+    : normalKinds[Math.min(normalKinds.length - 1, Math.max(0, Math.floor(random() * normalKinds.length)))].id;
+  const diff = BOSS_DIFFICULTIES[difficulty] || BOSS_DIFFICULTIES.normal;
   return {
     kind,
+    difficulty: BOSS_DIFFICULTIES[difficulty] ? difficulty : 'normal',
+    stage: 1,
     segments: [
       cell(headCell.x, headCell.y),
       cell(headCell.x - dir.x, headCell.y - dir.y),
@@ -646,7 +716,7 @@ export function spawnBoss({
     ],
     dx: dir.x,
     dy: dir.y,
-    stepMs: bossTrait(kind).stepMs,
+    stepMs: Math.max(120, Math.round(bossTrait(kind).stepMs * diff.stepMult)),
     acc: 0,
     windup: 0,
     rest: 0,
@@ -672,7 +742,7 @@ export function spawnBoss({
 export function bossInterceptCells(boss) {
   if (!boss || !boss.kind) return BOSS_INTERCEPT_CELLS;
   const trait = bossTrait(boss.kind);
-  const alt = trait.interceptAlt;
+  const alt = boss.stage >= 2 && Array.isArray(trait.interceptAlt2) ? trait.interceptAlt2 : trait.interceptAlt;
   if (Array.isArray(alt) && alt.length > 0) {
     const step = Math.max(0, Math.floor(Number(boss?.steps) || 0));
     const cells = Number(alt[step % alt.length]);

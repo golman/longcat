@@ -19,6 +19,10 @@ export const game = {
   controlMode: 'joystick',
   reduceMotion: false,
   reduceMotionPref: false,
+  lessFlash: false,
+  lessFlashPref: false,
+  bossDifficulty: 'normal',
+  bossDailyPref: false,
 
   // Рекорды и прогресс
   bests: {},
@@ -60,7 +64,9 @@ export const game = {
   bossRewards: null,
   bossMedal: null,
   bossMedalNew: false,
-  bossMedals: [],
+  bossMedalUpgrade: false,
+  bossMedalLevel: null,
+  bossMedals: {},
   // Статистика босса за забег и лучший результат по каждому виду.
   bossMinDistance: null,
   bossRageMs: 0,

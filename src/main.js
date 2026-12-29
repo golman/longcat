@@ -8,6 +8,8 @@ import './style.css';
    ============================================================ */
 
 import {
+  BOSS_DIFFICULTIES,
+  BOSS_KINDS,
   BOSS_NEAR_DISTANCE,
   CHARACTERS,
   DIRS,
@@ -53,13 +55,18 @@ import {
   loadReducedMotion,
   loadRecords,
   loadBossBests,
+  loadBossDaily,
+  loadBossDifficulty,
   loadBossMedals,
+  loadLessFlash,
   loadSavedRun,
   loadSound,
   loadStreak,
   loadTipsSeen,
   loadVibration,
   saveActiveCosmetic,
+  saveBossDaily,
+  saveBossDifficulty,
   saveBow,
   saveCoins,
   saveContrast,
@@ -67,6 +74,7 @@ import {
   saveControlMode,
   saveCharacter,
   saveField,
+  saveLessFlash,
   saveMode,
   saveMusic,
   saveMasterVolume,
@@ -189,6 +197,9 @@ popupContent.addEventListener('input', (event) => {
     } else if (kind === 'contrast') {
       document.body.classList.toggle('theme-contrast', on);
       saveContrast(on);
+    } else if (kind === 'bossDaily') {
+      game.bossDailyPref = on;
+      saveBossDaily(on);
     }
     return;
   }
@@ -197,6 +208,13 @@ popupContent.addEventListener('input', (event) => {
     game.reduceMotionPref = motionToggle.checked;
     saveReducedMotion(game.reduceMotionPref);
     updateReducedMotion();
+    return;
+  }
+  const flashToggle = event.target.closest('[data-less-flash]');
+  if (flashToggle) {
+    game.lessFlashPref = flashToggle.checked;
+    saveLessFlash(game.lessFlashPref);
+    updateLessFlash();
     return;
   }
   const slider = event.target.closest('.volume-slider');
@@ -230,6 +248,16 @@ async function handleClick(event) {
   if (charButton) {
     setCharacter(charButton.dataset.character);
     charButton.blur();
+    return;
+  }
+  const diffButton = event.target.closest('[data-boss-diff]');
+  if (diffButton) {
+    const next = diffButton.dataset.bossDiff;
+    if (BOSS_DIFFICULTIES[next]) {
+      game.bossDifficulty = next;
+      saveBossDifficulty(next);
+      openPopup('settings');
+    }
     return;
   }
   const fieldButton = event.target.closest('[data-field]');
@@ -323,7 +351,14 @@ async function handleClick(event) {
   } else if (action === 'open-settings') {
     openPopup('settings');
   } else if (action === 'share') {
-    const text = `Я набрал ${game.score} очков в Longcat Snake!`;
+    let text = `Я набрал ${game.score} очков в Longcat Snake!`;
+    if (game.mode === 'boss' && game.boss) {
+      const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind);
+      const best = Number((game.bossBests || {})[game.boss.kind]) || 0;
+      const dist = game.bossMinDistance === null || game.bossMinDistance === undefined ? '—' : `${game.bossMinDistance} кл`;
+      const rage = ((Number(game.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
+      text = `Я набрал ${game.score} очков в Longcat Snake! Босс «${kind ? kind.name : game.boss.kind}»: рекорд вида ${best}, дистанция ${dist}, ярость ${rage} с.`;
+    }
     const url = 'https://golman.github.io/longcat/';
     let file = null;
     try {
@@ -517,6 +552,12 @@ function updateReducedMotion() {
   game.reduceMotion = Boolean(game.reduceMotionPref || (motionQuery && motionQuery.matches));
   document.body.classList.toggle('reduce-motion', game.reduceMotion);
   if (game.reduceMotion) game.particles = [];
+}
+
+function updateLessFlash() {
+  game.lessFlash = Boolean(game.lessFlashPref);
+  document.body.classList.toggle('less-flash', game.lessFlash);
+  if (game.lessFlash) game.particles = [];
 }
 
 /* ---------- Фокус в окне ---------- */
@@ -987,6 +1028,8 @@ game.history = loadHistory();
 game.achState = loadAch();
 game.bossMedals = loadBossMedals();
 game.bossBests = loadBossBests();
+game.bossDifficulty = loadBossDifficulty();
+game.bossDailyPref = loadBossDaily();
 game.tipsSeen = loadTipsSeen();
 game.savedRun = sanitizeSavedRun(loadSavedRun());
 game.coins = loadCoins();
@@ -1016,6 +1059,8 @@ overlay.inert = true;
 if (loadContrast()) document.body.classList.add('theme-contrast');
 game.reduceMotionPref = loadReducedMotion();
 updateReducedMotion();
+game.lessFlashPref = loadLessFlash();
+updateLessFlash();
 if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('change', updateReducedMotion);
 loadLang();
 applyLangUI();

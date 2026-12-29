@@ -1,4 +1,4 @@
-import { BOSS_NO_HIT_COINS, BOSS_TIME_COIN_PER_SEC, BOSS_TIME_MAX_COINS, BOSS_TIME_PAR_MS, BOSS_WIN_COINS, COINS_PER_POINT, COINS_RUN_BASE, GOLD_CHANCE, GOLD_GUARANTEE, GOLD_LIFETIME, GOLD_LURE_CHANCE, GOLD_LURE_GUARANTEE, GOLD_LURE_LIFETIME_MULT, GOLD_LURE_MIN_EATEN, GOLD_MIN_EATEN } from '../config.js';
+import { BOSS_EFFORT_AT, BOSS_EFFORT_COINS, BOSS_NO_HIT_COINS, BOSS_RECORD_COINS, BOSS_TIME_COIN_PER_SEC, BOSS_TIME_MAX_COINS, BOSS_TIME_PAR_MS, BOSS_WIN_COINS, COINS_PER_POINT, COINS_RUN_BASE, GOLD_CHANCE, GOLD_GUARANTEE, GOLD_LIFETIME, GOLD_LURE_CHANCE, GOLD_LURE_GUARANTEE, GOLD_LURE_LIFETIME_MULT, GOLD_LURE_MIN_EATEN, GOLD_MIN_EATEN } from '../config.js';
 
 export function coinsForRun(score = 0) {
   const safe = Number.isFinite(score) ? Math.max(0, score) : 0;
@@ -15,7 +15,7 @@ export function bossNoHitBonus(mode = null, won = false, touched = false) {
   return mode === 'boss' && won && !touched ? BOSS_NO_HIT_COINS : 0;
 }
 
-/** Бонус за оставшееся время: монеты за каждую полную секунду до нормы 45 с. */
+/** Бонус за оставшееся время: монеты за каждую полную секунду до нормы 35 с. */
 export function bossTimeBonus(
   runTimeMs = 0,
   { parMs = BOSS_TIME_PAR_MS, coinPerSec = BOSS_TIME_COIN_PER_SEC, max = BOSS_TIME_MAX_COINS } = {},
@@ -36,6 +36,28 @@ export function bossRewards({ mode = null, won = false, touched = false, runTime
   const noHit = bossNoHitBonus(mode, won, touched);
   const time = bossTimeBonus(runTimeMs);
   return { win, noHit, time, total: win + noHit + time };
+}
+
+/** Бонус за новый рекорд вида босса. */
+export function bossRecordBonus(isNew = false) {
+  return isNew ? BOSS_RECORD_COINS : 0;
+}
+
+/** Утешительный приз: 10+ рыбок в забеге «Босс», но победы нет. */
+export function bossEffortBonus({ mode = null, won = false, eaten = 0 } = {}) {
+  if (mode !== 'boss' || won) return 0;
+  return Math.max(0, Math.floor(Number(eaten) || 0)) >= BOSS_EFFORT_AT ? BOSS_EFFORT_COINS : 0;
+}
+
+/** Значок вида: золото за победу без касаний, серебро за победу с касаниями. */
+export function bossMedalLevel(touched = false) {
+  return touched ? 'silver' : 'gold';
+}
+
+/** Уровень значка выше прежнего: null < silver < gold. */
+export function isMedalUpgrade(prev = null, next = null) {
+  const rank = (level) => (level === 'gold' ? 2 : level === 'silver' ? 1 : 0);
+  return rank(next) > rank(prev);
 }
 
 export function hasGoldenLure(owned = []) {

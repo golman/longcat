@@ -4,6 +4,7 @@
 
 import { BOSS_NIGHT_VISION_CELLS, BOSS_TRAITS, CELL, COLORS, GATE_KIND, SPECIAL_LIFETIME, TAU } from './config.js';
 import {
+  bossNightVision,
   characterColors,
   goldenLifetime,
   hasBow,
@@ -833,7 +834,8 @@ function drawNightVeil() {
   const alpha = getAlpha();
   const cx = (head.x + 0.5 + game.direction.x * alpha) * CELL;
   const cy = (head.y + 0.5 + game.direction.y * alpha) * CELL;
-  const radius = BOSS_NIGHT_VISION_CELLS * CELL;
+  const vision = (game.boss && bossNightVision(game.boss)) || BOSS_NIGHT_VISION_CELLS;
+  const radius = vision * CELL;
   const veil = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
   veil.addColorStop(0, 'rgba(6, 14, 20, 0)');
   veil.addColorStop(0.55, 'rgba(6, 14, 20, 0.06)');
@@ -848,7 +850,8 @@ function drawNightVeil() {
 // Ярость босса: красная пульсирующая рамка по краю поля — её видно сразу,
 // даже если смотреть на кота, а не на босса.
 function drawRageFrame(t) {
-  const pulse = 0.5 + 0.5 * Math.sin(t * 14);
+  const calm = game.lessFlash || game.reduceMotion;
+  const pulse = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 14);
   const size = game.size;
   const width = 8 + pulse * 6;
   ctx.save();
@@ -958,6 +961,27 @@ const BOSS_LOOKS = {
     bodyRY: 13,
     earL: 8.4,
     earR: 7.6,
+  },
+  bossking: {
+    id: 'K',
+    fur: '#7a5f9c',
+    furShade: '#5c4678',
+    belly: '#f6ecff',
+    earInner: '#f3b2ad',
+    tail: '#d8a0b8',
+    tailTip: '#fffaf0',
+    nose: '#f08a7e',
+    eye: '#f4b63f',
+    outline: '#fffaf0',
+    whisker: '#fffaf0',
+    paw: '#c9b9a6',
+    teeth: true,
+    brows: true,
+    crown: true,
+    bodyRX: 16,
+    bodyRY: 15,
+    earL: 7.4,
+    earR: 6.6,
   },
 };
 
@@ -1286,8 +1310,9 @@ function drawBoss(b, t) {
   const winding = b.windup > 0;
   const warning = b.rage === 1;
   const raging = b.rage === 2;
+  const calm = game.lessFlash || game.reduceMotion;
   if (winding || warning || raging) {
-    const shake = Math.sin(t * 46) * (raging ? 2.2 : warning ? 1.9 : 1.6);
+    const shake = calm ? 0 : Math.sin(t * 46) * (raging ? 2.2 : warning ? 1.9 : 1.6);
     headP.x += shake;
     bodyP.x += shake;
     tailP.x += shake;
@@ -1297,7 +1322,7 @@ function drawBoss(b, t) {
   // Предупреждение перед яростью: частое мигание красным по всему телу
   // и пульсирующие кольца, чтобы кот успел отреагировать.
   if (warning) {
-    const blink = 0.5 + 0.5 * Math.sin(t * 36);
+    const blink = calm ? 0.45 : 0.5 + 0.5 * Math.sin(t * 36);
     ctx.save();
     for (const p of [tailP, bodyP, headP]) {
       const radius = 22 + blink * 8;
@@ -1318,7 +1343,7 @@ function drawBoss(b, t) {
   // Красный ореол ярости и языки пламени над головой — чтобы ярость
   // было видно сразу, даже краем глаза.
   if (raging) {
-    const pulse = 0.5 + 0.5 * Math.sin(t * 14);
+    const pulse = calm ? 0.55 : 0.5 + 0.5 * Math.sin(t * 14);
     ctx.save();
     for (const p of [tailP, bodyP, headP]) {
       const radius = 31 + pulse * 9;

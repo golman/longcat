@@ -5,11 +5,11 @@
 
 
 /* ---------- Монеты и золотая приманка ---------- */
-export { coinsForRun, bossWinBonus, bossNoHitBonus, bossTimeBonus, bossRewards, hasGoldenLure, goldenLifetime, goldenSpawnRules } from './rules/coins.js';
+export { coinsForRun, bossWinBonus, bossNoHitBonus, bossTimeBonus, bossRewards, bossRecordBonus, bossEffortBonus, bossMedalLevel, isMedalUpgrade, hasGoldenLure, goldenLifetime, goldenSpawnRules } from './rules/coins.js';
 
 /* ---------- Столкновения ---------- */
 export { eatsAt, collisionReason } from './rules/collisions.js';
-export { freeCells, reachableCells, isReachable, pickFreeCell, pickSpawnCell, placeObstacles, obstacleTarget, spawnObstacle, placeMaze, openGate, passedGate, removeMazeWalls, moverCountTarget, spawnMover, stepMover, spawnBoss, stepBoss, bossCells, bossDistance, bossSqueakDelay, startBossWindup, advanceBossWindup, advanceBossRest, startBossRage, advanceBossRage, bossRageStepMs, bossTarget, bossInterceptCells } from './rules/spawns.js';
+export { freeCells, reachableCells, isReachable, pickFreeCell, pickSpawnCell, placeObstacles, obstacleTarget, spawnObstacle, placeMaze, openGate, passedGate, removeMazeWalls, moverCountTarget, spawnMover, stepMover, spawnBoss, stepBoss, bossCells, bossDistance, bossSqueakDelay, startBossWindup, advanceBossWindup, advanceBossRest, startBossRage, advanceBossRage, bossRageStepMs, bossTarget, bossInterceptCells, bossNightVision, bossFinalUnlocked, bossOfDay, dropBossBox } from './rules/spawns.js';
 
 /* ---------- Спавн предметов и вещей ---------- */
 
