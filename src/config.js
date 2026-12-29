@@ -302,11 +302,13 @@ export const BOSS_MEDALS = {
 };
 export const BOSS_MEDAL_LEVELS = { silver: 'Серебро', gold: 'Золото' };
 // Щит в подарок на 10-й рыбке боя с боссом: один шанс спастись.
-export const BOSS_SHIELD_AT = 10;
+export const BOSS_SHIELD_AT = 7;
 // Ярость в конце: когда до победы осталось пять рыбок (после 8-й из 13),
 // босс сначала 0,5 с мигает и подаёт сигнал, а потом плавно разгоняется за 1,5 с.
 // В конце разгона шаг становится на четверть быстрее — даже ниже минимума вида.
 export const BOSS_RAGE_AT = 8;
+// Сдвиг порога ярости по видам: ночной мыш злится раньше, король — позже.
+export const BOSS_RAGE_OFFSETS = { gray: 0, king: 1, bully: 0, night: -2, bossking: 0 };
 export const BOSS_RAGE_WARN_MS = 500;
 export const BOSS_RAGE_RAMP_MS = 1500;
 export const BOSS_RAGE_STEP_MULT = 0.75;

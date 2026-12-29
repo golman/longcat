@@ -364,7 +364,7 @@ test('game flow: рекорд вида босса не уменьшается о
   clearTimeout(game.overlayTimer);
 });
 
-test('game flow: 10-я рыбка боя даёт щит, 11-я открывает вторую стадию', () => {
+test('game flow: 7-я рыбка боя даёт щит, 11-я открывает вторую стадию', () => {
   beginBossBattle(11, { field: 'normal' });
   game.obstacles = [];
   game.movers = [];
@@ -390,14 +390,15 @@ test('game flow: 10-я рыбка боя даёт щит, 11-я открывае
     dx: 1,
     dy: 0,
   };
-  game.bossEaten = 9;
+  game.bossEaten = 6;
   game.shield = false;
   game.food = { x: 3, y: 2 };
   tick();
-  assert.equal(game.bossEaten, 10);
+  assert.equal(game.bossEaten, 7);
   assert.equal(game.shield, true);
   assert.equal(game.boss.stage, 1);
   // Уровень мог поставить вещь на клетку за хвостом — освобождаем её для коробки.
+  game.bossEaten = 10;
   game.obstacles = game.obstacles.filter((o) => !(o.x === 1 && o.y === 6));
   game.movers = [];
   game.food = { x: 4, y: 2 };

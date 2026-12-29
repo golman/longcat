@@ -30,11 +30,12 @@ export function bossTimeBonus(
  * Все награды за победу над боссом одним набором: победа, чистая победа
  * и оставшееся время. Без победы награды нулевые.
  */
-export function bossRewards({ won = false, touched = false, runTimeMs = 0 } = {}) {
+export function bossRewards({ won = false, touched = false, runTimeMs = 0, repeat = false } = {}) {
   if (!won) return { win: 0, noHit: 0, time: 0, total: 0 };
   const win = BOSS_WIN_COINS;
-  const noHit = bossNoHitBonus(won, touched);
-  const time = bossTimeBonus(runTimeMs);
+  // Повторный бой с тем же видом в забеге: только базовые монеты за победу.
+  const noHit = repeat ? 0 : bossNoHitBonus(won, touched);
+  const time = repeat ? 0 : bossTimeBonus(runTimeMs);
   return { win, noHit, time, total: win + noHit + time };
 }
 

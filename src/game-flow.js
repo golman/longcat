@@ -13,6 +13,7 @@ import {
   BOSS_MEDALS,
   BOSS_MEDAL_LEVELS,
   BOSS_RAGE_AT,
+  BOSS_RAGE_OFFSETS,
   BOSS_SHIELD_AT,
   BOSS_STAGE2_AT,
   BOSS_VOICES,
@@ -467,6 +468,8 @@ export function resetRound() {
   game.bossTimeMs = 0;
   game.bossWon = false;
   game.bossWins = 0;
+  game.bossFights = 0;
+  game.bossFoughtKinds = [];
   game.bossTouched = false;
   game.bossRewards = null;
   game.bossMedal = null;
@@ -562,10 +565,15 @@ export function startBossFight() {
   game.bossRageMs = 0;
   game.bossBestKind = null;
   game.bossBestNew = false;
-  // Финальный босс открыт после всех четырёх видов, а «Босс дня» даёт один вид на дату.
+  game.bossFights += 1;
+  // Финальный босс открыт после всех четырёх видов. Чтобы он не занимал все бои,
+  // чередуем его с обычными видами: финальный — каждый второй бой.
   let forcedKind = null;
-  if (bossFinalUnlocked(game.bossMedals)) forcedKind = BOSS_FINAL_ID;
-  else if (game.bossDailyPref) forcedKind = bossOfDay(todayKey());
+  if (bossFinalUnlocked(game.bossMedals)) {
+    forcedKind = game.bossFights % 2 === 1 ? BOSS_FINAL_ID : null;
+  } else if (game.bossDailyPref) {
+    forcedKind = bossOfDay(todayKey());
+  }
   game.boss = spawnBoss({
     cols: game.cols,
     rows: game.rows,
@@ -601,10 +609,14 @@ function winBossFight() {
     saveBossBests(game.bossBests);
   }
   // Награды за победу: победа, чистая победа, время боя и рекорд вида.
-  const rewards = bossRewards({ won: true, touched: game.bossTouched, runTimeMs: game.bossTimeMs });
+  // Повторный бой с тем же видом в забеге даёт только базовые монеты.
+  const kindForReward = game.boss.kind;
+  const repeatFight = game.bossFoughtKinds.includes(kindForReward);
+  const rewards = bossRewards({ won: true, touched: game.bossTouched, runTimeMs: game.bossTimeMs, repeat: repeatFight });
   rewards.record = bossRecordBonus(game.bossBestNew);
   rewards.effort = 0;
   rewards.total += rewards.record;
+  if (!game.bossFoughtKinds.includes(kindForReward)) game.bossFoughtKinds.push(kindForReward);
   game.bossRewards = rewards;
   game.bossMedal = kind;
   game.bossMedalLevel = null;
@@ -633,9 +645,11 @@ function winBossFight() {
   soundCoins();
   recordEvent('boss_win', {
     kind,
+    level: game.level,
     score: game.score,
     fightScore: game.bossScore,
     fightTimeMs: Math.round(game.bossTimeMs),
+    touched: game.bossTouched,
     rewards: rewards.total,
   });
   // Короткий баннер с разбором наград и статистикой боя, без остановки забега.
@@ -651,7 +665,7 @@ function winBossFight() {
   }
   showBossBanner(
     `Босс побеждён! +${rewards.total} монет`,
-    `${bossRewardParts(rewards).join(' · ')}${medalInfo} · Дистанция ${dist} кл · Ярость ${rage} с · Счёт боя ${game.bossScore}`,
+    `${bossRewardParts(rewards).join(' · ')}${medalInfo} · Дистанция ${dist} кл · Ярость ${rage} с · Счёт боя ${game.bossScore} · Забег продолжается`,
   );
   beginLevel();
   const head = game.segments[0];
@@ -682,6 +696,7 @@ function announceBoss() {
   const voice = BOSS_VOICES[kind.id] || BOSS_VOICES.gray;
   const prefix = kind.final ? 'Финальный босс! ' : 'Босс: ';
   showCoachMessage(`${prefix}${kind.name}. ${voice.start} Съешь ${BOSS_WIN_AT} рыбок и не врезайся в него!`);
+  showBossBanner(`Босс: ${kind.name}`, voice.start);
   const head = game.segments[0];
   game.floaters.push({
     x: (head.x + 0.5) * CELL,
@@ -892,9 +907,10 @@ export function endRun(reason) {
       game.bossBests = { ...game.bossBests, [kind]: game.bossScore };
       saveBossBests(game.bossBests);
     }
+    const repeatFight = game.bossFoughtKinds.includes(game.boss.kind);
     const rewards = bossRewards({ won: false, touched: game.bossTouched, runTimeMs: game.bossTimeMs });
     rewards.record = bossRecordBonus(game.bossBestNew);
-    rewards.effort = bossEffortBonus({ won, eaten: game.bossEaten });
+    rewards.effort = repeatFight ? 0 : bossEffortBonus({ won, eaten: game.bossEaten });
     rewards.total += rewards.record + rewards.effort;
     game.bossRewards = game.bossBestNew || rewards.effort > 0 ? rewards : null;
     game.bossMedal = null;
@@ -1038,7 +1054,7 @@ export function tick() {
           y: (ny + 0.5) * CELL + 16,
           life: 0,
           max: 1.2,
-          text: 'Щит на 10-й!',
+          text: 'Щит на 7-й!',
           big: false,
         });
         soundShield();
@@ -1141,8 +1157,10 @@ export function tick() {
       }
       game.boss = nextBoss;
     }
-    const rageAt =
+    const baseRageAt =
       (game.boss && BOSS_DIFFICULTIES[game.boss.difficulty] ? BOSS_DIFFICULTIES[game.boss.difficulty].rageAt : BOSS_RAGE_AT) || BOSS_RAGE_AT;
+    const kindOffset = game.boss ? (BOSS_RAGE_OFFSETS[game.boss.kind] || 0) : 0;
+    const rageAt = Math.max(1, Math.min(BOSS_WIN_AT - 1, baseRageAt + kindOffset));
     if (game.boss && game.bossEaten >= rageAt) {
       // Босс 0,5 с мигает и подаёт сигнал, потом плавно ускоряется.
       const raging = startBossRage(game.boss);

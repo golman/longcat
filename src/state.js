@@ -65,6 +65,8 @@ export const game = {
   bossTimeMs: 0,
   bossWon: false,
   bossWins: 0,
+  bossFights: 0,
+  bossFoughtKinds: [],
   // Награды за бой: касался ли кот босса, итог наград и значки видов.
   bossTouched: false,
   bossRewards: null,
