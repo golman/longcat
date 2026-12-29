@@ -561,6 +561,7 @@ export function continueRun() {
         windup: saved.boss.windup,
         rest: saved.boss.rest,
         steps: saved.boss.steps,
+        dash: saved.boss.dash ? { x: saved.boss.dash.x, y: saved.boss.dash.y } : null,
         rage: saved.boss.rage,
         rageWarn: saved.boss.rageWarn,
         rageT: saved.boss.rageT,

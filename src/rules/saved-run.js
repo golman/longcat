@@ -82,6 +82,7 @@ export function snapshotRun(g) {
             windup: cleanNumber(g.boss.windup, 0, 3000),
             rest: cleanNumber(g.boss.rest, 0, 3000),
             steps: Math.floor(cleanNumber(g.boss.steps, 0, 1000000)),
+            dash: g.boss.dash ? { x: g.boss.dash.x, y: g.boss.dash.y } : null,
             rage: Math.floor(cleanNumber(g.boss.rage, 0, 2)),
             rageWarn: cleanNumber(g.boss.rageWarn, 0, 5000),
             rageT: cleanNumber(g.boss.rageT, 0, 100000),
@@ -210,11 +211,13 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
       let rageWarn = cleanNumber(raw.rageWarn, 0, 5000);
       let rageT = cleanNumber(raw.rageT, 0, 100000);
       let rageFrom = cleanNumber(raw.rageFrom, 0, 5000);
+      let dash = isUnitDir(raw.dash) ? { x: raw.dash.x, y: raw.dash.y } : null;
       // Старые сохранения: ярость после замаха (rage 1 + windup) и ярость
       // без плавного разгона (rage 2 без полей ярости).
       if (rage === 1) {
         if (windup > 0) {
           windup = 0;
+          dash = null;
           rageWarn = BOSS_RAGE_WARN_MS;
           rageFrom = stepMs;
           rageT = 0;
@@ -233,16 +236,21 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
         rageT = 0;
         rageFrom = 0;
       }
+      const dirX = dirOk ? raw.dx : Math.sign(segments[0].x - segments[1].x);
+      const dirY = dirOk ? raw.dy : Math.sign(segments[0].y - segments[1].y);
+      // Старый замах без поля dash: телеграф рывка смотрит в сторону босса.
+      if (windup > 0 && rage === 0 && !dash) dash = { x: dirX, y: dirY };
       boss = {
         kind: bossKind,
         segments,
-        dx: dirOk ? raw.dx : Math.sign(segments[0].x - segments[1].x),
-        dy: dirOk ? raw.dy : Math.sign(segments[0].y - segments[1].y),
+        dx: dirX,
+        dy: dirY,
         stepMs,
         acc: cleanNumber(raw.acc, 0, 3000),
         windup,
         rest: cleanNumber(raw.rest, 0, 3000),
         steps: Math.floor(cleanNumber(raw.steps, 0, 1000000)),
+        dash,
         rage,
         rageWarn,
         rageT,

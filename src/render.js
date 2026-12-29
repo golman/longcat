@@ -1244,6 +1244,31 @@ function drawBoss(b, t) {
   }
   const enraged = winding || warning || raging || b.stepMs <= 350;
 
+  // Телеграф рывка: во время замаха босс показывает две клетки, куда рванёт.
+  // Игрок успевает отойти в сторону, пока босс замер.
+  if (winding) {
+    const dir = b.dash && (b.dash.x || b.dash.y) ? b.dash : { x: b.dx, y: b.dy };
+    const blink = 0.5 + 0.5 * Math.sin(t * 22);
+    const hx = cells[0].x;
+    const hy = cells[0].y;
+    ctx.save();
+    for (let i = 1; i <= 2; i++) {
+      const cx = hx + dir.x * i;
+      const cy = hy + dir.y * i;
+      if (cx < 0 || cy < 0 || cx >= game.cols || cy >= game.rows) break;
+      const px = (cx + 0.5) * CELL;
+      const py = (cy + 0.5) * CELL;
+      const size = CELL - 8;
+      roundRectPath(px - size / 2, py - size / 2, size, size, 6);
+      ctx.fillStyle = `rgba(255, 72, 48, ${0.16 + blink * 0.22})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(255, 72, 48, ${0.5 + blink * 0.45})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // Предупреждение перед яростью: частое мигание красным по всему телу
   // и пульсирующие кольца, чтобы кот успел отреагировать.
   if (warning) {

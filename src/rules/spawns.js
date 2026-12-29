@@ -491,7 +491,8 @@ function bossTrait(kind) {
 export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS) {
   // Во время ярости обычный замах не нужен: босс не должен замирать.
   if (!boss || boss.windup > 0 || boss.rage > 0 || boss.stepMs <= bossTrait(boss.kind).minStepMs) return boss;
-  return { ...boss, windup: windupMs, acc: 0 };
+  // Телеграф рывка: босс показывает направление, куда рванёт после замаха.
+  return { ...boss, windup: windupMs, acc: 0, dash: { x: boss.dx, y: boss.dy } };
 }
 
 /**
@@ -508,9 +509,9 @@ export function startBossRage(
   if (!(warnMs > 0)) {
     // Без предупреждения ярость включается сразу и сразу на полной скорости.
     const stepMs = Math.max(rageMinStepMs, Math.round(from * rageMult));
-    return { ...boss, stepMs, windup: 0, rage: 2, acc: 0, rageWarn: 0, rageT: rampMs, rageFrom: from };
+    return { ...boss, stepMs, windup: 0, dash: null, rage: 2, acc: 0, rageWarn: 0, rageT: rampMs, rageFrom: from };
   }
-  return { ...boss, windup: 0, acc: 0, rage: 1, rageWarn: warnMs, rageT: 0, rageFrom: from };
+  return { ...boss, windup: 0, dash: null, acc: 0, rage: 1, rageWarn: warnMs, rageT: 0, rageFrom: from };
 }
 
 /** Шаг босса в ярости: плавно идёт от rageFrom к цели за rampMs. */
@@ -572,7 +573,9 @@ export function advanceBossWindup(
   const stepMs = raging
     ? Math.max(rageMinStepMs, Math.round(boss.stepMs * rageMult))
     : Math.max(bossTrait(boss.kind).minStepMs, boss.stepMs - speedStepMs);
-  return { ...boss, windup: 0, stepMs, acc: 0, rage: raging ? 2 : boss.rage };
+  // Старое сохранение без поля dash: рывок идёт в текущую сторону босса.
+  const dash = boss.dash && (boss.dash.x || boss.dash.y) ? boss.dash : { x: boss.dx, y: boss.dy };
+  return { ...boss, windup: 0, dash, stepMs, acc: 0, rage: raging ? 2 : boss.rage };
 }
 
 /** Отсчитывает передышку босса между рывками. */
@@ -645,6 +648,7 @@ export function spawnBoss({
     windup: 0,
     rest: 0,
     steps: 0,
+    dash: null,
     rage: 0,
     rageWarn: 0,
     rageT: 0,
@@ -707,8 +711,43 @@ export function stepBoss(
   for (const d of BOSS_DIRS) {
     if (!dirs.some((dd) => dd.x === d.x && dd.y === d.y)) dirs.push(d);
   }
-  const valid = dirs.filter((d) => can(head.x + d.x, head.y + d.y));
-  if (valid.length === 0) return { ...boss, acc: 0 };
+  // Честность: босс не встаёт прямо перед головой кота — в клетку, куда кот
+  // шагнёт следующим ходом. Иначе у игрока нет хода, чтобы увернуться.
+  const catHead = segments[0] || null;
+  const catFront =
+    catHead && direction && (direction.x || direction.y)
+      ? { x: catHead.x + direction.x, y: catHead.y + direction.y }
+      : null;
+  const unfair = (x, y) => Boolean(catFront && x === catFront.x && y === catFront.y);
+  const moveTo = (d) => {
+    // Считаем шаги: после рывка по повадкам вида босс может передохнуть.
+    const steps = (boss.steps || 0) + 1;
+    const trait = bossTrait(boss.kind);
+    const rest = trait.restEvery > 0 && steps % trait.restEvery === 0 ? trait.restMs : 0;
+    return {
+      ...boss,
+      segments: [
+        { x: head.x + d.x, y: head.y + d.y, px: head.x, py: head.y },
+        { x: head.x, y: head.y, px: body.x, py: body.y },
+        { x: body.x, y: body.y, px: tail.x, py: tail.y },
+      ],
+      dx: d.x,
+      dy: d.y,
+      steps,
+      rest,
+      acc: 0,
+      dash: null,
+    };
+  };
+  // Телеграф рывка: после замаха босс шагает строго туда, куда замахнулся.
+  // Если путь закрыт или там клетка перед головой кота — босс ждёт.
+  if (boss.dash && (boss.dash.x || boss.dash.y)) {
+    const d = { x: boss.dash.x, y: boss.dash.y };
+    if (can(head.x + d.x, head.y + d.y) && !unfair(head.x + d.x, head.y + d.y)) return moveTo(d);
+    return { ...boss, acc: 0, dash: null };
+  }
+  const valid = dirs.filter((d) => can(head.x + d.x, head.y + d.y) && !unfair(head.x + d.x, head.y + d.y));
+  if (valid.length === 0) return { ...boss, acc: 0, dash: null };
   const distAfter = (d) => (target ? Math.abs(target.x - head.x - d.x) + Math.abs(target.y - head.y - d.y) : 0);
   const distNow = target ? Math.abs(dx) + Math.abs(dy) : 0;
   // Босс идёт к цели кратчайшим путём, а при равных вариантах держит курс
@@ -726,21 +765,5 @@ export function stepBoss(
       chosen = d;
     }
   }
-  // Считаем шаги: после рывка по повадкам вида босс может передохнуть.
-  const steps = (boss.steps || 0) + 1;
-  const trait = bossTrait(boss.kind);
-  const rest = trait.restEvery > 0 && steps % trait.restEvery === 0 ? trait.restMs : 0;
-  return {
-    ...boss,
-    segments: [
-      { x: head.x + chosen.x, y: head.y + chosen.y, px: head.x, py: head.y },
-      { x: head.x, y: head.y, px: body.x, py: body.y },
-      { x: body.x, y: body.y, px: tail.x, py: tail.y },
-    ],
-    dx: chosen.x,
-    dy: chosen.y,
-    steps,
-    rest,
-    acc: 0,
-  };
+  return moveTo(chosen);
 }

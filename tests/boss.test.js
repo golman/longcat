@@ -43,6 +43,7 @@ function makeBoss(over = {}) {
     windup: 0,
     rest: 0,
     steps: 0,
+    dash: null,
     rage: 0,
     seed: 0.5,
     ...over,
@@ -63,6 +64,7 @@ test('босс появляется из трёх клеток в линию и 
     assert.equal(boss.stepMs, BOSS_TRAITS[boss.kind].stepMs);
     assert.equal(boss.rest, 0);
     assert.equal(boss.steps, 0);
+    assert.equal(boss.dash, null);
   }
 });
 
@@ -160,15 +162,55 @@ test('перед ускорением босс замирает, злится и
   assert.equal(winding.windup, BOSS_WINDUP_MS);
   assert.equal(winding.stepMs, base);
   assert.equal(winding.acc, 0);
+  // Телеграф рывка: замах сразу показывает направление рывка.
+  assert.deepEqual(winding.dash, { x: 1, y: 0 });
   // Повторный замах не начинается, пока идёт текущий.
   assert.equal(startBossWindup(winding), winding);
   const half = advanceBossWindup(winding, 300);
   assert.equal(half.windup, BOSS_WINDUP_MS - 300);
   assert.equal(half.stepMs, base);
+  assert.deepEqual(half.dash, { x: 1, y: 0 });
   const done = advanceBossWindup(half, 500);
   assert.equal(done.windup, 0);
   assert.equal(done.stepMs, base - BOSS_SPEED_STEP_MS);
   assert.equal(done.acc, 0);
+  assert.deepEqual(done.dash, { x: 1, y: 0 });
+  // Рывок идёт туда, куда босс замахнулся, и сбрасывает телеграф.
+  const dashed = stepBoss(done, { ...board, segments: [{ x: 8, y: 14 }], direction: { x: 0, y: 1 } });
+  assert.deepEqual([dashed.segments[0].x, dashed.segments[0].y], [9, 8]);
+  assert.equal(dashed.dash, null);
+  // Если путь рывка закрыт, босс ждёт и телеграф гаснет.
+  const walled = stepBoss(done, { ...board, segments: [{ x: 9, y: 8 }], direction: { x: 1, y: 0 } });
+  assert.deepEqual([walled.segments[0].x, walled.segments[0].y], [8, 8]);
+  assert.equal(walled.dash, null);
+  // Телеграф не ведёт в клетку прямо перед головой кота: босс ждёт.
+  const fronted = stepBoss(done, { ...board, segments: [{ x: 10, y: 8 }], direction: { x: -1, y: 0 } });
+  assert.deepEqual([fronted.segments[0].x, fronted.segments[0].y], [8, 8]);
+  assert.equal(fronted.dash, null);
+});
+
+test('босс не встаёт прямо перед головой кота', () => {
+  const cell = (x, y) => ({ x, y, px: x, py: y });
+  // Кот идёт вправо, клетка перед головой — (6, 8). Без правила босс
+  // метит туда же, но обязан выбрать другой шаг.
+  const cat = [{ x: 5, y: 8 }];
+  const direction = { x: 1, y: 0 };
+  const boss = makeBoss({ segments: [cell(6, 7), cell(6, 6), cell(6, 5)], dx: 0, dy: 1 });
+  const next = stepBoss(boss, { ...board, segments: cat, direction });
+  assert.notDeepEqual([next.segments[0].x, next.segments[0].y], [6, 8]);
+  assert.deepEqual([next.segments[0].x, next.segments[0].y], [7, 7]);
+  // Босс не шагает и в саму голову кота.
+  const onHead = stepBoss(makeBoss({ segments: [cell(8, 8), cell(7, 8), cell(6, 8)] }), {
+    ...board,
+    segments: [{ x: 9, y: 8 }],
+    direction: { x: 1, y: 0 },
+  });
+  assert.notDeepEqual([onHead.segments[0].x, onHead.segments[0].y], [9, 8]);
+  // Если все шаги ведут в запретные клетки, босс ждёт на месте.
+  // Босс в углу, единственный свободный шаг — клетка перед головой кота.
+  const boxed = makeBoss({ segments: [cell(0, 0), cell(0, 1), cell(0, 2)], dx: 0, dy: 1 });
+  const wait = stepBoss(boxed, { ...board, segments: [{ x: 1, y: 1 }], direction: { x: 0, y: -1 } });
+  assert.deepEqual([wait.segments[0].x, wait.segments[0].y], [0, 0]);
 });
 
 test('на минимальной скорости босс больше не замахивается', () => {
@@ -437,4 +479,15 @@ test('старое сохранение босса из двух клеток п
   assert.equal(legacy2.boss.rage, 2);
   assert.equal(legacy2.boss.rageT, BOSS_RAGE_RAMP_MS);
   assert.equal(bossRageStepMs(legacy2.boss), 390);
+  // Телеграф рывка сохраняется, а мусор в нём чистится.
+  const saved4 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 0, y: 1 }, windup: 200 } });
+  assert.deepEqual(saved4.boss.dash, { x: 0, y: 1 });
+  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 5, y: 5 } } }).boss.dash, null);
+  // Старый замах без телеграфа: рывок смотрит в сторону босса.
+  const legacy3 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dx: 0, dy: 1, windup: 200 } });
+  assert.deepEqual(legacy3.boss.dash, { x: 0, y: 1 });
+  // Ярость отменяет замах и телеграф.
+  const cancelled = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, rage: 1, windup: 300, dash: { x: 1, y: 0 } } });
+  assert.equal(cancelled.boss.windup, 0);
+  assert.equal(cancelled.boss.dash, null);
 });
