@@ -879,7 +879,7 @@ canvas {
 .btn--primary {
   margin-top: 22px;
   background: var(--mustard);
-  color: var(--ink);
+  color: #1f2722;
   box-shadow: 0 5px 0 #9c6b12;
 }
 
@@ -900,7 +900,7 @@ canvas {
 
 .btn--ghost {
   background: transparent;
-  color: var(--paper-light);
+  color: rgb(var(--paper-light-rgb));
   border-color: rgba(var(--paper-light-rgb), 0.4);
 }
 
@@ -948,6 +948,7 @@ canvas {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  color: #1f2722;
 }
 
 .stat--score {
@@ -960,7 +961,7 @@ canvas {
   font-size: 0.54rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(var(--ink-rgb), 0.72);
+  color: rgba(31, 39, 34, 0.72);
   white-space: nowrap;
 }
 
@@ -1045,6 +1046,7 @@ canvas {
   flex-direction: column;
   gap: 6px;
   transition: background 0.2s ease;
+  color: #1f2722;
 }
 
 .daily-head {
@@ -1060,7 +1062,7 @@ canvas {
   font-size: 0.58rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: #1f2722;
 }
 
 .daily-status {
@@ -1072,7 +1074,7 @@ canvas {
   padding: 4px 9px;
   border-radius: 999px;
   border: 1.5px solid rgba(var(--ink-rgb), 0.3);
-  color: var(--ink-soft);
+  color: rgba(31, 39, 34, 0.72);
   background: rgba(var(--ink-rgb), 0.05);
   white-space: nowrap;
 }
@@ -1092,15 +1094,16 @@ canvas {
   font-size: 0.86rem;
   line-height: 1.4;
   font-weight: 600;
-  color: var(--ink);
+  color: #1f2722;
 }
 
 .daily-progress {
   font-size: 0.76rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
+  color: rgba(31, 39, 34, 0.72);
 }
+
 
 .daily.is-done .daily-progress {
   color: var(--green);
@@ -2330,6 +2333,12 @@ body.theme-dark .result-chip {
 body.theme-dark .picker-label,
 body.theme-dark .result-chip span {
   color: rgba(var(--paper-light-rgb), 0.68);
+}
+/* Тёмная тема: текст на тёмных плашках остаётся светлым. */
+body.theme-dark .result-chip strong,
+body.theme-dark .overlay-motivation,
+body.theme-dark .overlay-motivation .overlay-text {
+  color: var(--ink);
 }
 
 /* Тёмная тема: оверлей всегда на тёмном фоне — текст остаётся светлым. */
