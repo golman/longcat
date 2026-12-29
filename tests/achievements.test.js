@@ -11,12 +11,13 @@ test('у каждого достижения есть разумный прог�
     assert.equal(empty.current, 0, `${a.id}: без прогресса текущее значение 0`);
     const full = achievementProgress(a.id, {
       eaten: 13,
+      bossEaten: 13,
       goldenEaten: 5,
       tasted: [...SPECIAL_TYPES],
       length: 30,
       level: 2,
       runTime: 60000,
-      mode: a.id === 'sprint100' ? 'timed' : a.id === 'boss' ? 'boss' : 'relax',
+      mode: a.id === 'sprint100' ? 'timed' : 'relax',
       score: 200,
       dailyDone: true,
       streak: 5,
@@ -55,6 +56,12 @@ test('рекорд и серия дней учитывают старт забе
     target: 1,
   });
   assert.deepEqual(achievementProgress('streak3', { streak: 2 }), { current: 2, target: 3 });
+});
+
+test('победитель босса считает рыбок боя в любом режиме', () => {
+  assert.deepEqual(achievementProgress('boss', { mode: 'classic', eaten: 40, bossEaten: 5 }), { current: 5, target: 13 });
+  assert.deepEqual(achievementProgress('boss', { mode: 'classic', bossEaten: 20 }), { current: 13, target: 13 });
+  assert.deepEqual(achievementProgress('boss', { mode: 'boss', eaten: 13 }), { current: 0, target: 13 });
 });
 
 test('очки в режимах считаются только в своём режиме', () => {

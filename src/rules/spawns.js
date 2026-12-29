@@ -348,14 +348,7 @@ export function removeMazeWalls(obstacles) {
 /* ---------- Робот-пылесос: движущаяся помеха ---------- */
 
 /** Сколько пылесосов должно ездить по полю при таком числе съеденного. */
-export function moverCountTarget(eaten, maxMovers, mode = null) {
-  let allowMovers = true;
-  if (typeof mode === 'boolean') {
-    allowMovers = mode;
-  } else if (mode === 'boss') {
-    allowMovers = false;
-  }
-  if (!allowMovers) return 0;
+export function moverCountTarget(eaten, maxMovers) {
   const max = Math.max(0, Math.floor(Number(maxMovers) || 0));
   if (max === 0) return 0;
   const count = Math.max(0, Math.floor(Number(eaten) || 0));

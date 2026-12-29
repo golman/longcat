@@ -32,6 +32,11 @@ function sampleGame(overrides = {}) {
     specialStreak: 1,
     slowRemaining: 2000,
     shield: false,
+    bossEaten: 0,
+    bossTimeMs: 0,
+    bossWon: false,
+    bossBestKind: null,
+    bossBestNew: false,
     bossTouched: false,
     bossMinDistance: 3,
     bossRageMs: 2400,
@@ -139,6 +144,62 @@ test('старые режимы «Спокойный» и «Выживание»
   const survival = sanitizeSavedRun(sampleGame({ mode: 'survival', timeRemaining: 50000 }));
   assert.equal(survival.mode, 'timed');
   assert.equal(survival.timeRemaining, 50000);
+});
+
+test('бой с боссом сохраняется и в обычном режиме', () => {
+  const boss = {
+    kind: 'gray',
+    difficulty: 'normal',
+    stage: 1,
+    segments: [
+      { x: 8, y: 8, px: 8, py: 8 },
+      { x: 7, y: 8, px: 7, py: 8 },
+      { x: 6, y: 8, px: 6, py: 8 },
+    ],
+    dx: 1,
+    dy: 0,
+    stepMs: 520,
+    acc: 0,
+    windup: 0,
+    rest: 0,
+    steps: 0,
+    dash: null,
+    dashLeft: 0,
+    rage: 0,
+    rageWarn: 0,
+    rageT: 0,
+    rageFrom: 0,
+    seed: 0.5,
+  };
+  const game = sampleGame({ mode: 'classic', boss, bossEaten: 4, bossTimeMs: 1200, bossTouched: true, bossBestKind: 'gray', bossBestNew: true, bossMinDistance: 2 });
+  const saved = JSON.parse(JSON.stringify(snapshotRun(game)));
+  const restored = sanitizeSavedRun(saved);
+  assert.equal(restored.mode, 'classic');
+  assert.equal(restored.boss.kind, 'gray');
+  assert.equal(restored.bossEaten, 4);
+  assert.equal(restored.bossTimeMs, 1200);
+  assert.equal(restored.bossWon, false);
+  assert.equal(restored.bossBestKind, 'gray');
+  assert.equal(restored.bossBestNew, true);
+  assert.equal(restored.bossTouched, true);
+  // Победа в бою тоже сохраняется, как и итог боя после ухода босса.
+  const won = sanitizeSavedRun(sampleGame({ mode: 'classic', boss, bossWon: true, bossEaten: 13 }));
+  assert.equal(won.bossWon, true);
+  assert.equal(won.bossEaten, 13);
+  const afterWin = sanitizeSavedRun(
+    sampleGame({ mode: 'classic', boss: null, bossWon: true, bossBestKind: 'king', bossBestNew: true, bossMinDistance: 2 }),
+  );
+  assert.equal(afterWin.bossWon, true);
+  assert.equal(afterWin.bossBestKind, 'king');
+  assert.equal(afterWin.bossBestNew, true);
+  // Старый забег «Босс» без поля боя берёт число рыбок из общего счётчика.
+  const legacySaved = sampleGame({ mode: 'boss', boss, eaten: 7 });
+  delete legacySaved.bossEaten;
+  legacySaved.bossTouched = false;
+  legacySaved.bossMinDistance = 3;
+  legacySaved.bossRageMs = 2400;
+  const legacy = sanitizeSavedRun(legacySaved);
+  assert.equal(legacy.bossEaten, 7);
 });
 
 test('интервал шага восстанавливается в допустимых границах', () => {

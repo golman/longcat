@@ -19,6 +19,7 @@ export function renderAchievements() {
 export function achievementState() {
   return {
     eaten: game.eaten,
+    bossEaten: game.bossEaten,
     goldenEaten: game.goldenEaten,
     tasted: game.achState.tasted,
     length: game.segments.length,

@@ -74,7 +74,7 @@ export const ACHIEVEMENTS = [
   { id: 'level2', name: 'Первый уровень', desc: 'Дойди до второго уровня.' },
   { id: 'gold5', name: 'Золотоискатель', desc: 'Съешь 5 золотых рыбок за один забег.' },
   { id: 'survivor60', name: 'Минута жизни', desc: 'Продержись 60 секунд в одном забеге.' },
-  { id: 'boss', name: 'Победитель босса', desc: 'Пройди режим «Босс»: съешь 13 рыбок.' },
+  { id: 'boss', name: 'Победитель босса', desc: 'Победи босса в бою: съешь 13 рыбок.' },
 ];
 
 export const DAILY_TASKS = [
@@ -209,10 +209,9 @@ export const MODES = {
   },
   boss: {
     name: 'Босс',
-    hint: '13 рыбок и босс на поле. Увернись и победи!',
+    hint: 'Бой с боссом приходит после 5-го уровня, как и в других режимах.',
     speedUp: true,
     time: 0,
-    movers: false,
   },
 };
 
@@ -262,6 +261,10 @@ export const BOSS_TRAITS = {
   night: { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130, dashCells: 1, dashRestMs: 0, interceptAlt: null, interceptAlt2: null },
   bossking: { stepMs: 490, minStepMs: 215, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: [2, 4], interceptAlt2: [5, 2] },
 };
+// Бой с боссом приходит после каждого 5-го уровня забега.
+export const BOSS_LEVEL_EVERY = 5;
+// Победа над боссом: съесть столько рыбок в бою.
+export const BOSS_WIN_AT = 13;
 // Вторая стадия: с 11-й рыбки угрозы видов усиливаются.
 // Король и король мышей бегут на клетку дальше, серый перехватывает хитрее,
 // хулиган роняет коробку, ночной мыш уменьшает круг света.
@@ -301,7 +304,7 @@ export const BOSS_MEDALS = {
   night: { name: 'Звёздочка ночи' },
 };
 export const BOSS_MEDAL_LEVELS = { silver: 'Серебро', gold: 'Золото' };
-// Щит в подарок на 10-й рыбке в режиме «Босс»: один шанс спастись.
+// Щит в подарок на 10-й рыбке боя с боссом: один шанс спастись.
 export const BOSS_SHIELD_AT = 10;
 // Ярость в конце: когда до победы осталось пять рыбок (после 8-й из 13),
 // босс сначала 0,5 с мигает и подаёт сигнал, а потом плавно разгоняется за 1,5 с.

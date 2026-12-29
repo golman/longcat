@@ -1,4 +1,4 @@
-import { BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, MODES, SPEED_WORDS } from './config.js';
+import { BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_WIN_AT, MODES, SPEED_WORDS } from './config.js';
 import { game } from './state.js';
 import {
   bossDistance,
@@ -95,6 +95,17 @@ export function updateDailyUI() {
 }
 
 export function updateLevelUI() {
+  if (game.boss) {
+    // Во время боя цель уровня ждёт, а на карточке — цель боя с боссом.
+    const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
+    const eaten = Math.max(0, Math.floor(Number(game.bossEaten) || 0));
+    levelTitle.textContent = `Босс: ${kind.name}`;
+    levelStatus.textContent = 'Бой';
+    levelText.textContent = `Съешь ${BOSS_WIN_AT} рыбок и не врезайся в босса.`;
+    levelProgressEl.textContent = `${Math.min(BOSS_WIN_AT, eaten)} / ${BOSS_WIN_AT}`;
+    levelCard.classList.toggle('is-done', eaten >= BOSS_WIN_AT);
+    return;
+  }
   const goal = levelGoal(game.level);
   const value = levelProgress(goal, {
     levelFish: game.levelFish,
@@ -155,7 +166,7 @@ export function updateUI() {
     recBossDaily.textContent = dailyKind ? dailyKind.name : '—';
   }
   if (bossHud) {
-    const showHud = game.mode === 'boss' && game.boss && game.state === 'running';
+    const showHud = Boolean(game.boss) && game.state === 'running';
     bossHud.hidden = !showHud;
     if (showHud) {
       const dist = bossDistance(game.boss, game.segments);

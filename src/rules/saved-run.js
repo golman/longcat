@@ -71,6 +71,11 @@ export function snapshotRun(g) {
     goldenCombo: g.goldenCombo,
     fishCombo: g.fishCombo,
     shield: Boolean(g.shield),
+    bossEaten: cleanNumber(g.bossEaten, 0, 1000000),
+    bossTimeMs: cleanNumber(g.bossTimeMs, 0, 10000000),
+    bossWon: Boolean(g.bossWon),
+    bossBestKind: BOSS_KINDS.some((b) => b.id === g.bossBestKind) ? g.bossBestKind : null,
+    bossBestNew: Boolean(g.bossBestNew),
     bossTouched: Boolean(g.bossTouched),
     bossMinDistance: g.bossMinDistance === null || g.bossMinDistance === undefined ? null : cleanNumber(g.bossMinDistance, 0, 100000),
     bossRageMs: cleanNumber(g.bossRageMs, 0, 10000000),
@@ -186,7 +191,7 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
   const bossDir = (b) => isUnitDir({ x: b.dx, y: b.dy });
   const bossKind = BOSS_KINDS.some((b) => b.id === saved.boss?.kind) ? saved.boss.kind : BOSS_KINDS[0].id;
   let boss = null;
-  if (mode === 'boss' && saved.boss && typeof saved.boss === 'object') {
+  if (saved.boss && typeof saved.boss === 'object') {
     const raw = saved.boss;
     let cells = Array.isArray(raw.segments) ? raw.segments.filter(inBoard) : [];
     // Старое сохранение: босс из двух клеток. Хвост ставим третьей клеткой позади.
@@ -311,6 +316,16 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     goldenCombo: Math.floor(cleanNumber(saved.goldenCombo)),
     fishCombo: Math.floor(cleanNumber(saved.fishCombo)),
     shield: Boolean(saved.shield),
+    // Старый забег «Босс» хранил только общий счётчик съеденного.
+    bossEaten: Math.floor(
+      saved.bossEaten === undefined && saved.mode === 'boss'
+        ? cleanNumber(saved.eaten, 0, 12)
+        : cleanNumber(saved.bossEaten, 0, 1000000),
+    ),
+    bossTimeMs: cleanNumber(saved.bossTimeMs, 0, 10000000),
+    bossWon: Boolean(saved.bossWon),
+    bossBestKind: BOSS_KINDS.some((b) => b.id === saved.bossBestKind) ? saved.bossBestKind : null,
+    bossBestNew: Boolean(saved.bossBestNew),
     bossTouched: Boolean(saved.bossTouched),
     bossMinDistance:
       saved.bossMinDistance === null || saved.bossMinDistance === undefined

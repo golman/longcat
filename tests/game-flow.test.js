@@ -48,11 +48,26 @@ globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { startNewRun, tick, checkLevel, inputDir, endRun, shareText } = await import('../src/game-flow.js');
+const { startNewRun, tick, checkLevel, inputDir, endRun, shareText, completeLevel } = await import('../src/game-flow.js');
 const { uiHooks } = await import('../src/ui.js');
 const { coinsForRun } = await import('../src/rules.js');
 
 uiHooks.checkLevel = checkLevel;
+
+/** Обычный забег, у которого только что пройден 5-й уровень: идёт бой с боссом. */
+function beginBossBattle(seed, { field = 'small', mode = 'classic', medals = {}, bests = {}, daily = false, difficulty = 'normal' } = {}) {
+  applyFieldSpec(game, field);
+  game.rng = createRng(seed);
+  game.mode = mode;
+  game.bossMedals = medals;
+  game.bossBests = bests;
+  game.bossDailyPref = daily;
+  game.bossDifficulty = difficulty;
+  startNewRun();
+  game.level = 5;
+  completeLevel();
+  return game.boss;
+}
 
 test('game flow: tick moves head one cell in current direction', () => {
   applyFieldSpec(game, 'small');
@@ -138,11 +153,44 @@ test('game flow: inputDir queues a turn', () => {
   assert.equal(game.turnQueue.length, 1);
 });
 
-test('game flow: щит спасает от босса, но забег становится с касанием', () => {
+test('game flow: после 5-го и 10-го уровня в обычном режиме начинается бой с боссом', () => {
   applyFieldSpec(game, 'small');
-  game.rng = createRng(7);
-  game.mode = 'boss';
+  game.rng = createRng(21);
+  game.mode = 'classic';
+  game.bossMedals = {};
+  game.bossBests = {};
+  game.bossDailyPref = false;
+  game.bossDifficulty = 'normal';
   startNewRun();
+  assert.equal(game.boss, null, 'в начале забега босса нет');
+  game.obstacles = [{ x: 2, y: 2, kind: 'box', seed: 0.5 }];
+  game.movers = [{ x: 6, y: 6, px: 6, py: 6, dx: 1, dy: 0, kind: 'vacuum', stepMs: 620, acc: 0, seed: 0.5 }];
+  game.level = 4;
+  completeLevel();
+  assert.equal(game.level, 5);
+  assert.equal(game.boss, null, 'после 4-го уровня босса ещё нет');
+  completeLevel();
+  assert.equal(game.level, 6);
+  assert.ok(game.boss, 'после 5-го уровня начинается бой');
+  assert.equal(game.state, 'running');
+  assert.equal(game.bossEaten, 0);
+  assert.equal(game.bossWon, false);
+  assert.equal(game.obstacles.length, 0, 'поле боя очищено от вещей');
+  assert.equal(game.movers.length, 0, 'поле боя очищено от пылесосов');
+  // Бой блокирует зачёт цели следующего уровня.
+  game.levelFish = 99;
+  checkLevel();
+  assert.equal(game.level, 6);
+  // После нового забега бой снова приходит после 10-го уровня.
+  startNewRun();
+  game.level = 10;
+  completeLevel();
+  assert.equal(game.level, 11);
+  assert.ok(game.boss, 'после 10-го уровня снова бой');
+});
+
+test('game flow: щит спасает от босса, но забег становится с касанием', () => {
+  beginBossBattle(7);
   game.segments = [{ x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
   game.direction = { x: 1, y: 0 };
   game.turnQueue = [];
@@ -162,18 +210,11 @@ test('game flow: щит спасает от босса, но забег стан
   assert.equal(game.state, 'running');
   assert.equal(game.shield, false);
   assert.equal(game.bossTouched, true);
-  game.mode = 'classic';
 });
 
-test('game flow: победа над боссом даёт монеты, бонус за время и значок', () => {
-  applyFieldSpec(game, 'small');
-  game.rng = createRng(8);
-  game.mode = 'boss';
-  game.bossMedals = {};
-  game.bossBests = {};
-  game.bossDailyPref = false;
-  game.bossDifficulty = 'normal';
-  startNewRun();
+test('game flow: победа над боссом даёт монеты, значок и продолжает забег', () => {
+  beginBossBattle(8, { bests: {}, medals: {}, difficulty: 'normal' });
+  const kind = game.boss.kind;
   const head = game.segments[0];
   const dir = game.direction;
   game.food = { x: head.x + dir.x, y: head.y + dir.y };
@@ -183,35 +224,41 @@ test('game flow: победа над боссом даёт монеты, бон�
   game.movers = [];
   game.turnQueue = [];
   game.bossTouched = false;
-  game.runTime = 0;
-  game.eaten = 12;
+  game.bossTimeMs = 0;
+  game.bossEaten = 12;
+  game.eaten = 40;
   game.score = 100;
   const coinsBefore = game.coins;
   tick();
-  assert.equal(game.eaten, 13);
-  assert.equal(game.state, 'won');
+  assert.equal(game.bossEaten, 13);
+  assert.equal(game.boss, null, 'босс уходит с поля');
+  assert.equal(game.state, 'running', 'победа продолжает забег');
+  assert.equal(game.bossWon, true);
+  assert.equal(game.level, 6, 'забег идёт со следующего уровня');
   // Победа 150 + без касаний 100 + за время 120 + рекорд вида 50.
   assert.deepEqual(game.bossRewards, { win: 150, noHit: 100, time: 120, total: 420, record: 50, effort: 0 });
-  assert.equal(game.coins, coinsBefore + coinsForRun(game.score) + 420);
-  assert.equal(game.bossMedal, game.boss.kind);
+  assert.equal(game.coins, coinsBefore + 420);
+  assert.equal(game.bossMedal, kind);
   assert.equal(game.bossMedalNew, true);
   assert.equal(game.bossMedalLevel, 'gold');
   assert.equal(game.bossMedalUpgrade, false);
-  assert.deepEqual(game.bossMedals, { [game.boss.kind]: 'gold' });
+  assert.deepEqual(game.bossMedals, { [kind]: 'gold' });
   // Лучший результат вида обновлён победой.
-  assert.equal(game.bossBestKind, game.boss.kind);
+  assert.equal(game.bossBestKind, kind);
   assert.equal(game.bossBestNew, true);
-  assert.equal(game.bossBests[game.boss.kind], game.score);
-  clearTimeout(game.overlayTimer);
-  game.mode = 'classic';
+  assert.equal(game.bossBests[kind], game.score);
+  // Рыбки боя не засчитаны в цель следующего уровня.
+  assert.equal(game.levelFish, 0);
+  // После победы обычная цель уровня снова работает.
+  game.food = { x: game.segments[0].x + 1, y: game.segments[0].y };
+  game.bossTouched = false;
+  tick();
+  assert.equal(game.state, 'running');
+  assert.equal(game.levelFish, 1);
 });
 
 test('game flow: статистика босса считает минимальную дистанцию до босса', () => {
-  applyFieldSpec(game, 'small');
-  game.rng = createRng(9);
-  game.mode = 'boss';
-  game.bossBests = {};
-  startNewRun();
+  beginBossBattle(9);
   game.obstacles = [];
   game.movers = [];
   game.goldenFish = null;
@@ -229,15 +276,10 @@ test('game flow: статистика босса считает минималь
   tick();
   // Кот шагнул на (3,2), голова босса на (5,2): дистанция 2 клетки.
   assert.equal(game.bossMinDistance, 2);
-  game.mode = 'classic';
 });
 
 test('game flow: рекорд вида босса не уменьшается от слабого забега', () => {
-  applyFieldSpec(game, 'small');
-  game.rng = createRng(10);
-  game.mode = 'boss';
-  game.bossBests = {};
-  startNewRun();
+  beginBossBattle(10);
   const kind = game.boss.kind;
   game.bossBests = { [kind]: 500 };
   game.score = 60;
@@ -250,18 +292,10 @@ test('game flow: рекорд вида босса не уменьшается о
   assert.equal(game.bossMinDistance, 4);
   assert.equal(game.bossRageMs, 3200);
   clearTimeout(game.overlayTimer);
-  game.mode = 'classic';
 });
 
-test('game flow: 10-я рыбка даёт щит, 11-я открывает вторую стадию', () => {
-  applyFieldSpec(game, 'normal');
-  game.rng = createRng(11);
-  game.mode = 'boss';
-  game.bossMedals = {};
-  game.bossBests = {};
-  game.bossDailyPref = false;
-  game.bossDifficulty = 'normal';
-  startNewRun();
+test('game flow: 10-я рыбка боя даёт щит, 11-я открывает вторую стадию', () => {
+  beginBossBattle(11, { field: 'normal' });
   game.obstacles = [];
   game.movers = [];
   game.goldenFish = null;
@@ -286,11 +320,11 @@ test('game flow: 10-я рыбка даёт щит, 11-я открывает вт
     dx: 1,
     dy: 0,
   };
-  game.eaten = 9;
+  game.bossEaten = 9;
   game.shield = false;
   game.food = { x: 3, y: 2 };
   tick();
-  assert.equal(game.eaten, 10);
+  assert.equal(game.bossEaten, 10);
   assert.equal(game.shield, true);
   assert.equal(game.boss.stage, 1);
   // Уровень мог поставить вещь на клетку за хвостом — освобождаем её для коробки.
@@ -298,98 +332,89 @@ test('game flow: 10-я рыбка даёт щит, 11-я открывает вт
   game.movers = [];
   game.food = { x: 4, y: 2 };
   tick();
-  assert.equal(game.eaten, 11);
+  assert.equal(game.bossEaten, 11);
   assert.equal(game.boss.stage, 2);
   // Хулиган на второй стадии роняет коробку позади хвоста: (2,6) → (1,6).
   assert.ok(game.obstacles.some((o) => o.x === 1 && o.y === 6 && o.kind === 'box'));
-  game.mode = 'classic';
 });
 
-test('game flow: утешительный приз за 10 рыбок без победы', () => {
-  applyFieldSpec(game, 'small');
-  game.rng = createRng(14);
-  game.mode = 'boss';
-  game.bossMedals = {};
-  game.bossBests = {};
-  game.bossDailyPref = false;
-  game.bossDifficulty = 'normal';
-  startNewRun();
-  game.eaten = 10;
+test('game flow: утешительный приз за 10 рыбок боя без победы', () => {
+  beginBossBattle(14, { bests: {}, medals: {}, difficulty: 'normal' });
+  const kind = game.boss.kind;
+  game.bossEaten = 10;
   game.score = 80;
   const coinsBefore = game.coins;
   endRun('over');
   assert.equal(game.bossRewards.effort, 40);
   assert.equal(game.bossRewards.record, 50);
   assert.equal(game.coins, coinsBefore + coinsForRun(80) + 90);
-  assert.equal(game.bossBestKind, game.boss.kind);
+  assert.equal(game.bossBestKind, kind);
   assert.equal(game.bossBestNew, true);
+  assert.equal(game.bossWon, false);
   clearTimeout(game.overlayTimer);
-  game.mode = 'classic';
 });
 
 test('game flow: после четырёх значков босс становится королём мышей', () => {
-  applyFieldSpec(game, 'small');
-  game.rng = createRng(12);
-  game.mode = 'boss';
-  game.bossBests = {};
-  game.bossDailyPref = false;
-  game.bossDifficulty = 'normal';
-  game.bossMedals = { gray: 'silver', king: 'gold', bully: 'silver', night: 'silver' };
-  startNewRun();
+  beginBossBattle(12, { bests: {}, medals: { gray: 'silver', king: 'gold', bully: 'silver', night: 'silver' }, daily: false });
   assert.equal(game.boss.kind, 'bossking');
   // Пока значков не хватает, «Босс дня» даёт один и тот же обычный вид.
-  game.bossMedals = {};
-  game.bossDailyPref = true;
-  startNewRun();
+  beginBossBattle(12, { bests: {}, medals: {}, daily: true });
   const first = game.boss.kind;
   startNewRun();
+  game.level = 5;
+  completeLevel();
   assert.equal(game.boss.kind, first);
   assert.ok(['gray', 'king', 'bully', 'night'].includes(first));
   game.bossDailyPref = false;
-  game.mode = 'classic';
 });
 
 test('game flow: текст «Поделиться» честно говорит о победе и рекорде вида', () => {
-  const base = { mode: 'boss', boss: { kind: 'king' }, score: 350, bossBests: { king: 350 }, bossBestNew: true, bossMinDistance: 2, bossRageMs: 5400 };
-  // Победа с новым рекордом.
+  const base = {
+    mode: 'classic',
+    boss: { kind: 'king' },
+    bossWon: true,
+    score: 350,
+    bossBests: { king: 350 },
+    bossBestNew: true,
+    bossMinDistance: 2,
+    bossRageMs: 5400,
+  };
+  // Победа в бою с новым рекордом.
   assert.equal(
-    shareText({ ...base, state: 'won' }),
+    shareText(base),
     'Я набрал 350 очков в Longcat Snake! Победил босса «Мыш-король»: новый рекорд вида 350, дистанция 2 кл, ярость 5,4 с.',
   );
-  // Поражение: старый рекорд не называется новым.
+  // Победа остаётся в тексте и после того, как босс ушёл с поля.
   assert.equal(
-    shareText({ ...base, state: 'over', score: 120, bossBests: { king: 350 }, bossBestNew: false, bossMinDistance: 1, bossRageMs: 2000 }),
+    shareText({ ...base, boss: null, bossBestKind: 'king' }),
+    'Я набрал 350 очков в Longcat Snake! Победил босса «Мыш-король»: новый рекорд вида 350, дистанция 2 кл, ярость 5,4 с.',
+  );
+  // Поражение в бою: старый рекорд не называется новым.
+  assert.equal(
+    shareText({ ...base, bossWon: false, score: 120, bossBests: { king: 350 }, bossBestNew: false, bossMinDistance: 1, bossRageMs: 2000 }),
     'Я набрал 120 очков в Longcat Snake! Не победил босса «Мыш-король»: лучший результат вида 350 не побит, дистанция 1 кл, ярость 2,0 с.',
   );
   // Победа, но рекорд остался прежним: он тоже не новый.
   assert.match(
-    shareText({ ...base, state: 'won', score: 200, bossBests: { king: 500 }, bossBestNew: false }),
+    shareText({ ...base, score: 200, bossBests: { king: 500 }, bossBestNew: false }),
     /Победил босса «Мыш-король»: лучший результат вида 500 не побит/,
   );
   // Рекорда ещё нет — не пишем нулевой рекорд.
   assert.match(
-    shareText({ ...base, state: 'over', score: 40, bossBests: {}, bossBestNew: false }),
+    shareText({ ...base, bossWon: false, score: 40, bossBests: {}, bossBestNew: false }),
     /Не победил босса «Мыш-король»: рекорда вида пока нет/,
   );
   // Без дистанции ставим прочерк.
-  assert.match(shareText({ ...base, state: 'won', bossMinDistance: null }), /дистанция —, ярость 5,4 с/);
-  // В других режимах текст прежний.
+  assert.match(shareText({ ...base, bossMinDistance: null }), /дистанция —, ярость 5,4 с/);
+  // В забеге без босса текст прежний.
   assert.equal(shareText({ mode: 'classic', score: 70 }), 'Я набрал 70 очков в Longcat Snake!');
 });
 
 test('game flow: сложность босса задаёт скорость и порог ярости', () => {
-  applyFieldSpec(game, 'small');
-  game.rng = createRng(13);
-  game.mode = 'boss';
-  game.bossMedals = {};
-  game.bossDailyPref = false;
-  game.bossDifficulty = 'normal';
-  startNewRun();
+  beginBossBattle(13, { difficulty: 'normal' });
   const normalStep = game.boss.stepMs;
-  game.bossDifficulty = 'evil';
-  startNewRun();
+  beginBossBattle(13, { difficulty: 'evil' });
   assert.ok(game.boss.stepMs < normalStep);
   assert.equal(game.boss.difficulty, 'evil');
   game.bossDifficulty = 'normal';
-  game.mode = 'classic';
 });

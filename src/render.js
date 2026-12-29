@@ -2175,7 +2175,7 @@ export function draw(now) {
   const t = now / 1000;
   drawBoard();
   drawObstacles(t);
-  if (game.mode === 'boss' && game.boss && game.boss.kind === 'night') drawNightVeil();
+  if (game.boss && game.boss.kind === 'night') drawNightVeil();
   if (game.boss && game.boss.windup > 0) drawBossTelegraph(game.boss, t);
   if (game.boss && game.boss.rage === 2) drawRageFrame(t);
   if (game.specialFood) drawSpecial(game.specialFood, t);

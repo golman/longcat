@@ -56,10 +56,13 @@ export const game = {
   maze: null,
   mazePassed: false,
 
-  // Босс (режим «Босс»): крупная движущаяся помеха.
+  // Бой с боссом: крупная движущаяся помеха, счётчик рыбок и итог боя.
   boss: null,
   bossSqueakAcc: 0,
-  // Награды за забег: касался ли кот босса, итог наград и значки видов.
+  bossEaten: 0,
+  bossTimeMs: 0,
+  bossWon: false,
+  // Награды за бой: касался ли кот босса, итог наград и значки видов.
   bossTouched: false,
   bossRewards: null,
   bossMedal: null,

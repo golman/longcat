@@ -5,14 +5,14 @@ export function coinsForRun(score = 0) {
   return Math.max(1, Math.floor(COINS_RUN_BASE + safe * COINS_PER_POINT));
 }
 
-/** Бонус монет за победу в режиме «Босс». */
-export function bossWinBonus(mode = null, won = false) {
-  return mode === 'boss' && won ? BOSS_WIN_COINS : 0;
+/** Бонус монет за победу в бою с боссом. */
+export function bossWinBonus(won = false) {
+  return won ? BOSS_WIN_COINS : 0;
 }
 
 /** Бонус за чистую победу: ни разу не коснулся босса. */
-export function bossNoHitBonus(mode = null, won = false, touched = false) {
-  return mode === 'boss' && won && !touched ? BOSS_NO_HIT_COINS : 0;
+export function bossNoHitBonus(won = false, touched = false) {
+  return won && !touched ? BOSS_NO_HIT_COINS : 0;
 }
 
 /** Бонус за оставшееся время: монеты за каждую полную секунду до нормы 35 с. */
@@ -30,10 +30,10 @@ export function bossTimeBonus(
  * Все награды за победу над боссом одним набором: победа, чистая победа
  * и оставшееся время. Без победы награды нулевые.
  */
-export function bossRewards({ mode = null, won = false, touched = false, runTimeMs = 0 } = {}) {
-  if (mode !== 'boss' || !won) return { win: 0, noHit: 0, time: 0, total: 0 };
+export function bossRewards({ won = false, touched = false, runTimeMs = 0 } = {}) {
+  if (!won) return { win: 0, noHit: 0, time: 0, total: 0 };
   const win = BOSS_WIN_COINS;
-  const noHit = bossNoHitBonus(mode, won, touched);
+  const noHit = bossNoHitBonus(won, touched);
   const time = bossTimeBonus(runTimeMs);
   return { win, noHit, time, total: win + noHit + time };
 }
@@ -43,9 +43,9 @@ export function bossRecordBonus(isNew = false) {
   return isNew ? BOSS_RECORD_COINS : 0;
 }
 
-/** Утешительный приз: 10+ рыбок в забеге «Босс», но победы нет. */
-export function bossEffortBonus({ mode = null, won = false, eaten = 0 } = {}) {
-  if (mode !== 'boss' || won) return 0;
+/** Утешительный приз: 10+ рыбок в бою с боссом, но победы нет. */
+export function bossEffortBonus({ won = false, eaten = 0 } = {}) {
+  if (won) return 0;
   return Math.max(0, Math.floor(Number(eaten) || 0)) >= BOSS_EFFORT_AT ? BOSS_EFFORT_COINS : 0;
 }
 

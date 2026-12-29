@@ -1,6 +1,4 @@
-import {
-  SPECIAL_TYPES,
-} from '../config.js';
+import { BOSS_WIN_AT, SPECIAL_TYPES } from '../config.js';
 
 /* ---------- Прогресс достижений ---------- */
 
@@ -45,7 +43,7 @@ export function achievementProgress(id, state = {}) {
     case 'survivor60':
       return { current: Math.min(60, Math.floor(n(state.runTime) / 1000)), target: 60 };
     case 'boss':
-      return { current: state.mode === 'boss' ? Math.min(13, n(state.eaten)) : 0, target: 13 };
+      return { current: Math.min(BOSS_WIN_AT, n(state.bossEaten)), target: BOSS_WIN_AT };
     default:
       return { current: 0, target: 1 };
   }
