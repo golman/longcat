@@ -48,7 +48,7 @@ globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { startNewRun, tick, checkLevel, inputDir, endRun } = await import('../src/game-flow.js');
+const { startNewRun, tick, checkLevel, inputDir, endRun, shareText } = await import('../src/game-flow.js');
 const { uiHooks } = await import('../src/ui.js');
 const { coinsForRun } = await import('../src/rules.js');
 
@@ -347,6 +347,34 @@ test('game flow: после четырёх значков босс станов�
   assert.ok(['gray', 'king', 'bully', 'night'].includes(first));
   game.bossDailyPref = false;
   game.mode = 'classic';
+});
+
+test('game flow: текст «Поделиться» честно говорит о победе и рекорде вида', () => {
+  const base = { mode: 'boss', boss: { kind: 'king' }, score: 350, bossBests: { king: 350 }, bossBestNew: true, bossMinDistance: 2, bossRageMs: 5400 };
+  // Победа с новым рекордом.
+  assert.equal(
+    shareText({ ...base, state: 'won' }),
+    'Я набрал 350 очков в Longcat Snake! Победил босса «Мыш-король»: новый рекорд вида 350, дистанция 2 кл, ярость 5,4 с.',
+  );
+  // Поражение: старый рекорд не называется новым.
+  assert.equal(
+    shareText({ ...base, state: 'over', score: 120, bossBests: { king: 350 }, bossBestNew: false, bossMinDistance: 1, bossRageMs: 2000 }),
+    'Я набрал 120 очков в Longcat Snake! Не победил босса «Мыш-король»: лучший результат вида 350 не побит, дистанция 1 кл, ярость 2,0 с.',
+  );
+  // Победа, но рекорд остался прежним: он тоже не новый.
+  assert.match(
+    shareText({ ...base, state: 'won', score: 200, bossBests: { king: 500 }, bossBestNew: false }),
+    /Победил босса «Мыш-король»: лучший результат вида 500 не побит/,
+  );
+  // Рекорда ещё нет — не пишем нулевой рекорд.
+  assert.match(
+    shareText({ ...base, state: 'over', score: 40, bossBests: {}, bossBestNew: false }),
+    /Не победил босса «Мыш-король»: рекорда вида пока нет/,
+  );
+  // Без дистанции ставим прочерк.
+  assert.match(shareText({ ...base, state: 'won', bossMinDistance: null }), /дистанция —, ярость 5,4 с/);
+  // В других режимах текст прежний.
+  assert.equal(shareText({ mode: 'classic', score: 70 }), 'Я набрал 70 очков в Longcat Snake!');
 });
 
 test('game flow: сложность босса задаёт скорость и порог ярости', () => {

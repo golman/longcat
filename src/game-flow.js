@@ -520,6 +520,28 @@ export function completeDaily() {
 }
 
 
+/**
+ * Текст для кнопки «Поделиться». В режиме «Босс» показывает, победил ли кот,
+ * и честно называет рекорд вида: новый или прежний, который не побит.
+ */
+export function shareText(g = game) {
+  const base = `Я набрал ${g.score} очков в Longcat Snake!`;
+  if (g.mode !== 'boss' || !g.boss) return base;
+  const kind = BOSS_KINDS.find((b) => b.id === g.boss.kind);
+  const name = kind ? kind.name : g.boss.kind;
+  const won = g.state === 'won';
+  const best = Number((g.bossBests || {})[g.boss.kind]) || 0;
+  const record = g.bossBestNew
+    ? `новый рекорд вида ${best}`
+    : best > 0
+      ? `лучший результат вида ${best} не побит`
+      : 'рекорда вида пока нет';
+  const dist = g.bossMinDistance === null || g.bossMinDistance === undefined ? '—' : `${g.bossMinDistance} кл`;
+  const rage = ((Number(g.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
+  const result = won ? `Победил босса «${name}»` : `Не победил босса «${name}»`;
+  return `${base} ${result}: ${record}, дистанция ${dist}, ярость ${rage} с.`;
+}
+
 /** Имя босса, его реплика и напоминание о цели в начале забега «Босс». */
 function announceBoss() {
   if (game.mode !== 'boss' || !game.boss) return;

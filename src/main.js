@@ -9,7 +9,6 @@ import './style.css';
 
 import {
   BOSS_DIFFICULTIES,
-  BOSS_KINDS,
   BOSS_NEAR_DISTANCE,
   CHARACTERS,
   DIRS,
@@ -136,7 +135,8 @@ import { showOverlay } from './overlay-ui.js';import { setupCanvas } from './can
   pauseGame,
   endRun,
   tick,
-  inputDir
+  inputDir,
+  shareText
 } from './game-flow.js';
 import { renderAchievements, updateAchievementsUI } from './achievements-ui.js';import { renderHelp } from './help-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';
 initRender(canvas);
@@ -351,14 +351,7 @@ async function handleClick(event) {
   } else if (action === 'open-settings') {
     openPopup('settings');
   } else if (action === 'share') {
-    let text = `Я набрал ${game.score} очков в Longcat Snake!`;
-    if (game.mode === 'boss' && game.boss) {
-      const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind);
-      const best = Number((game.bossBests || {})[game.boss.kind]) || 0;
-      const dist = game.bossMinDistance === null || game.bossMinDistance === undefined ? '—' : `${game.bossMinDistance} кл`;
-      const rage = ((Number(game.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
-      text = `Я набрал ${game.score} очков в Longcat Snake! Босс «${kind ? kind.name : game.boss.kind}»: рекорд вида ${best}, дистанция ${dist}, ярость ${rage} с.`;
-    }
+    const text = shareText(game);
     const url = 'https://golman.github.io/longcat/';
     let file = null;
     try {
