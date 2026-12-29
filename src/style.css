@@ -578,6 +578,19 @@ canvas {
   }
 }
 
+/* На низком узком экране баннер под полем уходит за сгиб: показываем его сверху поверх шапки. */
+@media (max-width: 640px) and (max-height: 780px) and (orientation: portrait) {
+  .boss-banner {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 30;
+    pointer-events: none;
+    box-shadow: 4px 4px 0 rgba(15, 34, 29, 0.65);
+  }
+}
+
 /* ---------- Overlay ---------- */
 
 .overlay {
