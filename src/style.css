@@ -2318,18 +2318,14 @@ body.theme-dark {
   background-color: var(--paper);
 }
 
-/* Тёмная тема: приглушаем светлые полупрозрачные плашки,
-   чтобы текст на них оставался читаемым. */
+/* Тёмная тема: приглушаем светлые полупрозрачные плашки. */
 body.theme-dark .info-tab,
 body.theme-dark .eyebrow,
-body.theme-dark .volume-panel {
-  background: rgba(var(--ink-rgb), 0.08);
-  border-color: rgba(var(--ink-rgb), 0.25);
-}
+body.theme-dark .volume-panel,
 body.theme-dark .overlay-motivation,
 body.theme-dark .result-chip {
-  background: rgba(var(--ink-rgb), 0.06);
-  border-color: rgba(var(--ink-rgb), 0.16);
+  background: rgba(var(--ink-rgb), 0.07);
+  border-color: rgba(var(--ink-rgb), 0.2);
 }
 body.theme-dark .picker-label,
 body.theme-dark .result-chip span {
