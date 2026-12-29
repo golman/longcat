@@ -120,10 +120,11 @@ function drawPawMark(cx, cy, s, rot) {
 
 function drawBoard() {
   const neon = game.activeCosmetic === 'theme_neon';
-  ctx.fillStyle = neon ? '#14002b' : COLORS.board;
+  const dark = document.body.classList.contains('theme-dark');
+  ctx.fillStyle = neon ? '#14002b' : (dark ? '#0f241f' : COLORS.board);
   ctx.fillRect(0, 0, game.size, game.size);
 
-  ctx.fillStyle = neon ? 'rgba(0, 255, 255, 0.08)' : COLORS.boardLight;
+  ctx.fillStyle = neon ? 'rgba(0, 255, 255, 0.08)' : (dark ? 'rgba(255, 248, 232, 0.025)' : COLORS.boardLight);
   for (let y = 0; y < game.rows; y++) {
     for (let x = 0; x < game.cols; x++) {
       if ((x + y) % 2 === 0) {

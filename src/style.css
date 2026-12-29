@@ -2317,3 +2317,21 @@ body.theme-dark {
 body.theme-dark {
   background-color: var(--paper);
 }
+
+/* Тёмная тема: приглушаем светлые полупрозрачные плашки,
+   чтобы текст на них оставался читаемым. */
+body.theme-dark .info-tab,
+body.theme-dark .eyebrow,
+body.theme-dark .volume-panel {
+  background: rgba(var(--ink-rgb), 0.08);
+  border-color: rgba(var(--ink-rgb), 0.25);
+}
+body.theme-dark .overlay-motivation,
+body.theme-dark .result-chip {
+  background: rgba(var(--ink-rgb), 0.06);
+  border-color: rgba(var(--ink-rgb), 0.16);
+}
+body.theme-dark .picker-label,
+body.theme-dark .result-chip span {
+  color: rgba(var(--paper-light-rgb), 0.68);
+}
