@@ -80,6 +80,7 @@ import {
 import {
   getAudioCtx,
   isSoundOn,
+  soundBossDash,
   soundBossSqueak,
   setMusicOn,
   setRunningCheck,
@@ -604,8 +605,10 @@ function frame(now) {
         game.boss = advanceBossRage(game.boss, dt * 1000);
       }
       if (game.boss.windup > 0) {
-        // Замах: босс замер и злится, шаг не идёт.
+        // Замах: босс замер и злится, шаг не идёт. Кончился замах — свист рывка.
+        const wasWinding = game.boss.windup;
         game.boss = advanceBossWindup(game.boss, dt * 1000);
+        if (wasWinding > 0 && !(game.boss.windup > 0) && game.boss.dash) soundBossDash(game.boss.kind);
       } else if (game.boss.rest > 0) {
         // Передышка между рывками: босс стоит на месте.
         game.boss = advanceBossRest(game.boss, dt * 1000);
@@ -635,7 +638,7 @@ function frame(now) {
       game.bossSqueakAcc += dt * 1000;
       if (game.bossSqueakAcc >= bossSqueakDelay(distance)) {
         game.bossSqueakAcc = 0;
-        soundBossSqueak(distance <= BOSS_NEAR_DISTANCE);
+        soundBossSqueak(distance <= BOSS_NEAR_DISTANCE, game.boss.kind);
       }
     }
   }

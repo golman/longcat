@@ -46,6 +46,7 @@ test('overlay: победа над боссом показывает награ�
   assert.match(html, /за оставшееся время \+108/);
   assert.match(html, /Корона короля/);
   assert.match(html, /новый/);
+  assert.match(html, /Король потерял корону и сдался/);
   // Старый вызов без готовых наград показывает хотя бы базовый бонус.
   const plain = overlayTemplate({ ...g, bossRewards: null, bossMedalNew: false }, 'won');
   assert.match(plain, /победа \+150/);

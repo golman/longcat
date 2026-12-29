@@ -2,6 +2,8 @@
    Longcat Snake — звук, музыка и вибрация (Web Audio API)
    ============================================================ */
 
+import { BOSS_VOICES } from './config.js';
+
 const MUSIC_STEP = 0.24;
 // Расширенный цикл мелодии и баса (было 32/16 шагов).
 const MUSIC_MELODY = [
@@ -348,21 +350,55 @@ export function soundRecord() {
   tone(1568, 0.42, 0.4, { type: 'sine', volume: 0.04 });
 }
 
-// --- Звуки босса: писк мыши, сигнал ускорения и победа ---
+// --- Звуки босса: писк мыши, сигналы рывка и ярости, победа и значок ---
 
-/** Короткий писк босса-мыши. Близко к коту — громче. */
-export function soundBossSqueak(near = false) {
-  const volume = near ? 0.055 : 0.028;
-  tone(1480, 0, 0.07, { endFreq: 2050, type: 'sine', volume });
-  tone(1850, 0.075, 0.09, { endFreq: 1420, type: 'sine', volume: volume * 0.85 });
+/** Высота голоса вида: у каждого босса свой писк. */
+function bossPitch(kind = 'gray', fallback = 1500) {
+  const voice = BOSS_VOICES[kind] || BOSS_VOICES.gray;
+  const pitch = Number(voice && voice.pitch);
+  return Number.isFinite(pitch) && pitch > 0 ? pitch : fallback;
 }
 
-/** Тревожный сигнал: босс стал быстрее. */
-export function soundBossAlarm() {
+/** Короткий писк босса-мыши. Близко к коту — громче, у вида свой тон. */
+export function soundBossSqueak(near = false, kind = 'gray') {
+  const base = bossPitch(kind);
+  const volume = near ? 0.055 : 0.028;
+  tone(base, 0, 0.07, { endFreq: Math.round(base * 1.38), type: 'sine', volume });
+  tone(Math.round(base * 1.25), 0.075, 0.09, { endFreq: Math.round(base * 0.96), type: 'sine', volume: volume * 0.85 });
+}
+
+/**
+ * Тревожный сигнал босса. Перед рывком он короткий, перед яростью —
+ * длиннее и злее, а тон зависит от вида.
+ */
+export function soundBossAlarm(kind = 'gray', stage = 'windup') {
+  const factor = bossPitch(kind) / 1500;
+  const at = (value) => Math.max(120, Math.round(value * factor));
+  if (stage === 'rage') {
+    vibrate([20, 30, 20, 30, 20]);
+    tone(at(330), 0, 0.14, { endFreq: at(247), type: 'sawtooth', volume: 0.05 });
+    tone(at(262), 0.15, 0.2, { endFreq: at(196), type: 'sawtooth', volume: 0.05 });
+    tone(at(784), 0.36, 0.18, { endFreq: at(988), type: 'triangle', volume: 0.03 });
+    return;
+  }
   vibrate([14, 26, 14]);
-  tone(392, 0, 0.11, { endFreq: 330, type: 'triangle', volume: 0.055 });
-  tone(330, 0.12, 0.16, { endFreq: 262, type: 'triangle', volume: 0.05 });
-  tone(523, 0.28, 0.14, { type: 'triangle', volume: 0.022 });
+  tone(at(392), 0, 0.11, { endFreq: at(330), type: 'triangle', volume: 0.055 });
+  tone(at(330), 0.12, 0.16, { endFreq: at(262), type: 'triangle', volume: 0.05 });
+  tone(at(523), 0.28, 0.14, { type: 'triangle', volume: 0.022 });
+}
+
+/** Короткий свист рывка: звучит, когда замах кончился и босс сорвался с места. */
+export function soundBossDash(kind = 'gray') {
+  const base = bossPitch(kind);
+  tone(Math.round(base * 0.9), 0, 0.1, { endFreq: Math.round(base * 0.45), type: 'sawtooth', volume: 0.035 });
+}
+
+/** Звонкая трель для новой медали за вид босса. */
+export function soundBossMedal() {
+  vibrate([20, 30, 60]);
+  [1047, 1319, 1568].forEach((freq, index) => {
+    tone(freq, index * 0.09, 0.2, { type: 'sine', volume: 0.04 });
+  });
 }
 
 /** Победная мелодия за победу над боссом. */

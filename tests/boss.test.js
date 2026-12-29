@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  BOSS_KINDS,
   BOSS_NEAR_DISTANCE,
   BOSS_NIGHT_VISION_CELLS,
   BOSS_RAGE_AT,
@@ -13,6 +14,7 @@ import {
   BOSS_SQUEAK_FAR_MS,
   BOSS_SQUEAK_NEAR_MS,
   BOSS_TRAITS,
+  BOSS_VOICES,
   BOSS_WINDUP_MS,
 } from '../src/config.js';
 import {
@@ -289,6 +291,26 @@ test('у боссов разные угрозы: рывок короля, пау
   const cat = [{ x: 5, y: 8 }];
   assert.deepEqual(bossTarget(cat, { x: 1, y: 0 }, { ...board, cells: 2 }), { x: 7, y: 8 });
   assert.deepEqual(bossTarget(cat, { x: 1, y: 0 }, { ...board, cells: 4 }), { x: 9, y: 8 });
+});
+
+test('у каждого вида босса свой голос и реплики по этапам', () => {
+  const pitches = new Set();
+  for (const { id } of BOSS_KINDS) {
+    const voice = BOSS_VOICES[id];
+    assert.ok(voice, `нет голоса для вида ${id}`);
+    assert.ok(voice.pitch >= 400 && voice.pitch <= 4000, `странная высота голоса у ${id}`);
+    pitches.add(voice.pitch);
+    for (const key of ['start', 'windup', 'rage', 'defeat']) {
+      assert.equal(typeof voice[key], 'string', `нет реплики ${key} у ${id}`);
+      assert.ok(voice[key].trim().length > 2, `пустая реплика ${key} у ${id}`);
+    }
+  }
+  // Голоса и реплики этапов не повторяются у разных видов.
+  assert.equal(pitches.size, BOSS_KINDS.length);
+  for (const key of ['start', 'windup', 'rage', 'defeat']) {
+    const lines = BOSS_KINDS.map(({ id }) => BOSS_VOICES[id][key]);
+    assert.equal(new Set(lines).size, BOSS_KINDS.length, `реплики ${key} должны различаться`);
+  }
 });
 
 test('король делает рывок на две клетки, хулиган после рывка отдыхает', () => {

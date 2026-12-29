@@ -8,6 +8,7 @@ import {
   BASE_INTERVAL,
   BOSS_KINDS,
   BOSS_RAGE_AT,
+  BOSS_VOICES,
   CELL,
   DIRS,
   FIELDS,
@@ -77,6 +78,7 @@ import {
 import {
   duckMusic,
   soundBossAlarm,
+  soundBossMedal,
   soundBossWin,
   soundCoins,
   soundCrash,
@@ -490,11 +492,12 @@ export function completeDaily() {
 }
 
 
-/** Имя босса и напоминание о цели в начале забега «Босс». */
+/** Имя босса, его реплика и напоминание о цели в начале забега «Босс». */
 function announceBoss() {
   if (game.mode !== 'boss' || !game.boss) return;
   const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
-  showCoachMessage(`Босс: ${kind.name}. Съешь 13 рыбок и не врезайся в него!`);
+  const voice = BOSS_VOICES[kind.id] || BOSS_VOICES.gray;
+  showCoachMessage(`Босс: ${kind.name}. ${voice.start} Съешь 13 рыбок и не врезайся в него!`);
   const head = game.segments[0];
   game.floaters.push({
     x: (head.x + 0.5) * CELL,
@@ -694,6 +697,7 @@ export function endRun(reason) {
     if (game.bossMedalNew) {
       game.bossMedals = [...game.bossMedals, kind];
       saveBossMedals(game.bossMedals);
+      soundBossMedal();
     }
   }
   game.coins += coinsForRun(game.score) + rewards.total;
@@ -860,7 +864,20 @@ export function tick() {
     if (game.mode === 'boss' && game.boss && game.eaten > 0 && game.eaten % 3 === 0) {
       // Перед рывком босс замирает и злится, а скорость растёт после замаха.
       const nextBoss = startBossWindup(game.boss);
-      if (nextBoss !== game.boss) soundBossAlarm();
+      if (nextBoss !== game.boss) {
+        const kind = nextBoss.kind;
+        const voice = BOSS_VOICES[kind] || BOSS_VOICES.gray;
+        soundBossAlarm(kind, 'windup');
+        const bh = nextBoss.segments[0];
+        game.floaters.push({
+          x: (bh.x + 0.5) * CELL,
+          y: (bh.y + 0.5) * CELL - 6,
+          life: 0,
+          max: 1.0,
+          text: voice.windup,
+          big: false,
+        });
+      }
       game.boss = nextBoss;
       const item = spawnObstacle({
         cols: game.cols,
@@ -881,14 +898,16 @@ export function tick() {
       // Осталось пять рыбок: босс 0,5 с мигает и подаёт сигнал, потом плавно ускоряется.
       const raging = startBossRage(game.boss);
       if (raging !== game.boss) {
-        soundBossAlarm();
+        const kind = raging.kind;
+        const voice = BOSS_VOICES[kind] || BOSS_VOICES.gray;
+        soundBossAlarm(kind, 'rage');
         const bh = raging.segments[0];
         game.floaters.push({
           x: (bh.x + 0.5) * CELL,
           y: (bh.y + 0.5) * CELL - 6,
           life: 0,
           max: 1.2,
-          text: 'Ярость!',
+          text: voice.rage,
           big: true,
         });
       }
