@@ -1114,7 +1114,7 @@ canvas {
   font-size: 0.72rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
+  color: rgba(31, 39, 34, 0.72);
 }
 
 .daily-streak.is-active {
