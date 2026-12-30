@@ -1,4 +1,4 @@
-import { BOSS_WIN_AT, SPECIAL_TYPES } from '../config.js';
+import { BOSS_MEDALS, BOSS_WIN_AT, SPECIAL_TYPES } from '../config.js';
 
 /* ---------- Прогресс достижений ---------- */
 
@@ -44,6 +44,28 @@ export function achievementProgress(id, state = {}) {
       return { current: Math.min(60, Math.floor(n(state.runTime) / 1000)), target: 60 };
     case 'boss':
       return { current: Math.min(BOSS_WIN_AT, n(state.bossEaten)), target: BOSS_WIN_AT };
+    case 'eaten50':
+      return { current: Math.min(50, n(state.eaten)), target: 50 };
+    case 'score200':
+      return { current: Math.min(200, score), target: 200 };
+    case 'level3':
+      return { current: Math.min(3, n(state.level)), target: 3 };
+    case 'level5':
+      return { current: Math.min(5, n(state.level)), target: 5 };
+    case 'maze':
+      return { current: state.mazePassed ? 1 : 0, target: 1 };
+    case 'streak7':
+      return { current: Math.min(7, n(state.streak)), target: 7 };
+    case 'bossmedals': {
+      const kinds = Object.keys(BOSS_MEDALS);
+      const medals = state.bossMedals || {};
+      const got = kinds.filter((kind) => medals[kind]).length;
+      return { current: Math.min(kinds.length, got), target: kinds.length };
+    }
+    case 'bossgold': {
+      const medals = Object.values(state.bossMedals || {});
+      return { current: medals.includes('gold') ? 1 : 0, target: 1 };
+    }
     default:
       return { current: 0, target: 1 };
   }

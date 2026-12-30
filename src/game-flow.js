@@ -290,6 +290,8 @@ export function completeLevel() {
   game.score += LEVEL_BONUS * levelMult;
   game.level = passed + 1;
   if (game.level >= 2) unlock('level2');
+  if (game.level >= 3) unlock('level3');
+  if (game.level >= 5) unlock('level5');
   game.levelFish = 0;
   game.levelGolden = 0;
   game.levelSpecial = 0;
@@ -533,7 +535,9 @@ export function completeDaily() {
   soundDaily();
   updateDailyUI();
   recordEvent('daily_complete');
-  if (currentStreak(game.streak, today) >= 3) unlock('streak3');
+  const streakDays = currentStreak(game.streak, today);
+  if (streakDays >= 3) unlock('streak3');
+  if (streakDays >= 7) unlock('streak7');
   unlock('daily');
 }
 
@@ -665,6 +669,8 @@ function winBossFight() {
   game.boss = null;
   game.bossSqueakAcc = 0;
   unlock('boss');
+  if (Object.values(game.bossMedals).includes('gold')) unlock('bossgold');
+  if (Object.keys(BOSS_MEDALS).every((kind) => game.bossMedals[kind])) unlock('bossmedals');
   soundBossWin();
   soundCoins();
   recordEvent('boss_win', {
@@ -1059,6 +1065,7 @@ export function tick() {
   game.segments.unshift({ x: nx, y: ny });
   if (!game.mazePassed && passedGate(game.maze, game.segments[0])) {
     game.mazePassed = true;
+    unlock('maze');
     spawnBurst(nx, ny, false);
   }
 
@@ -1281,6 +1288,8 @@ export function tick() {
     if (game.mode === 'relax' && game.score >= 50) unlock('relax50');
     if (game.mode === 'timed' && game.score >= 100) unlock('sprint100');
     if (game.bestAtStart > 0 && game.score > game.bestAtStart) unlock('record');
+    if (game.eaten >= 50) unlock('eaten50');
+    if (game.score >= 200) unlock('score200');
     if (game.segments.length > game.records.longest) {
       game.records.longest = game.segments.length;
       saveRecords(game.records);
