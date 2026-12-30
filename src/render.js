@@ -2,7 +2,7 @@
    Longcat Snake — отрисовка поля, кота, предметов и эффектов
    ============================================================ */
 
-import { BOSS_NIGHT_VISION_CELLS, BOSS_TRAITS, CELL, COLORS, GATE_KIND, SPECIAL_LIFETIME, TAU } from './config.js';
+import { BOSS_NIGHT_VISION_CELLS, BOSS_TRAITS, CELL, COLORS, GATE_KIND, STEADY_START_MS, TAU } from './config.js';
 import {
   boardPalette,
   bossNightVision,
@@ -10,11 +10,13 @@ import {
   goldenLifetime,
   hasBow,
   hasGoldenLure,
+  hasTasty,
   legAnchors,
   pandaSections,
   pandaSpots,
   patternMarks,
   stepInterval,
+  tastyLifetime,
 } from './rules.js';
 import { game } from './state.js';
 
@@ -324,6 +326,8 @@ function drawSpecial(f, t) {
   const bob = Math.sin(t * 3.8 + 1) * 1.7;
   const pulse = 0.5 + 0.5 * Math.sin(t * 4.6);
   const urgent = game.specialRemaining < 1800;
+  const tasty = hasTasty(game.owned);
+  const lifetime = tastyLifetime(game.owned);
   const rgb = f.kind === 'mouse' ? '196, 208, 220' : f.kind === 'milk' ? '170, 215, 235' : f.kind === 'shield' ? '180, 190, 230' : '132, 210, 148';
 
   // Soft halo.
@@ -484,7 +488,7 @@ function drawSpecial(f, t) {
   drawSparkle(cx + 11, cy - 10 + bob * 0.6, 3.2 + sparkle * 1.8, 0.45 + sparkle * 0.55, t * 0.6);
 
   // Countdown ring.
-  const fraction = Math.max(0, Math.min(1, game.specialRemaining / SPECIAL_LIFETIME));
+  const fraction = Math.max(0, Math.min(1, game.specialRemaining / lifetime));
   const ringRadius = 15.6;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -495,9 +499,26 @@ function drawSpecial(f, t) {
   if (fraction > 0) {
     ctx.beginPath();
     ctx.arc(cx, cy, ringRadius, -Math.PI / 2, -Math.PI / 2 + TAU * fraction);
-    ctx.strokeStyle = urgent ? '#ff9a5a' : '#e9f4e2';
+    ctx.strokeStyle = urgent ? '#ff9a5a' : tasty ? '#ffd36b' : '#e9f4e2';
     ctx.lineWidth = 2.6;
     ctx.stroke();
+  }
+
+  if (tasty) {
+    // Золотое кольцо и искры: бонус «Лакомый кусочек» видно сразу.
+    const glow = 0.5 + 0.5 * pulse;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 19.5, 0, TAU);
+    ctx.strokeStyle = `rgba(255, 211, 107, ${0.35 + glow * 0.3})`;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 4]);
+    ctx.stroke();
+    ctx.restore();
+    for (let i = 0; i < 3; i++) {
+      const angle = t * 1.5 + (i * TAU) / 3;
+      drawSparkle(cx + Math.cos(angle) * 21, cy + Math.sin(angle) * 21, 2.2 + glow, 0.45 + glow * 0.4, angle);
+    }
   }
 }
 
@@ -2472,7 +2493,33 @@ function drawCat(alpha, t) {
 
   drawBodyPattern(pts, who);
   drawHead(pts[0], game.direction, t, who, game.eatFlash);
+  if (game.owned.includes('perk_steady') && game.runTime < STEADY_START_MS) drawSteadyHalo(pts[0], t);
   if (game.shield) drawShieldBubble(pts[0], t);
+  ctx.restore();
+}
+
+/** Мягкое зелёное кольцо вокруг головы: показывает «Спокойный старт». */
+function drawSteadyHalo(p, t) {
+  const remaining = Math.max(0, STEADY_START_MS - game.runTime);
+  const fraction = remaining / STEADY_START_MS;
+  const pulse = game.reduceMotion ? 1 : 0.78 + 0.22 * Math.sin(t * 3.4);
+  const r = CELL * 0.9;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  const halo = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r);
+  halo.addColorStop(0, 'rgba(150, 235, 190, 0)');
+  halo.addColorStop(0.72, `rgba(150, 235, 190, ${0.08 + pulse * 0.08})`);
+  halo.addColorStop(1, 'rgba(150, 235, 190, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 2, -Math.PI / 2, -Math.PI / 2 + TAU * fraction);
+  ctx.strokeStyle = `rgba(170, 245, 205, ${0.5 + pulse * 0.3})`;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.stroke();
   ctx.restore();
 }
 

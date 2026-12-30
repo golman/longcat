@@ -56,6 +56,7 @@ import { applyFieldSpec, game } from './state.js';import { createRng } from './r
   goldenLifetime,
   goldenSpawnRules,
   hasGoldenLure,
+  hasTasty,
   intervalAfterEat,
   isLevelComplete,
   levelGoal,
@@ -184,6 +185,16 @@ export function maybeSpawnSpecialFood() {
   game.specialRemaining = tastyLifetime(game.owned);
   game.specialStreak = 0;
   soundSpecialAppear();
+  if (hasTasty(game.owned)) {
+    game.floaters.push({
+      x: (spot.x + 0.5) * CELL,
+      y: (spot.y + 0.5) * CELL - 22,
+      life: 0,
+      max: 1.4,
+      text: 'Лакомый кусочек!',
+      big: false,
+    });
+  }
   if (spot.kind === 'shield') showCoachTip('shield');
 }
 
@@ -267,8 +278,9 @@ export function beginLevel() {
   game.obstacles.push({ x: layout.gate.x, y: layout.gate.y, kind: GATE_KIND, seed: game.rng() });
   game.maze = { gate: { ...layout.gate }, passage: { ...layout.passage }, opened: false };
   game.mazePassed = false;
-  showCoachTip('maze');
-  if (game.owned.includes('perk_magic_gates')) openMazeGate();
+  const magicGates = game.owned.includes('perk_magic_gates');
+  showCoachTip(magicGates ? 'maze_open' : 'maze');
+  if (magicGates) openMazeGate();
 }
 
 export function bumpBest() {
@@ -775,6 +787,17 @@ export function startNewRun() {
   resetRound();
   if (game.owned.includes('start_shield')) game.shield = true;
   if (game.owned.includes('perk_ghost')) game.ghostReady = true;
+  if (game.owned.includes('perk_steady')) {
+    const head = game.segments[0];
+    game.floaters.push({
+      x: (head.x + 0.5) * CELL,
+      y: (head.y + 0.5) * CELL - 34,
+      life: 0,
+      max: 1.5,
+      text: 'Спокойный старт',
+      big: false,
+    });
+  }
   hideOverlay();
   game.state = 'running';
   pauseBtn.hidden = false;

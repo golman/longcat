@@ -51,7 +51,8 @@ globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { startNewRun, tick, beginLevel, activateGhost } = await import('../src/game-flow.js');
+const { coachTip } = await import('../src/dom.js');
+const { startNewRun, tick, beginLevel, activateGhost, maybeSpawnSpecialFood } = await import('../src/game-flow.js');
 
 function freshRun(owned = []) {
   game.field = 'small';
@@ -107,6 +108,7 @@ test('лакомый кусочек: лакомства чаще и живут �
 
 test('спокойный старт держит скорость первые 10 секунд', () => {
   freshRun(['perk_steady']);
+  assert.ok(game.floaters.some((f) => f.text === 'Спокойный старт'));
   tick();
   assert.equal(game.interval, BASE_INTERVAL);
   game.runTime = 10000;
@@ -142,6 +144,52 @@ test('волшебные ворота открываются сразу при �
   beginLevel();
   assert.ok(game.maze);
   assert.equal(game.maze.opened, false);
+});
+
+test('подсказка лабиринта с волшебными воротами не говорит, что они закрыты', () => {
+  game.field = 'normal';
+  applyFieldSpec({ cols: 20, rows: 20, obstacles: 8, movers: 1 });
+  game.rng = createRng(5);
+  game.owned = ['perk_magic_gates'];
+  game.tipsSeen = [];
+  startNewRun();
+  game.level = 4;
+  beginLevel();
+  assert.ok(game.maze && game.maze.opened);
+  assert.ok(game.tipsSeen.includes('maze_open'));
+  assert.ok(!game.tipsSeen.includes('maze'));
+  assert.match(coachTip.textContent, /уже открыты/);
+  assert.doesNotMatch(coachTip.textContent, /Съешь рыбку/);
+
+  game.tipsSeen = [];
+  game.owned = [];
+  beginLevel();
+  assert.ok(game.maze && !game.maze.opened);
+  assert.ok(game.tipsSeen.includes('maze'));
+  assert.match(coachTip.textContent, /Съешь рыбку/);
+});
+
+test('лакомый кусочек показывает подпись при появлении лакомства', () => {
+  freshRun(['perk_tasty']);
+  game.eaten = 1;
+  game.food = { x: 5, y: 2 };
+  game.specialFood = null;
+  game.goldenFish = null;
+  game.specialStreak = 0;
+  for (let i = 0; i < SPECIAL_TASTY_GUARANTEE && !game.specialFood; i++) maybeSpawnSpecialFood();
+  assert.ok(game.specialFood);
+  assert.equal(game.specialRemaining, tastyLifetime(['perk_tasty']));
+  assert.ok(game.floaters.some((f) => f.text === 'Лакомый кусочек!'));
+
+  freshRun([]);
+  game.eaten = 2;
+  game.food = { x: 5, y: 2 };
+  game.specialFood = null;
+  game.goldenFish = null;
+  game.specialStreak = 0;
+  for (let i = 0; i < 8 && !game.specialFood; i++) maybeSpawnSpecialFood();
+  assert.ok(game.specialFood);
+  assert.ok(!game.floaters.some((f) => f.text === 'Лакомый кусочек!'));
 });
 
 test('лакомство с бонусом открывает достижение «Лакомка»', () => {
