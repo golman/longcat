@@ -1,78 +1,6 @@
+import './test-helpers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-
-function makeEl() {
-  return {
-    width: 0,
-    height: 0,
-    classList: { add() {}, remove() {}, toggle() {} },
-    style: {},
-    hidden: false,
-    innerHTML: '',
-    textContent: '',
-    setAttribute() {},
-    removeAttribute() {},
-    addEventListener() {},
-    querySelector() {
-      return null;
-    },
-    contains() {
-      return false;
-    },
-    querySelectorAll() {
-      return [];
-    },
-    getContext() {
-      return { fillRect() {}, clearRect() {} };
-    },
-    getBoundingClientRect() {
-      return { left: 0, top: 0, width: 0, height: 0 };
-    },
-  };
-}
-
-globalThis.localStorage = {
-  getItem() {
-    return null;
-  },
-  setItem() {},
-  removeItem() {},
-};
-
-globalThis.document = {
-  body: {
-    classList: {
-      contains() {
-        return false;
-      },
-      add() {},
-      remove() {},
-      toggle() {},
-    },
-  },
-  getElementById() {
-    return makeEl();
-  },
-  querySelectorAll() {
-    return [];
-  },
-  addEventListener() {},
-  contains() {
-    return false;
-  },
-  hidden: false,
-};
-
-globalThis.window = {
-  devicePixelRatio: 1,
-  addEventListener() {},
-  removeEventListener() {},
-  matchMedia() {
-    return { matches: false, addEventListener() {} };
-  },
-};
-
-globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
@@ -105,14 +33,11 @@ function resetField() {
   game.maze = null;
   game.mazePassed = false;
   game.state = 'ready';
-  game.reduceMotion = false;
 }
 
 test('game-levels: currentGoal returns a goal with a type', () => {
   resetField();
-  const goal = currentGoal();
-  assert.ok(goal);
-  assert.equal(typeof goal.type, 'string');
+  assert.equal(typeof currentGoal().type, 'string');
 });
 
 test('game-levels: levelState returns the current counters', () => {
