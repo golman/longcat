@@ -248,7 +248,7 @@ export function tick() {
     if (game.boss) {
       game.bossEaten += 1;
       game.bossScore += points * scoreMult;
-      // Щит в подарок на 10-й рыбке боя: один шанс спастись.
+      // Щит в подарок на 7-й рыбке боя: один шанс спастись.
       if (game.bossEaten === BOSS_SHIELD_AT && !game.shield) {
         game.shield = true;
         game.floaters.push({
