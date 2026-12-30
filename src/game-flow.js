@@ -22,14 +22,13 @@ import {
   DIRS,
   FIELDS,
   GATE_KIND,
+  GHOST_TIME_MS,
   LEVEL_BONUS,
   MODES,
+  SECOND_WIND_AT,
   SLOW_TIME,
-  SPECIAL_CHANCE,
-  SPECIAL_GUARANTEE,
-  SPECIAL_LIFETIME,
-  SPECIAL_MIN_EATEN,
   SPECIAL_TYPES,
+  STEADY_START_MS,
 } from './config.js';
 import { applyFieldSpec, game } from './state.js';import { createRng } from './rng.js';import { hideBossBanner, showBossBanner, updateDailyUI, updateUI } from './ui.js';import {
   addRunToHistory,
@@ -71,6 +70,8 @@ import { applyFieldSpec, game } from './state.js';import { createRng } from './r
   removeMazeWalls,
   pickSpawnCell,
   shieldEscape,
+  tastyLifetime,
+  tastySpawnRules,
   spawnBoss,
   startBossRage,
   startBossWindup,
@@ -173,13 +174,14 @@ export function spawnSpecialFood() {
 export function maybeSpawnSpecialFood() {
   if (game.specialFood || game.goldenFish) return;
   game.specialStreak += 1;
-  if (game.eaten < SPECIAL_MIN_EATEN) return;
+  const { minEaten, chance, guarantee } = tastySpawnRules(game.owned);
+  if (game.eaten < minEaten) return;
   // A random chance each fish, with a guaranteed treat after a few tries.
-  if (game.specialStreak < SPECIAL_GUARANTEE && game.rng() >= SPECIAL_CHANCE) return;
+  if (game.specialStreak < guarantee && game.rng() >= chance) return;
   const spot = spawnSpecialFood();
   if (!spot) return;
   game.specialFood = spot;
-  game.specialRemaining = SPECIAL_LIFETIME;
+  game.specialRemaining = tastyLifetime(game.owned);
   game.specialStreak = 0;
   soundSpecialAppear();
   if (spot.kind === 'shield') showCoachTip('shield');
@@ -266,6 +268,7 @@ export function beginLevel() {
   game.maze = { gate: { ...layout.gate }, passage: { ...layout.passage }, opened: false };
   game.mazePassed = false;
   showCoachTip('maze');
+  if (game.owned.includes('perk_magic_gates')) openMazeGate();
 }
 
 export function bumpBest() {
@@ -470,6 +473,8 @@ export function resetRound() {
   game.fastStart = false;
   game.cleanLevel = false;
   game.shieldUsed = false;
+  game.ghostReady = false;
+  game.ghostLeft = 0;
   game.goldenCombo = comboAfterGoldenMiss();
   game.fishCombo = comboAfterFishMiss();
   game.runTime = 0;
@@ -765,6 +770,7 @@ export function startNewRun() {
   clearSavedRun();
   resetRound();
   if (game.owned.includes('start_shield')) game.shield = true;
+  if (game.owned.includes('perk_ghost')) game.ghostReady = true;
   hideOverlay();
   game.state = 'running';
   pauseBtn.hidden = false;
@@ -856,6 +862,8 @@ export function continueRun() {
   game.goldenEaten = saved.goldenEaten;
   game.specialEaten = saved.specialEaten;
   game.shield = Boolean(saved.shield);
+  game.ghostLeft = 0;
+  game.ghostReady = game.owned.includes('perk_ghost');
   game.bossTouched = Boolean(saved.bossTouched);
   game.bossEaten = Number.isFinite(saved.bossEaten) ? saved.bossEaten : 0;
   game.bossScore = Number.isFinite(saved.bossScore) ? saved.bossScore : 0;
@@ -1011,13 +1019,40 @@ export function endRun(reason) {
   showOverlay(game.state, 280, { isRecord });
 }
 
+/** Кот-невидимка: раз за забег включает призрака на пару секунд. */
+export function activateGhost() {
+  if (game.state !== 'running' || !game.owned.includes('perk_ghost')) return;
+  if (!game.ghostReady || game.ghostLeft > 0) return;
+  game.ghostReady = false;
+  game.ghostLeft = GHOST_TIME_MS;
+  const head = game.segments[0];
+  if (head) {
+    game.floaters.push({
+      x: (head.x + 0.5) * CELL,
+      y: (head.y + 0.5) * CELL - 34,
+      life: 0,
+      max: 1.2,
+      text: 'Призрак!',
+      big: false,
+    });
+  }
+  soundShield();
+  persistRun();
+}
+
 export function tick() {
   if (game.runTime >= 60000) unlock('survivor60');
   if (game.mode === 'relax' && game.runTime >= 30000) unlock('quiet');
   if (!game.food) game.food = spawnFood();
   const head = game.segments[0];
-  const nx = head.x + game.direction.x;
-  const ny = head.y + game.direction.y;
+  let nx = head.x + game.direction.x;
+  let ny = head.y + game.direction.y;
+  const ghosting = game.ghostLeft > 0;
+  if (ghosting) {
+    // Призрак проходит сквозь стены: появляется с другой стороны поля.
+    nx = (nx + game.cols) % game.cols;
+    ny = (ny + game.rows) % game.rows;
+  }
 
   const eats = eatsAt(nx, ny, {
     food: game.food,
@@ -1025,7 +1060,7 @@ export function tick() {
     specialFood: game.specialFood,
   });
 
-  const bossHit = Boolean(game.boss) && game.boss.segments.some((s) => nx === s.x && ny === s.y);
+  const bossHit = !ghosting && Boolean(game.boss) && game.boss.segments.some((s) => nx === s.x && ny === s.y);
   if (bossHit) game.bossTouched = true;
   // Минимальная дистанция до босса за бой (головы в клетках).
   if (game.boss) {
@@ -1034,17 +1069,19 @@ export function tick() {
       game.bossMinDistance = dist;
     }
   }
-  const reason = bossHit
-    ? 'obstacle'
-    : collisionReason({
-        segments: game.segments,
-        direction: game.direction,
-        cols: game.cols,
-        rows: game.rows,
-        obstacles: game.obstacles,
-        movers: game.movers,
-        grows: eats.any,
-      });
+  const reason = ghosting
+    ? null
+    : bossHit
+      ? 'obstacle'
+      : collisionReason({
+          segments: game.segments,
+          direction: game.direction,
+          cols: game.cols,
+          rows: game.rows,
+          obstacles: game.obstacles,
+          movers: game.movers,
+          grows: eats.any,
+        });
   if (reason) game.levelHits += 1;
   if (reason && game.shield) {
     const escape = shieldEscape({
@@ -1112,6 +1149,23 @@ export function tick() {
     game.eaten += 1;
     game.records.totalEaten = (Number(game.records.totalEaten) || 0) + 1;
     if (game.records.totalEaten >= 500) unlock('veteran');
+    if (
+      wasEaten < SECOND_WIND_AT &&
+      game.eaten >= SECOND_WIND_AT &&
+      game.owned.includes('perk_second_wind') &&
+      !game.shield
+    ) {
+      game.shield = true;
+      game.floaters.push({
+        x: (nx + 0.5) * CELL,
+        y: (ny + 0.5) * CELL + 16,
+        life: 0,
+        max: 1.4,
+        text: 'Второе дыхание: щит!',
+        big: false,
+      });
+      soundShield();
+    }
     if (game.boss) {
       game.bossEaten += 1;
       game.bossScore += points * scoreMult;
@@ -1162,7 +1216,10 @@ export function tick() {
       }
     }
     if (MODES[game.mode].speedUp) {
-      game.interval = intervalAfterEat({ interval: game.interval, eaten: game.eaten, speedUp: true });
+      const steadyLocked = game.owned.includes('perk_steady') && game.runTime < STEADY_START_MS;
+      if (!steadyLocked) {
+        game.interval = intervalAfterEat({ interval: game.interval, eaten: game.eaten, speedUp: true });
+      }
     }
     game.eatFlash = 1;
 

@@ -54,6 +54,8 @@ export const game = {
   fastStart: false,
   cleanLevel: false,
   shieldUsed: false,
+  ghostReady: false,
+  ghostLeft: 0,
   runTime: 0,
 
   // Уровни и лабиринт

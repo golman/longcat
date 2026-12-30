@@ -119,6 +119,7 @@ import {
   popup,
   popupContent,
   pauseBtn,
+  ghostBtn,
   settingsBtn,
   shopBtn,
   installBtn,
@@ -142,6 +143,7 @@ import { showOverlay } from './overlay-ui.js';import { setupCanvas } from './can
   endRun,
   tick,
   inputDir,
+  activateGhost,
   shareText
 } from './game-flow.js';
 import { checkShopAchievements, renderAchievements, updateAchievementsUI } from './achievements-ui.js';import { renderHelp } from './help-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';
@@ -647,6 +649,9 @@ function frame(now) {
     if (game.state === 'running' && game.slowRemaining > 0) {
       game.slowRemaining = Math.max(0, game.slowRemaining - dt * 1000);
     }
+    if (game.state === 'running' && game.ghostLeft > 0) {
+      game.ghostLeft = Math.max(0, game.ghostLeft - dt * 1000);
+    }
 
     // Роботы-пылесосы ездят по своим часам, пока забег идёт.
     for (let i = 0; i < game.movers.length; i++) {
@@ -787,6 +792,14 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
+  if (code === 'KeyG') {
+    if (game.state === 'running') {
+      event.preventDefault();
+      activateGhost();
+    }
+    return;
+  }
+
   if (code === 'KeyR') {
     if (game.state === 'paused' || game.state === 'over') {
       event.preventDefault();
@@ -802,6 +815,7 @@ window.addEventListener('keydown', (event) => {
 });
 
 pauseBtn.addEventListener('click', () => pauseGame());
+if (ghostBtn) ghostBtn.addEventListener('click', () => { activateGhost(); ghostBtn.blur(); });
 
 if (settingsBtn) {
   settingsBtn.addEventListener('click', (event) => {

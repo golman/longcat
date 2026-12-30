@@ -51,6 +51,7 @@ const bossHud = document.getElementById('bossHud');
 const bossHudTitle = document.getElementById('bossHudTitle');
 const bossHudStatus = document.getElementById('bossHudStatus');
 const bossHudText = document.getElementById('bossHudText');
+const ghostBtn = document.getElementById('ghostBtn');
 const bossBanner = document.getElementById('bossBanner');
 const bossBannerTitle = document.getElementById('bossBannerTitle');
 const bossBannerText = document.getElementById('bossBannerText');
@@ -222,6 +223,12 @@ export function updateUI() {
           : 'Ярость скоро';
       bossHudText.textContent = `Рыбок: ${eaten} / ${BOSS_WIN_AT} · Дистанция: ${Number.isFinite(dist) ? dist : '—'} кл · ${rageHint}`;
     }
+  }
+  if (ghostBtn) {
+    const showGhost = game.state === 'running' && game.owned.includes('perk_ghost') && (game.ghostReady || game.ghostLeft > 0);
+    ghostBtn.hidden = !showGhost;
+    ghostBtn.classList.toggle('is-active', game.ghostLeft > 0);
+    ghostBtn.disabled = game.ghostLeft > 0 || !game.ghostReady;
   }
   updateDailyUI();
   updateLevelUI();

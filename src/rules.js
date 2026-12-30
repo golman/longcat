@@ -5,7 +5,7 @@
 
 
 /* ---------- Монеты и золотая приманка ---------- */
-export { coinsForRun, bossWinBonus, bossNoHitBonus, bossTimeBonus, bossRewards, bossRewardParts, bossRecordBonus, bossEffortBonus, bossMedalLevel, isMedalUpgrade, hasGoldenLure, goldenLifetime, goldenSpawnRules } from './rules/coins.js';
+export { coinsForRun, bossWinBonus, bossNoHitBonus, bossTimeBonus, bossRewards, bossRewardParts, bossRecordBonus, bossEffortBonus, bossMedalLevel, isMedalUpgrade, hasGoldenLure, goldenLifetime, goldenSpawnRules, hasTasty, tastyLifetime, tastySpawnRules } from './rules/coins.js';
 
 /* ---------- Столкновения ---------- */
 export { eatsAt, collisionReason } from './rules/collisions.js';

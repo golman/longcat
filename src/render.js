@@ -2433,7 +2433,8 @@ function drawCat(alpha, t) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.save();
-  if (who.ghost) ctx.globalAlpha = 0.82;
+  if (game.ghostLeft > 0) ctx.globalAlpha = 0.55;
+  else if (who.ghost) ctx.globalAlpha = 0.82;
 
   // Soft shadow under the cat.
   ctx.save();

@@ -5,6 +5,7 @@ export const overlayContent = document.getElementById('overlayContent');
 export const popup = document.getElementById('popup');
 export const popupContent = document.getElementById('popupContent');
 export const pauseBtn = document.getElementById('pauseBtn');
+export const ghostBtn = document.getElementById('ghostBtn');
 export const settingsBtn = document.getElementById('settingsBtn');
 export const shopBtn = document.getElementById('shopBtn');
 export const installBtn = document.getElementById('installBtn');

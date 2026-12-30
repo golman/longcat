@@ -40,6 +40,14 @@ export const MOVER_SPAWN_GAP = 8;
 export const MOVER_STEP_MS = 620;
 // Шанс самопроизвольно повернуть на свободном перекрёстке.
 export const MOVER_TURN_CHANCE = 0.35;
+// Бонусы магазина: спокойный старт, второе дыхание, лакомый кусочек, призрак.
+export const STEADY_START_MS = 10000;
+export const SECOND_WIND_AT = 20;
+export const SPECIAL_TASTY_MIN_EATEN = 1;
+export const SPECIAL_TASTY_CHANCE = 0.5;
+export const SPECIAL_TASTY_GUARANTEE = 3;
+export const SPECIAL_TASTY_LIFETIME_MULT = 1.4;
+export const GHOST_TIME_MS = 2500;
 // Бонус за пройденный уровень.
 export const LEVEL_BONUS = 25;
 // Монеты за забег: небольшая награда за участие и монета за каждое очко.
@@ -475,4 +483,9 @@ export const SHOP_ITEMS = [
   { id: 'start_shield', name: 'Щит на старте', desc: 'Каждый новый забег начинается со щитом.', cost: 3200, perk: true },
   { id: 'golden_lure', name: 'Золотая приманка', desc: 'Золотая рыбка появляется чаще, живёт дольше и светится кольцом приманки.', cost: 4200, perk: true },
   { id: 'double_points', name: 'Двойной счёт', desc: 'За каждую рыбку и лакомство начисляется вдвое больше очков.', cost: 3600, perk: true },
+  { id: 'perk_steady', name: 'Спокойный старт', desc: 'Первые 10 секунд забега скорость не растёт.', cost: 2800, perk: true },
+  { id: 'perk_second_wind', name: 'Второе дыхание', desc: 'После 20 съеденных рыбок за забег появляется щит.', cost: 3000, perk: true },
+  { id: 'perk_magic_gates', name: 'Волшебные ворота', desc: 'Ворота лабиринта открыты сразу.', cost: 2500, perk: true },
+  { id: 'perk_tasty', name: 'Лакомый кусочек', desc: 'Лакомства появляются чаще и держатся дольше.', cost: 3400, perk: true },
+  { id: 'perk_ghost', name: 'Кот-невидимка', desc: 'Раз за забег стань призраком: 2,5 секунды проходи сквозь вещи и стены. Кнопка или клавиша G.', cost: 4200, perk: true },
 ];
