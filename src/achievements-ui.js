@@ -43,6 +43,10 @@ export function achievementState() {
     bossBests: game.bossBests,
     totalEaten: game.records.totalEaten,
     totalRuns: game.records.totalRuns,
+    ghostUsed: game.ghostUsed,
+    secondWindUsed: game.secondWindUsed,
+    magicGateUsed: game.magicGateUsed,
+    tastyUsed: game.tastyUsed,
   };
 }
 

@@ -56,6 +56,10 @@ export const game = {
   shieldUsed: false,
   ghostReady: false,
   ghostLeft: 0,
+  ghostUsed: false,
+  secondWindUsed: false,
+  magicGateUsed: false,
+  tastyUsed: false,
   runTime: 0,
 
   // Уровни и лабиринт

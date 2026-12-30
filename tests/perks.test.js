@@ -109,6 +109,9 @@ test('спокойный старт держит скорость первые 1
   freshRun(['perk_steady']);
   tick();
   assert.equal(game.interval, BASE_INTERVAL);
+  game.runTime = 10000;
+  tick();
+  assert.ok(game.achState.unlocked.includes('perksteady'));
 
   freshRun([]);
   tick();
@@ -121,6 +124,7 @@ test('второе дыхание даёт щит на 20-й рыбке', () => 
   tick();
   assert.equal(game.eaten, 20);
   assert.equal(game.shield, true);
+  assert.ok(game.achState.unlocked.includes('perkwind'));
 });
 
 test('волшебные ворота открываются сразу при постройке лабиринта', () => {
@@ -140,6 +144,15 @@ test('волшебные ворота открываются сразу при �
   assert.equal(game.maze.opened, false);
 });
 
+test('лакомство с бонусом открывает достижение «Лакомка»', () => {
+  freshRun(['perk_tasty']);
+  game.specialFood = { x: 5, y: 7, kind: 'milk' };
+  game.food = { x: 5, y: 2 };
+  tick();
+  assert.equal(game.specialEaten, 1);
+  assert.ok(game.achState.unlocked.includes('perktasty'));
+});
+
 test('кот-невидимка проходит сквозь стену с другой стороны поля', () => {
   freshRun(['perk_ghost']);
   game.segments = [
@@ -153,6 +166,7 @@ test('кот-невидимка проходит сквозь стену с др
   activateGhost();
   assert.equal(game.ghostReady, false);
   assert.ok(game.ghostLeft > 0);
+  assert.ok(game.achState.unlocked.includes('perkghost'));
   tick();
   assert.equal(game.state, 'running');
   assert.equal(game.segments[0].x, 0);

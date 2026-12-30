@@ -113,6 +113,21 @@ export function achievementProgress(id, state = {}) {
     }
     case 'marathon':
       return { current: Math.min(20, n(state.totalRuns)), target: 20 };
+    case 'perkghost':
+      return { current: state.ghostUsed ? 1 : 0, target: 1 };
+    case 'perkwind':
+      return { current: state.secondWindUsed ? 1 : 0, target: 1 };
+    case 'perkgates':
+      return { current: state.magicGateUsed ? 1 : 0, target: 1 };
+    case 'perktasty':
+      return { current: state.tastyUsed ? 1 : 0, target: 1 };
+    case 'perksteady':
+      return {
+        current: (state.owned || []).includes('perk_steady')
+          ? Math.min(10, Math.floor(n(state.runTime) / 1000))
+          : 0,
+        target: 10,
+      };
     default:
       return { current: 0, target: 1 };
   }

@@ -35,6 +35,10 @@ test('у каждого достижения есть разумный прог�
       shieldUsed: true,
       totalEaten: 500,
       totalRuns: 20,
+      ghostUsed: true,
+      secondWindUsed: true,
+      magicGateUsed: true,
+      tastyUsed: true,
     });
     assert.ok(full.current <= full.target, `${a.id}: прогресс не больше цели`);
     assert.equal(full.current, full.target, `${a.id}: при полных данных прогресс достигает цели`);
@@ -131,6 +135,16 @@ test('новые достижения боссов и серии считают 
     target: 5,
   });
   assert.deepEqual(achievementProgress('streak14', { streak: 10 }), { current: 10, target: 14 });
+});
+
+test('достижения за бонусы магазина считают использование', () => {
+  assert.deepEqual(achievementProgress('perkghost', { ghostUsed: true }), { current: 1, target: 1 });
+  assert.deepEqual(achievementProgress('perkwind', { secondWindUsed: true }), { current: 1, target: 1 });
+  assert.deepEqual(achievementProgress('perkgates', { magicGateUsed: true }), { current: 1, target: 1 });
+  assert.deepEqual(achievementProgress('perktasty', { tastyUsed: true }), { current: 1, target: 1 });
+  assert.deepEqual(achievementProgress('perksteady', { owned: [], runTime: 10000 }), { current: 0, target: 10 });
+  assert.deepEqual(achievementProgress('perksteady', { owned: ['perk_steady'], runTime: 6000 }), { current: 6, target: 10 });
+  assert.deepEqual(achievementProgress('perksteady', { owned: ['perk_steady'], runTime: 15000 }), { current: 10, target: 10 });
 });
 
 test('флаги забега открывают достижения сразу', () => {

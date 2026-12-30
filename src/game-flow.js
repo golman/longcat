@@ -475,6 +475,10 @@ export function resetRound() {
   game.shieldUsed = false;
   game.ghostReady = false;
   game.ghostLeft = 0;
+  game.ghostUsed = false;
+  game.secondWindUsed = false;
+  game.magicGateUsed = false;
+  game.tastyUsed = false;
   game.goldenCombo = comboAfterGoldenMiss();
   game.fishCombo = comboAfterFishMiss();
   game.runTime = 0;
@@ -1025,6 +1029,8 @@ export function activateGhost() {
   if (!game.ghostReady || game.ghostLeft > 0) return;
   game.ghostReady = false;
   game.ghostLeft = GHOST_TIME_MS;
+  game.ghostUsed = true;
+  unlock('perkghost');
   const head = game.segments[0];
   if (head) {
     game.floaters.push({
@@ -1043,6 +1049,7 @@ export function activateGhost() {
 export function tick() {
   if (game.runTime >= 60000) unlock('survivor60');
   if (game.mode === 'relax' && game.runTime >= 30000) unlock('quiet');
+  if (game.owned.includes('perk_steady') && game.runTime >= STEADY_START_MS) unlock('perksteady');
   if (!game.food) game.food = spawnFood();
   const head = game.segments[0];
   let nx = head.x + game.direction.x;
@@ -1130,6 +1137,10 @@ export function tick() {
   game.segments.unshift({ x: nx, y: ny });
   if (!game.mazePassed && passedGate(game.maze, game.segments[0])) {
     game.mazePassed = true;
+    if (game.owned.includes('perk_magic_gates')) {
+      game.magicGateUsed = true;
+      unlock('perkgates');
+    }
     unlock('maze');
     spawnBurst(nx, ny, false);
   }
@@ -1156,6 +1167,8 @@ export function tick() {
       !game.shield
     ) {
       game.shield = true;
+      game.secondWindUsed = true;
+      unlock('perkwind');
       game.floaters.push({
         x: (nx + 0.5) * CELL,
         y: (ny + 0.5) * CELL + 16,
@@ -1251,6 +1264,10 @@ export function tick() {
       game.specialRemaining = 0;
       game.specialStreak = 0;
       game.specialEaten += 1;
+      if (game.owned.includes('perk_tasty')) {
+        game.tastyUsed = true;
+        unlock('perktasty');
+      }
       if (!game.boss) game.levelSpecial += 1;
       if (!game.achState.tasted.includes(specialKind)) {
         game.achState.tasted.push(specialKind);
