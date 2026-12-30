@@ -2,7 +2,7 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_VOICES, BOSS_WIN_AT, FIELDS, MODES, SHOP_ITEMS } from './config.js';
+import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_VOICES, BOSS_WIN_AT, FIELDS, MODES, SEASONS, SHOP_ITEMS } from './config.js';
 import { bossRewardParts } from './rules.js';
 import { getSummary } from './telemetry.js';
 import {
@@ -204,7 +204,7 @@ function shopHTML(g) {
   return `
     <div class="overlay-kicker">Магазин</div>
     <h2 class="overlay-title" id="popupTitle">Магазин</h2>
-    <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.</p>
+    <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота.${SEASONS[g.season] ? ` Тема поля сейчас: ${escapeHtml(SEASONS[g.season].name)}.` : ''}</p>
     <div class="shop-tabs" role="tablist">${tabButtons}</div>
     <div class="shop-list">${activeTab.html}</div>
     <button class="btn btn--ghost" type="button" data-action="close-popup">Закрыть</button>

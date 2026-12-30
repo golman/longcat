@@ -352,6 +352,14 @@ export const KEY_DIRS = {
 
 export const SPEED_WORDS = ['спокойная', 'бодрая', 'шустрая', 'кошачья', 'ураганная'];
 
+// Сезонные темы поля: выбираются по текущей дате.
+export const SEASONS = {
+  winter: { name: 'Зима', board: '#143246', light: 'rgba(214, 240, 255, 0.055)', mark: 'rgba(220, 245, 255, 0.08)' },
+  spring: { name: 'Весна', board: '#1c4433', light: 'rgba(214, 255, 225, 0.05)', mark: 'rgba(210, 255, 220, 0.075)' },
+  summer: { name: 'Лето', board: '#123f45', light: 'rgba(255, 250, 225, 0.045)', mark: 'rgba(255, 250, 220, 0.07)' },
+  autumn: { name: 'Осень', board: '#3a2a24', light: 'rgba(255, 232, 205, 0.05)', mark: 'rgba(255, 226, 190, 0.075)' },
+};
+
 export const SHOP_ITEMS = [
   { id: 'cat_bow', name: 'Кот с бантом', desc: 'Кот с бантиком.', cost: 900, character: true },
   { id: 'dog', name: 'Такса', desc: 'Длинная такса с висячими ушами.', cost: 1200, character: true },
@@ -360,6 +368,10 @@ export const SHOP_ITEMS = [
   { id: 'trail_gold', name: 'Золотой след', desc: 'Хвост оставляет золотые искорки.', cost: 600, preview: 'gold' },
   { id: 'hat_crown', name: 'Корона', desc: 'Кот носит корону.', cost: 1400, preview: 'crown' },
   { id: 'theme_neon', name: 'Неон', desc: 'Яркая неоновая раскраска.', cost: 2400, preview: 'neon' },
+  { id: 'trail_leaves', name: 'Осенние листья', desc: 'Осенний след: тёплые искорки за хвостом.', cost: 900, preview: 'autumn', season: 'autumn' },
+  { id: 'hat_santa', name: 'Колпак Деда Мороза', desc: 'Зимний колпак с помпоном.', cost: 1500, preview: 'santa', season: 'winter' },
+  { id: 'hat_flower', name: 'Весенний цветок', desc: 'Цветок на ухе.', cost: 1200, preview: 'flower', season: 'spring' },
+  { id: 'trail_sun', name: 'Солнечный след', desc: 'Летний след: солнечные искорки за хвостом.', cost: 900, preview: 'sun', season: 'summer' },
   { id: 'start_shield', name: 'Щит на старте', desc: 'Каждый новый забег начинается со щитом.', cost: 3200, perk: true },
   { id: 'golden_lure', name: 'Золотая приманка', desc: 'Золотая рыбка появляется чаще, живёт дольше и светится кольцом приманки.', cost: 4200, perk: true },
   { id: 'double_points', name: 'Двойной счёт', desc: 'За каждую рыбку и лакомство начисляется вдвое больше очков.', cost: 3600, perk: true },

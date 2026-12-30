@@ -4,6 +4,7 @@
 
 import { BOSS_NIGHT_VISION_CELLS, BOSS_TRAITS, CELL, COLORS, GATE_KIND, SPECIAL_LIFETIME, TAU } from './config.js';
 import {
+  boardPalette,
   bossNightVision,
   characterColors,
   goldenLifetime,
@@ -121,10 +122,11 @@ function drawPawMark(cx, cy, s, rot) {
 function drawBoard() {
   const neon = game.activeCosmetic === 'theme_neon';
   const dark = document.body.classList.contains('theme-dark');
-  ctx.fillStyle = neon ? '#14002b' : (dark ? '#0f241f' : COLORS.board);
+  const palette = boardPalette(game.season, { neon, dark });
+  ctx.fillStyle = palette.board;
   ctx.fillRect(0, 0, game.size, game.size);
 
-  ctx.fillStyle = neon ? 'rgba(0, 255, 255, 0.08)' : (dark ? 'rgba(255, 248, 232, 0.025)' : COLORS.boardLight);
+  ctx.fillStyle = palette.light;
   for (let y = 0; y < game.rows; y++) {
     for (let x = 0; x < game.cols; x++) {
       if ((x + y) % 2 === 0) {
@@ -133,7 +135,7 @@ function drawBoard() {
     }
   }
 
-  ctx.fillStyle = neon ? 'rgba(255, 43, 214, 0.12)' : 'rgba(255, 248, 232, 0.05)';
+  ctx.fillStyle = palette.mark;
   for (const [fx, fy, rot] of PAW_SPOTS) {
     drawPawMark((fx * game.cols + 0.5) * CELL, (fy * game.rows + 0.5) * CELL, CELL * 0.3, rot);
   }
@@ -152,11 +154,11 @@ function drawBoard() {
   ctx.fillRect(0, 0, game.size, game.size);
 }
 
-function drawSparkle(x, y, radius, alpha, rotation) {
+function drawSparkle(x, y, radius, alpha, rotation, color = '255, 246, 201') {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rotation);
-  ctx.fillStyle = `rgba(255, 246, 201, ${alpha})`;
+  ctx.fillStyle = `rgba(${color}, ${alpha})`;
   ctx.beginPath();
   for (let i = 0; i < 8; i++) {
     const r = i % 2 === 0 ? radius : radius * 0.34;
@@ -1481,6 +1483,12 @@ function buildCatPath(alpha) {
   return pts;
 }
 
+const TRAIL_STYLES = {
+  trail_gold: { stroke: '#f4b63f', tip: '#ffe08a', glow: '#f4b63f', sparkle: '255, 246, 201' },
+  trail_leaves: { stroke: '#c96a2e', tip: '#ffb877', glow: '#e08a3c', sparkle: '255, 205, 150' },
+  trail_sun: { stroke: '#ffcf4d', tip: '#fff0a8', glow: '#ffb63f', sparkle: '255, 236, 170' },
+};
+
 function drawTail(pts, t, who) {
   const tip = pts[pts.length - 1];
   let index = pts.length - 2;
@@ -1515,29 +1523,29 @@ function drawTail(pts, t, who) {
     ctx.stroke();
   };
 
-  const gold = game.activeCosmetic === 'trail_gold';
-  if (gold) {
+  const trail = TRAIL_STYLES[game.activeCosmetic] || null;
+  if (trail) {
     ctx.save();
-    ctx.shadowColor = '#f4b63f';
+    ctx.shadowColor = trail.glow;
     ctx.shadowBlur = 12;
     strokeTail(COLORS.ink, 11.5);
     ctx.restore();
   } else {
     strokeTail(COLORS.ink, 11.5);
   }
-  strokeTail(gold ? '#f4b63f' : who.body, 7.5);
+  strokeTail(trail ? trail.stroke : who.body, 7.5);
 
   ctx.beginPath();
   ctx.arc(end.x, end.y, 2.6, 0, TAU);
-  ctx.fillStyle = gold ? '#ffe08a' : who.tailTip;
+  ctx.fillStyle = trail ? trail.tip : who.tailTip;
   ctx.fill();
 
-  if (gold) {
+  if (trail) {
     for (let i = 0; i < 4; i++) {
       const k = (t * 0.9 + i / 4) % 1;
       const sx = start.x + (end.x - start.x) * k;
       const sy = start.y + (end.y - start.y) * k;
-      drawSparkle(sx, sy, 3.4 + k * 2.2, 0.9 * (1 - k), t + i);
+      drawSparkle(sx, sy, 3.4 + k * 2.2, 0.9 * (1 - k), t + i, trail.sparkle);
     }
   }
 }
@@ -1901,6 +1909,66 @@ function drawCrown(r) {
   ctx.restore();
 }
 
+function drawSantaHat(r) {
+  ctx.save();
+  ctx.translate(-0.38 * r, 0);
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2;
+  // Красный колпак.
+  ctx.beginPath();
+  ctx.moveTo(-0.04 * r, -0.34 * r);
+  ctx.quadraticCurveTo(-0.34 * r, -0.42 * r, -0.52 * r, -0.08 * r);
+  ctx.lineTo(-0.52 * r, 0.08 * r);
+  ctx.quadraticCurveTo(-0.34 * r, 0.42 * r, -0.04 * r, 0.34 * r);
+  ctx.closePath();
+  ctx.fillStyle = '#e9553c';
+  ctx.fill();
+  ctx.stroke();
+  // Белая опушка.
+  ctx.beginPath();
+  ctx.ellipse(-0.04 * r, 0, 0.1 * r, 0.36 * r, 0, 0, TAU);
+  ctx.fillStyle = '#fffaf0';
+  ctx.fill();
+  ctx.stroke();
+  // Помпон.
+  ctx.beginPath();
+  ctx.arc(-0.57 * r, 0, 0.12 * r, 0, TAU);
+  ctx.fillStyle = '#fffaf0';
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawFlower(r) {
+  ctx.save();
+  ctx.translate(-0.4 * r, -0.05 * r);
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 5; i++) {
+    const angle = (i / 5) * TAU;
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(angle) * 0.16 * r, Math.sin(angle) * 0.16 * r, 0.12 * r, 0.09 * r, angle, 0, TAU);
+    ctx.fillStyle = '#f3b2ad';
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.11 * r, 0, TAU);
+  ctx.fillStyle = '#f4b63f';
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Головной убор по активной косметике. */
+function drawHat(r) {
+  const id = game.activeCosmetic;
+  if (id === 'hat_crown') drawCrown(r);
+  else if (id === 'hat_santa') drawSantaHat(r);
+  else if (id === 'hat_flower') drawFlower(r);
+}
+
 function drawHead(p, dir, t, who, popScale) {
   const r = CELL * 0.5;
   const angle = Math.atan2(dir.y, dir.x);
@@ -1970,7 +2038,7 @@ function drawHead(p, dir, t, who, popScale) {
 
     drawCuteNose(r, 0.86, 0.2, 0.125, who.nose);
     drawCatMouth(r, 0.66);
-    if (game.activeCosmetic === 'hat_crown') drawCrown(r);
+    drawHat(r);
 
     ctx.restore();
     return;
@@ -2007,7 +2075,7 @@ function drawHead(p, dir, t, who, popScale) {
 
     drawCuteNose(r, 0.86, 0.19, 0.12, who.nose);
     drawCatMouth(r, 0.67);
-    if (game.activeCosmetic === 'hat_crown') drawCrown(r);
+    drawHat(r);
 
     ctx.restore();
     return;
@@ -2043,7 +2111,7 @@ function drawHead(p, dir, t, who, popScale) {
   for (const side of [-1, 1]) drawPandaWhiteEye(0.22 * r + look, side * 0.35 * r, r);
   drawCuteNose(r, 0.86, 0.19, 0.12, who.nose);
   drawCatMouth(r, 0.67);
-  if (game.activeCosmetic === 'hat_crown') drawCrown(r);
+  drawHat(r);
 
   ctx.restore();
 }

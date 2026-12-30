@@ -28,6 +28,7 @@ import { applyFieldSpec, game } from './state.js';import { createRng } from './r
   nextStreak,
   pickDailyTask,
   sanitizeSavedRun,
+  seasonOf,
   stepInterval,
   stepMover,
   stepBoss,
@@ -569,6 +570,13 @@ function updateLessFlash() {
   if (game.lessFlash) game.particles = [];
 }
 
+const SEASON_CLASSES = ['season-winter', 'season-spring', 'season-summer', 'season-autumn'];
+
+function applySeason(season) {
+  document.body.classList.remove(...SEASON_CLASSES);
+  if (season) document.body.classList.add(`season-${season}`);
+}
+
 const colorSchemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
 function applyTheme() {
@@ -1058,6 +1066,8 @@ loadTelemetry();
 if (!game.savedRun) clearSavedRun();
 
 const today = todayKey();
+game.season = seasonOf(today);
+applySeason(game.season);
 game.dailyTask = pickDailyTask(today);
 game.dailyDone = loadDailyDone(today);
 game.streak = loadStreak();

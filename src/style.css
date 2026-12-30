@@ -2126,6 +2126,10 @@ body.control-buttons .touch-hint {
 .shop-preview--gold { background: #f4b63f; }
 .shop-preview--crown { background: #ffd45e; }
 .shop-preview--neon { background: #5cffb0; }
+.shop-preview--autumn { background: #d97a3a; }
+.shop-preview--santa { background: #e9553c; }
+.shop-preview--flower { background: #f3b2ad; }
+.shop-preview--sun { background: #ffd45e; }
 .shop-preview--perk {
   width: auto;
   height: auto;
@@ -2379,3 +2383,10 @@ body.theme-dark .shop-tab.is-active {
 body.theme-dark .mode-btn.is-active {
   color: var(--paper);
 }
+
+/* ---------- Seasonal accent ---------- */
+body.season-winter { --season-accent: #4a9fd1; }
+body.season-spring { --season-accent: #4fae72; }
+body.season-summer { --season-accent: #d9a327; }
+body.season-autumn { --season-accent: #c9702f; }
+.eyebrow-dot { background: var(--season-accent, var(--tomato)); }

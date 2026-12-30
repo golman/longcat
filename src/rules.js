@@ -34,6 +34,9 @@ export { intervalAfterEat, stepInterval, speedLevel } from './rules/speed.js';
 /* ---------- Задача дня ---------- */
 export { dailyRunSeed, pickDailyTask, dailyValueFor, isDailyComplete } from './rules/daily.js';
 
+/* ---------- Сезонная тема ---------- */
+export { seasonOf, boardPalette } from './rules/season.js';
+
 /* ---------- Серия дней ---------- */
 export { previousDayKey, nextStreak, currentStreak, daysWord, claimStreakRewards, nextStreakReward } from './rules/streak.js';
 

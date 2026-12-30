@@ -22,6 +22,7 @@ export const game = {
   lessFlash: false,
   lessFlashPref: false,
   themeMode: 'auto',
+  season: 'spring',
   bossDifficulty: 'normal',
   bossDailyPref: false,
 
