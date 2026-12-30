@@ -850,15 +850,15 @@ function drawNightVeil() {
   ctx.restore();
 }
 
-// Ярость босса: красная пульсирующая рамка по краю поля — её видно сразу,
-// даже если смотреть на кота, а не на босса.
+// Ярость босса: слабая красная рамка по краю поля — она только намекает
+// на ярость и не мешает смотреть на кота и босса.
 function drawRageFrame(t) {
   const calm = game.lessFlash || game.reduceMotion;
-  const pulse = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 14);
+  const pulse = calm ? 0 : 0.5 + 0.5 * Math.sin(t * 14);
   const size = game.size;
-  const width = 8 + pulse * 6;
+  const width = 3 + pulse * 2;
   ctx.save();
-  ctx.strokeStyle = `rgba(255, 72, 48, ${0.45 + pulse * 0.4})`;
+  ctx.strokeStyle = `rgba(255, 72, 48, ${0.1 + pulse * 0.12})`;
   ctx.lineWidth = width;
   ctx.strokeRect(width / 2, width / 2, size - width, size - width);
   ctx.restore();

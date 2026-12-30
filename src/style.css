@@ -2355,10 +2355,17 @@ body.theme-dark .overlay-card,
 body.theme-dark .overlay-actions {
   color: var(--ink);
 }
-body.theme-dark .info-tab.is-active {
-  background: var(--paper);
+body.theme-dark .info-tab {
+  color: rgba(var(--ink-rgb), 0.75);
+}
+body.theme-dark .info-tab:hover {
+  border-color: var(--ink);
   color: var(--ink);
-  border-color: var(--paper);
+}
+body.theme-dark .info-tab.is-active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 body.theme-dark .daily.is-done .daily-status {
   background: var(--green);
@@ -2372,13 +2379,10 @@ body.theme-dark .popup {
   color: var(--ink);
   border-color: rgba(255, 250, 240, 0.2);
 }
-body.theme-dark .shop-tab {
-  color: var(--paper);
-}
 body.theme-dark .shop-tab.is-active {
-  background: var(--paper);
-  color: var(--ink);
-  border-color: var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 body.theme-dark .mode-btn.is-active {
   color: var(--paper);
