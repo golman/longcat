@@ -284,12 +284,14 @@ export function loadRecords() {
       return {
         longest: Math.max(4, Math.floor(Number(saved.longest) || 0)),
         mostEaten: Math.max(0, Math.floor(Number(saved.mostEaten) || 0)),
+        totalEaten: Math.max(0, Math.floor(Number(saved.totalEaten) || 0)),
+        totalRuns: Math.max(0, Math.floor(Number(saved.totalRuns) || 0)),
       };
     }
   } catch {
     /* ignore */
   }
-  return { longest: 4, mostEaten: 0 };
+  return { longest: 4, mostEaten: 0, totalEaten: 0, totalRuns: 0 };
 }
 
 export function saveRecords(records) {

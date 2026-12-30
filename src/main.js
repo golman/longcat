@@ -144,7 +144,7 @@ import { showOverlay } from './overlay-ui.js';import { setupCanvas } from './can
   inputDir,
   shareText
 } from './game-flow.js';
-import { renderAchievements, updateAchievementsUI } from './achievements-ui.js';import { renderHelp } from './help-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';
+import { checkShopAchievements, renderAchievements, updateAchievementsUI } from './achievements-ui.js';import { renderHelp } from './help-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';
 initRender(canvas);
 
 /* ---------- Canvas setup ---------- */
@@ -314,6 +314,7 @@ async function handleClick(event) {
         saveActiveCosmetic(id);
       }
       recordEvent('purchase', { id });
+      checkShopAchievements();
       openPopup('shop');
     }
     buyButton.blur();
@@ -1100,6 +1101,7 @@ loadLang();
 applyLangUI();
 applyControlUI();
 renderAchievements();
+checkShopAchievements();
 renderHistory();
 renderLeaderboard();
 renderHelp();

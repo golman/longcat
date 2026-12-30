@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, CELL } from './config.js';
+import { ACHIEVEMENTS, CELL, SHOP_ITEMS } from './config.js';
 import { game } from './state.js';
 import { escapeHtml } from './escape.js';
 import { currentStreak } from './rules.js';
@@ -34,6 +34,15 @@ export function achievementState() {
     bestAtStart: game.bestAtStart,
     fishCombo: game.fishCombo,
     goldenCombo: game.goldenCombo,
+    coins: game.coins,
+    owned: game.owned,
+    fastStart: game.fastStart,
+    goldenRush: (game.goldenTimes || []).length,
+    cleanLevel: game.cleanLevel,
+    shieldUsed: game.shieldUsed,
+    bossBests: game.bossBests,
+    totalEaten: game.records.totalEaten,
+    totalRuns: game.records.totalRuns,
   };
 }
 
@@ -54,6 +63,17 @@ export function updateAchievementsUI() {
     }
   });
   achCount.textContent = `${game.achState.unlocked.length} / ${ACHIEVEMENTS.length}`;
+}
+
+/** Открывает достижения за монеты, покупки и коллекцию персонажей. */
+export function checkShopAchievements() {
+  if (game.coins >= 1000) unlock('coins1000');
+  if (game.coins >= 5000) unlock('coins5000');
+  const shopIds = SHOP_ITEMS.map((item) => item.id);
+  const bought = game.owned.filter((id) => shopIds.includes(id));
+  if (bought.length >= 3) unlock('modnik');
+  const chars = SHOP_ITEMS.filter((item) => item.character);
+  if (chars.length > 0 && chars.every((item) => game.owned.includes(item.id))) unlock('collector');
 }
 
 export function unlock(id) {

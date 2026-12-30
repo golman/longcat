@@ -1,4 +1,4 @@
-import { BOSS_MEDALS, BOSS_WIN_AT, SPECIAL_TYPES } from '../config.js';
+import { BOSS_KINDS, BOSS_MEDALS, BOSS_WIN_AT, SHOP_ITEMS, SPECIAL_TYPES } from '../config.js';
 
 /* ---------- Прогресс достижений ---------- */
 
@@ -66,6 +66,53 @@ export function achievementProgress(id, state = {}) {
       const medals = Object.values(state.bossMedals || {});
       return { current: medals.includes('gold') ? 1 : 0, target: 1 };
     }
+    case 'coins1000':
+      return { current: Math.min(1000, n(state.coins)), target: 1000 };
+    case 'coins5000':
+      return { current: Math.min(5000, n(state.coins)), target: 5000 };
+    case 'modnik':
+      return { current: Math.min(3, (state.owned || []).length), target: 3 };
+    case 'collector': {
+      const chars = SHOP_ITEMS.filter((item) => item.character);
+      const owned = state.owned || [];
+      const got = chars.filter((item) => owned.includes(item.id)).length;
+      return { current: Math.min(chars.length, got), target: Math.max(1, chars.length) };
+    }
+    case 'faststart':
+      return { current: state.fastStart ? 1 : 0, target: 1 };
+    case 'quiet':
+      return {
+        current: state.mode === 'relax' ? Math.min(30, Math.floor(n(state.runTime) / 1000)) : 0,
+        target: 30,
+      };
+    case 'goldrush':
+      return { current: Math.min(3, n(state.goldenRush)), target: 3 };
+    case 'cleanlevel':
+      return { current: state.cleanLevel ? 1 : 0, target: 1 };
+    case 'shieldmaster':
+      return { current: state.shieldUsed ? 1 : 0, target: 1 };
+    case 'bossking':
+      return { current: Number((state.bossBests || {}).bossking) > 0 ? 1 : 0, target: 1 };
+    case 'allbosses': {
+      const medals = state.bossMedals || {};
+      const bests = state.bossBests || {};
+      const got = BOSS_KINDS.filter((kind) =>
+        kind.final ? Number(bests.bossking) > 0 : Boolean(medals[kind.id]),
+      ).length;
+      return { current: Math.min(BOSS_KINDS.length, got), target: BOSS_KINDS.length };
+    }
+    case 'streak14':
+      return { current: Math.min(14, n(state.streak)), target: 14 };
+    case 'veteran':
+      return { current: Math.min(500, n(state.totalEaten)), target: 500 };
+    case 'fullset': {
+      const kinds = Object.keys(BOSS_MEDALS);
+      const medals = state.bossMedals || {};
+      const gold = kinds.filter((kind) => medals[kind] === 'gold').length;
+      return { current: Math.min(kinds.length, gold), target: kinds.length };
+    }
+    case 'marathon':
+      return { current: Math.min(20, n(state.totalRuns)), target: 20 };
     default:
       return { current: 0, target: 1 };
   }

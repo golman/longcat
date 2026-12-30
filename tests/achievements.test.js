@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ACHIEVEMENTS, SPECIAL_TYPES } from '../src/config.js';
+import { ACHIEVEMENTS, SHOP_ITEMS, SPECIAL_TYPES } from '../src/config.js';
 import { achievementProgress } from '../src/rules.js';
 
 test('у каждого достижения есть разумный прогресс', () => {
@@ -18,14 +18,23 @@ test('у каждого достижения есть разумный прог�
       level: 5,
       runTime: 60000,
       mazePassed: true,
-      bossMedals: { gray: 'gold', king: 'silver', bully: 'silver', night: 'silver' },
+      bossMedals: { gray: 'gold', king: 'gold', bully: 'gold', night: 'gold' },
+      bossBests: { bossking: 100 },
       mode: a.id === 'sprint100' ? 'timed' : 'relax',
       score: 200,
       dailyDone: true,
-      streak: 7,
+      streak: 14,
       bestAtStart: 10,
       fishCombo: 4,
       goldenCombo: 4,
+      coins: 5000,
+      owned: SHOP_ITEMS.map((item) => item.id),
+      fastStart: true,
+      goldenRush: 3,
+      cleanLevel: true,
+      shieldUsed: true,
+      totalEaten: 500,
+      totalRuns: 20,
     });
     assert.ok(full.current <= full.target, `${a.id}: прогресс не больше цели`);
     assert.equal(full.current, full.target, `${a.id}: при полных данных прогресс достигает цели`);
@@ -86,6 +95,48 @@ test('значки боссов считают виды и золото', () => 
   });
   assert.deepEqual(achievementProgress('bossgold', { bossMedals: { gray: 'silver' } }), { current: 0, target: 1 });
   assert.deepEqual(achievementProgress('bossgold', { bossMedals: { gray: 'silver', king: 'gold' } }), { current: 1, target: 1 });
+});
+
+test('новые достижения считают монеты, покупки, магазин и рекордные счётчики', () => {
+  assert.deepEqual(achievementProgress('coins1000', { coins: 400 }), { current: 400, target: 1000 });
+  assert.deepEqual(achievementProgress('coins5000', { coins: 6000 }), { current: 5000, target: 5000 });
+  assert.deepEqual(achievementProgress('modnik', { owned: ['dog', 'panda'] }), { current: 2, target: 3 });
+  const charIds = SHOP_ITEMS.filter((item) => item.character).map((item) => item.id);
+  assert.deepEqual(achievementProgress('collector', { owned: charIds.slice(1) }), {
+    current: charIds.length - 1,
+    target: charIds.length,
+  });
+  assert.deepEqual(achievementProgress('collector', { owned: charIds }), {
+    current: charIds.length,
+    target: charIds.length,
+  });
+  assert.deepEqual(achievementProgress('quiet', { mode: 'relax', runTime: 20000 }), { current: 20, target: 30 });
+  assert.deepEqual(achievementProgress('quiet', { mode: 'classic', runTime: 20000 }), { current: 0, target: 30 });
+  assert.deepEqual(achievementProgress('goldrush', { goldenRush: 2 }), { current: 2, target: 3 });
+  assert.deepEqual(achievementProgress('veteran', { totalEaten: 120 }), { current: 120, target: 500 });
+  assert.deepEqual(achievementProgress('marathon', { totalRuns: 7 }), { current: 7, target: 20 });
+});
+
+test('новые достижения боссов и серии считают виды, золото и дни', () => {
+  assert.deepEqual(achievementProgress('bossking', { bossBests: {} }), { current: 0, target: 1 });
+  assert.deepEqual(achievementProgress('bossking', { bossBests: { bossking: 42 } }), { current: 1, target: 1 });
+  const medals = { gray: 'gold', king: 'gold', bully: 'silver', night: 'gold' };
+  assert.deepEqual(achievementProgress('fullset', { bossMedals: medals }), { current: 3, target: 4 });
+  assert.deepEqual(achievementProgress('allbosses', { bossMedals: { gray: 'silver', king: 'silver', bully: 'silver', night: 'silver' }, bossBests: {} }), {
+    current: 4,
+    target: 5,
+  });
+  assert.deepEqual(achievementProgress('allbosses', { bossMedals: { gray: 'silver', king: 'silver', bully: 'silver', night: 'silver' }, bossBests: { bossking: 10 } }), {
+    current: 5,
+    target: 5,
+  });
+  assert.deepEqual(achievementProgress('streak14', { streak: 10 }), { current: 10, target: 14 });
+});
+
+test('флаги забега открывают достижения сразу', () => {
+  assert.deepEqual(achievementProgress('faststart', { fastStart: true }), { current: 1, target: 1 });
+  assert.deepEqual(achievementProgress('cleanlevel', { cleanLevel: true }), { current: 1, target: 1 });
+  assert.deepEqual(achievementProgress('shieldmaster', { shieldUsed: true }), { current: 1, target: 1 });
 });
 
 test('очки в режимах считаются только в своём режиме', () => {

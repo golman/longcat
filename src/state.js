@@ -33,7 +33,7 @@ export const game = {
   owned: [],
   activeCosmetic: null,
   shopTab: 'characters',
-  records: { longest: 4, mostEaten: 0 },
+  records: { longest: 4, mostEaten: 0, totalEaten: 0, totalRuns: 0 },
   history: [],
   achState: { unlocked: [], tasted: [] },
   tipsSeen: [],
@@ -49,6 +49,11 @@ export const game = {
   fishCombo: 0,
   goldenEaten: 0,
   specialEaten: 0,
+  goldenTimes: [],
+  levelHits: 0,
+  fastStart: false,
+  cleanLevel: false,
+  shieldUsed: false,
   runTime: 0,
 
   // Уровни и лабиринт

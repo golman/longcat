@@ -128,7 +128,7 @@ import { showOverlay, hideOverlay } from './overlay-ui.js';import {
   pauseBtn,
   bestEl,
 } from './dom.js';
-import { setupCanvas } from './canvas-setup.js';import { showCoachMessage, showCoachTip, hideCoachTip } from './coach.js';import { unlock } from './achievements-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';export function spawnFood() {
+import { setupCanvas } from './canvas-setup.js';import { showCoachMessage, showCoachTip, hideCoachTip } from './coach.js';import { checkShopAchievements, unlock } from './achievements-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';export function spawnFood() {
   return pickSpawnCell({
     cols: game.cols,
     rows: game.rows,
@@ -281,6 +281,11 @@ export function bumpBest() {
 /** Уровень пройден: бонус, новый уровень и новая цель. */
 export function completeLevel() {
   const passed = game.level;
+  if (game.levelHits === 0) {
+    game.cleanLevel = true;
+    unlock('cleanlevel');
+  }
+  game.levelHits = 0;
   if (game.maze) {
     spawnFadeSparkles(game.maze.gate.x, game.maze.gate.y);
     game.obstacles = removeMazeWalls(game.obstacles).filter((o) => o.kind !== GATE_KIND);
@@ -460,6 +465,11 @@ export function resetRound() {
   game.timerText = '';
   game.goldenEaten = 0;
   game.specialEaten = 0;
+  game.goldenTimes = [];
+  game.levelHits = 0;
+  game.fastStart = false;
+  game.cleanLevel = false;
+  game.shieldUsed = false;
   game.goldenCombo = comboAfterGoldenMiss();
   game.fishCombo = comboAfterFishMiss();
   game.runTime = 0;
@@ -538,7 +548,9 @@ export function completeDaily() {
   const streakDays = currentStreak(game.streak, today);
   if (streakDays >= 3) unlock('streak3');
   if (streakDays >= 7) unlock('streak7');
+  if (streakDays >= 14) unlock('streak14');
   unlock('daily');
+  checkShopAchievements();
 }
 
 
@@ -594,6 +606,7 @@ export function startBossFight() {
   game.bossBestKind = null;
   game.bossBestNew = false;
   game.bossFights += 1;
+  game.levelHits = 0;
   // Финальный босс открыт после всех четырёх видов. Чтобы он не занимал все бои,
   // чередуем его с обычными видами: финальный — каждый второй бой.
   let forcedKind = null;
@@ -669,8 +682,15 @@ function winBossFight() {
   game.boss = null;
   game.bossSqueakAcc = 0;
   unlock('boss');
+  if (kind === BOSS_FINAL_ID) unlock('bossking');
   if (Object.values(game.bossMedals).includes('gold')) unlock('bossgold');
   if (Object.keys(BOSS_MEDALS).every((kind) => game.bossMedals[kind])) unlock('bossmedals');
+  if (Object.keys(BOSS_MEDALS).every((kind) => game.bossMedals[kind] === 'gold')) unlock('fullset');
+  const defeatedKinds = BOSS_KINDS.filter((k) =>
+    k.final ? Number((game.bossBests || {}).bossking) > 0 : Boolean(game.bossMedals[k.id]),
+  ).length;
+  if (defeatedKinds >= BOSS_KINDS.length) unlock('allbosses');
+  checkShopAchievements();
   soundBossWin();
   soundCoins();
   recordEvent('boss_win', {
@@ -958,6 +978,10 @@ export function endRun(reason) {
   }
   game.coins += coinsForRun(game.score) + bossBonus;
   saveCoins(game.coins);
+  game.records.totalRuns = (Number(game.records.totalRuns) || 0) + 1;
+  saveRecords(game.records);
+  if (game.records.totalRuns >= 20) unlock('marathon');
+  checkShopAchievements();
   updateUI();
   soundCoins();
   recordEvent('run_end', {
@@ -989,6 +1013,7 @@ export function endRun(reason) {
 
 export function tick() {
   if (game.runTime >= 60000) unlock('survivor60');
+  if (game.mode === 'relax' && game.runTime >= 30000) unlock('quiet');
   if (!game.food) game.food = spawnFood();
   const head = game.segments[0];
   const nx = head.x + game.direction.x;
@@ -1020,6 +1045,7 @@ export function tick() {
         movers: game.movers,
         grows: eats.any,
       });
+  if (reason) game.levelHits += 1;
   if (reason && game.shield) {
     const escape = shieldEscape({
       segments: game.segments,
@@ -1036,6 +1062,8 @@ export function tick() {
       return;
     }
     game.shield = false;
+    game.shieldUsed = true;
+    unlock('shieldmaster');
     game.turnQueue = escape.queue;
     game.direction = escape.direction;
     if (escape.remove) {
@@ -1079,8 +1107,11 @@ export function tick() {
       fishCombo: game.fishCombo,
     });
     const scoreMult = game.owned.includes('double_points') ? 2 : 1;
+    const wasEaten = game.eaten;
     game.score += points * scoreMult;
     game.eaten += 1;
+    game.records.totalEaten = (Number(game.records.totalEaten) || 0) + 1;
+    if (game.records.totalEaten >= 500) unlock('veteran');
     if (game.boss) {
       game.bossEaten += 1;
       game.bossScore += points * scoreMult;
@@ -1139,6 +1170,10 @@ export function tick() {
       game.fishCombo = comboAfterFish(game.fishCombo);
       if (!game.boss) game.levelFish += 1;
       unlock('first');
+      if (wasEaten === 0 && game.runTime <= 3000) {
+        game.fastStart = true;
+        unlock('faststart');
+      }
       if (game.fishCombo >= 2) showCoachTip('combo');
     }
     if (eats.golden) {
@@ -1146,6 +1181,9 @@ export function tick() {
       game.goldenRemaining = 0;
       game.goldenStreak = 0;
       game.goldenEaten += 1;
+      game.goldenTimes.push(game.runTime);
+      game.goldenTimes = game.goldenTimes.filter((time) => time >= game.runTime - 15000);
+      if (game.goldenTimes.length >= 3) unlock('goldrush');
       if (game.goldenEaten >= 5) unlock('gold5');
       if (!game.boss) game.levelGolden += 1;
       game.goldenCombo = comboAfterGolden(game.goldenCombo);
@@ -1292,12 +1330,11 @@ export function tick() {
     if (game.score >= 200) unlock('score200');
     if (game.segments.length > game.records.longest) {
       game.records.longest = game.segments.length;
-      saveRecords(game.records);
     }
     if (game.eaten > game.records.mostEaten) {
       game.records.mostEaten = game.eaten;
-      saveRecords(game.records);
     }
+    saveRecords(game.records);
 
     if (game.boss && game.bossEaten >= BOSS_WIN_AT) {
       winBossFight();
