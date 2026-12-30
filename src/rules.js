@@ -32,7 +32,7 @@ export { goldenComboMultiplier, comboAfterGolden, comboAfterGoldenMiss, fishComb
 export { intervalAfterEat, stepInterval, speedLevel } from './rules/speed.js';
 
 /* ---------- Задача дня ---------- */
-export { pickDailyTask, dailyValueFor, isDailyComplete } from './rules/daily.js';
+export { dailyRunSeed, pickDailyTask, dailyValueFor, isDailyComplete } from './rules/daily.js';
 
 /* ---------- Серия дней ---------- */
 export { previousDayKey, nextStreak, currentStreak, daysWord } from './rules/streak.js';

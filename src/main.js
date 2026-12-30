@@ -23,6 +23,7 @@ import { applyFieldSpec, game } from './state.js';import { createRng } from './r
   advanceBossWindup,
   bossDistance,
   bossSqueakDelay,
+  dailyRunSeed,
   hasBow,
   nextStreak,
   pickDailyTask,
@@ -485,7 +486,7 @@ function setMode(next) {
   if (game.state === 'running' || game.state === 'paused') return;
   game.mode = next;
   saveMode(next);
-  if (game.mode === 'daily') game.rng = createRng(dailySeed());
+  if (game.mode === 'daily') game.rng = createRng(dailyRunSeed(todayKey()));
   game.best = game.bests[game.mode];
   game.timeRemaining = MODES[next].time;
   game.timerText = '';
@@ -1006,13 +1007,6 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-function dailySeed() {
-  const key = todayKey();
-  let hash = 0;
-  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
-  return hash || 1;
-}
-
 /* ---------- Boot ---------- */
 
 uiHooks.completeDaily = completeDaily;
@@ -1027,7 +1021,7 @@ game.field = loadField();
 game.character = loadCharacter();
 game.bow = hasBow(game.character, loadBow());
 game.controlMode = loadControlMode();
-game.rng = game.mode === 'daily' ? createRng(dailySeed()) : createRng();
+game.rng = game.mode === 'daily' ? createRng(dailyRunSeed(todayKey())) : createRng();
 applyFieldSpec(FIELDS[game.field]);
 setupCanvas();
 

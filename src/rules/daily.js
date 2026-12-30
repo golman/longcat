@@ -4,6 +4,13 @@ import {
 
 /* ---------- Задача дня ---------- */
 
+/** Детерминированный seed забега дня: одна дата — одна раскладка у всех игроков. */
+export function dailyRunSeed(dateKey) {
+  let hash = 0;
+  for (let i = 0; i < dateKey.length; i++) hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
+  return hash || 1;
+}
+
 /** Выбирает задачу дня по ключу даты. Одна и та же дата даёт одну и ту же задачу. */
 export function pickDailyTask(dateKey) {
   let hash = 0;

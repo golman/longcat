@@ -31,7 +31,7 @@ import {
   SPECIAL_MIN_EATEN,
   SPECIAL_TYPES,
 } from './config.js';
-import { applyFieldSpec, game } from './state.js';import { hideBossBanner, showBossBanner, updateDailyUI, updateUI } from './ui.js';import {
+import { applyFieldSpec, game } from './state.js';import { createRng } from './rng.js';import { hideBossBanner, showBossBanner, updateDailyUI, updateUI } from './ui.js';import {
   addRunToHistory,
   bossDistance,
   bossEffortBonus,
@@ -50,6 +50,7 @@ import { applyFieldSpec, game } from './state.js';import { hideBossBanner, showB
   comboAfterGolden,
   comboAfterGoldenMiss,
   currentStreak,
+  dailyRunSeed,
   eatReward,
   eatsAt,
   goldenLifetime,
@@ -421,6 +422,8 @@ export function expireGoldenFish() {
 export function resetRound() {
   hideCoachTip();
   hideBossBanner();
+  // В «Забеге дня» каждый новый забег начинается с одного и того же seed за дату.
+  if (game.mode === 'daily') game.rng = createRng(dailyRunSeed(todayKey()));
   const hx = Math.max(3, Math.floor(game.cols * 0.3));
   const hy = Math.floor(game.rows / 2);
   game.segments = [
