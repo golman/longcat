@@ -2335,7 +2335,7 @@ body.theme-dark .result-chip {
   border-color: rgba(var(--ink-rgb), 0.2);
 }
 body.theme-dark .result-chip span {
-  color: rgba(31, 39, 34, 0.72);
+  color: rgba(var(--paper-light-rgb), 0.68);
 }
 body.theme-dark .picker-label {
   color: rgba(var(--ink-rgb), 0.72);
@@ -2344,10 +2344,8 @@ body.theme-dark .volume-panel,
 body.theme-dark .volume-row {
   color: var(--paper);
 }
-body.theme-dark .result-chip strong,
-body.theme-dark .overlay-motivation,
-body.theme-dark .overlay-motivation .overlay-text {
-  color: var(--paper);
+body.theme-dark .result-chip strong {
+  color: rgb(var(--paper-light-rgb));
 }
 body.theme-dark .overlay,
 body.theme-dark .overlay .overlay-title,
