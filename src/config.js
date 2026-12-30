@@ -455,6 +455,14 @@ export const FIELD_THEMES = {
   theme_space: { name: 'Космос', board: '#17112e', light: 'rgba(200, 190, 255, 0.055)', mark: 'rgba(190, 170, 255, 0.085)' },
 };
 
+// Рамки поля из магазина: отдельный слот, не заменяют тему и украшения.
+export const FIELD_FRAMES = {
+  frame_fir: { name: 'Еловые ветки', preview: 'fir', className: 'frame-fir' },
+  frame_leaves: { name: 'Осенние листья', preview: 'leaves', className: 'frame-leaves' },
+  frame_flowers: { name: 'Весенние цветы', preview: 'flowers', className: 'frame-flowers' },
+  frame_waves: { name: 'Морские волны', preview: 'waves', className: 'frame-waves' },
+};
+
 export const SHOP_ITEMS = [
   { id: 'cat_bow', name: 'Кот с бантом', desc: 'Кот с бантиком.', cost: 900, character: true },
   { id: 'dog', name: 'Такса', desc: 'Длинная такса с висячими ушами.', cost: 1200, character: true },
@@ -485,6 +493,10 @@ export const SHOP_ITEMS = [
   { id: 'trail_rainbow', name: 'Радужный след', desc: 'Разноцветные искорки за хвостом.', cost: 1200, preview: 'rainbow' },
   { id: 'trail_hearts', name: 'Сердечки', desc: 'Розовые сердечки за хвостом.', cost: 800, preview: 'hearts' },
   { id: 'trail_snow', name: 'Снежинки', desc: 'Лёгкие снежинки за хвостом.', cost: 800, preview: 'snow' },
+  { id: 'frame_fir', name: 'Еловые ветки', desc: 'Зелёная рамка поля с хвоей и красными ягодами.', cost: 1600, preview: 'fir', frame: true },
+  { id: 'frame_leaves', name: 'Осенние листья', desc: 'Тёплая рамка поля с осенними листьями.', cost: 1400, preview: 'leaves', frame: true },
+  { id: 'frame_flowers', name: 'Весенние цветы', desc: 'Весенняя рамка поля в цветах.', cost: 1300, preview: 'flowers', frame: true },
+  { id: 'frame_waves', name: 'Морские волны', desc: 'Синяя рамка поля с морскими волнами.', cost: 1500, preview: 'waves', frame: true },
   { id: 'start_shield', name: 'Щит на старте', desc: 'Каждый новый забег начинается со щитом.', cost: 3200, perk: true },
   { id: 'golden_lure', name: 'Золотая приманка', desc: 'Золотая рыбка появляется чаще, живёт дольше и светится кольцом приманки.', cost: 4200, perk: true },
   { id: 'double_points', name: 'Двойной счёт', desc: 'За каждую рыбку и лакомство начисляется вдвое больше очков.', cost: 3600, perk: true },

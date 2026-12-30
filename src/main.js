@@ -38,6 +38,7 @@ import {
   clearSavedRun,
   loadAch,
   loadActiveCosmetic,
+  loadActiveFrame,
   loadBests,
   loadBow,
   loadCoins,
@@ -68,6 +69,7 @@ import {
   loadTipsSeen,
   loadVibration,
   saveActiveCosmetic,
+  saveActiveFrame,
   saveBossDaily,
   saveBossDifficulty,
   saveBow,
@@ -311,12 +313,16 @@ async function handleClick(event) {
         game.bow = id === 'cat_bow';
         saveCharacter(id);
         saveBow(game.bow);
+      } else if (item.frame) {
+        game.activeFrame = id;
+        saveActiveFrame(id);
       } else {
         game.activeCosmetic = id;
         saveActiveCosmetic(id);
       }
       recordEvent('purchase', { id });
       checkShopAchievements();
+      updateUI();
       openPopup('shop');
     }
     buyButton.blur();
@@ -341,8 +347,15 @@ async function handleClick(event) {
   if (equipButton) {
     const id = equipButton.dataset.equip;
     if (game.owned.includes(id)) {
-      game.activeCosmetic = game.activeCosmetic === id ? null : id;
-      saveActiveCosmetic(game.activeCosmetic);
+      const item = SHOP_ITEMS.find((i) => i.id === id);
+      if (item && item.frame) {
+        game.activeFrame = game.activeFrame === id ? null : id;
+        saveActiveFrame(game.activeFrame);
+      } else {
+        game.activeCosmetic = game.activeCosmetic === id ? null : id;
+        saveActiveCosmetic(game.activeCosmetic);
+      }
+      updateUI();
       openPopup('shop');
     }
     equipButton.blur();
@@ -1071,6 +1084,8 @@ game.coins = loadCoins();
 game.owned = loadOwned();
 game.activeCosmetic = loadActiveCosmetic();
 if (game.activeCosmetic && !game.owned.includes(game.activeCosmetic)) game.activeCosmetic = null;
+game.activeFrame = loadActiveFrame();
+if (game.activeFrame && !game.owned.includes(game.activeFrame)) game.activeFrame = null;
 if (game.character !== 'cat' && !game.owned.includes(game.character)) {
   game.character = 'cat';
   game.bow = false;

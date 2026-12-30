@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { SHOP_ITEMS } from '../src/config.js';
+import { FIELD_FRAMES, SHOP_ITEMS } from '../src/config.js';
 
 test('в магазине уникальные предметы с ценными ценами', () => {
   const ids = SHOP_ITEMS.map((item) => item.id);
@@ -20,6 +20,19 @@ test('в магазине есть постоянные бонусы, а не т
   assert.ok(perks.some((item) => item.id === 'start_shield'));
   assert.ok(perks.some((item) => item.id === 'golden_lure'));
   assert.ok(perks.some((item) => item.id === 'double_points'));
+});
+
+test('в магазине есть рамки поля с отдельным выбором', () => {
+  const frames = SHOP_ITEMS.filter((item) => item.frame);
+  assert.ok(frames.length >= 3, 'нужно несколько рамок поля');
+  for (const item of frames) {
+    assert.ok(item.preview, `у ${item.id} нет preview`);
+    assert.ok(FIELD_FRAMES[item.id], `нет описания рамки ${item.id}`);
+    assert.equal(FIELD_FRAMES[item.id].preview, item.preview);
+    assert.match(FIELD_FRAMES[item.id].className, /^frame-/);
+  }
+  assert.ok(frames.some((item) => item.id === 'frame_fir'));
+  assert.ok(frames.some((item) => item.id === 'frame_leaves'));
 });
 
 test('в магазине есть новые персонажи, шляпы и следы', () => {

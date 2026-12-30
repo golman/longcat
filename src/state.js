@@ -32,6 +32,7 @@ export const game = {
   coins: 0,
   owned: [],
   activeCosmetic: null,
+  activeFrame: null,
   shopTab: 'characters',
   records: { longest: 4, mostEaten: 0, totalEaten: 0, totalRuns: 0 },
   history: [],

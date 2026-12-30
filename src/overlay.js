@@ -153,7 +153,7 @@ function settingsHTML(g) {
 function shopHTML(g) {
   const renderItem = (item) => {
     const owned = g.owned.includes(item.id);
-    const active = g.activeCosmetic === item.id;
+    const active = item.frame ? g.activeFrame === item.id : g.activeCosmetic === item.id;
     const selectedCharacter = item.character && g.character === item.id;
     let action;
     if (!owned) {
@@ -191,7 +191,8 @@ function shopHTML(g) {
     </div>`;
   const tabs = [
     { id: 'characters', title: 'Персонажи', html: defaultCharacter + SHOP_ITEMS.filter((i) => i.character).map(renderItem).join('') },
-    { id: 'cosmetics', title: 'Украшения', html: SHOP_ITEMS.filter((i) => !i.character && !i.perk).map(renderItem).join('') },
+    { id: 'cosmetics', title: 'Украшения', html: SHOP_ITEMS.filter((i) => !i.character && !i.perk && !i.frame).map(renderItem).join('') },
+    { id: 'frames', title: 'Рамки', html: SHOP_ITEMS.filter((i) => i.frame).map(renderItem).join('') },
     { id: 'perks', title: 'Бонусы', html: SHOP_ITEMS.filter((i) => i.perk).map(renderItem).join('') },
   ];
   const activeTab = tabs.find((t) => t.id === g.shopTab) || tabs[0];
@@ -204,7 +205,7 @@ function shopHTML(g) {
   return `
     <div class="overlay-kicker">Магазин</div>
     <h2 class="overlay-title" id="popupTitle">Магазин</h2>
-    <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота и темы поля.${SEASONS[g.season] ? ` Тема поля сейчас: ${escapeHtml(SEASONS[g.season].name)}.` : ''}</p>
+    <p class="overlay-text">Монет: ${g.coins}. Покупай украшения для кота, темы и рамки поля.${SEASONS[g.season] ? ` Тема поля сейчас: ${escapeHtml(SEASONS[g.season].name)}.` : ''}</p>
     <div class="shop-tabs" role="tablist">${tabButtons}</div>
     <div class="shop-list">${activeTab.html}</div>
     <button class="btn btn--ghost" type="button" data-action="close-popup">Закрыть</button>

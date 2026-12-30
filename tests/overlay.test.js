@@ -18,6 +18,7 @@ test('overlay: магазин содержит табы категорий', () 
     coins: 10,
     owned: [],
     activeCosmetic: null,
+    activeFrame: null,
     character: 'cat',
     bow: false,
     shopTab: 'characters',
@@ -25,7 +26,31 @@ test('overlay: магазин содержит табы категорий', () 
   const html = popupTemplate(g, 'shop');
   assert.match(html, /data-shop-tab="characters"/);
   assert.match(html, /data-shop-tab="cosmetics"/);
+  assert.match(html, /data-shop-tab="frames"/);
   assert.match(html, /data-shop-tab="perks"/);
+});
+
+test('overlay: во вкладке «Рамки» есть покупка и выбор рамки поля', () => {
+  const g = {
+    coins: 5000,
+    owned: [],
+    activeCosmetic: null,
+    activeFrame: null,
+    character: 'cat',
+    bow: false,
+    shopTab: 'frames',
+  };
+  const html = popupTemplate(g, 'shop');
+  assert.match(html, /data-buy="frame_fir"/);
+  assert.match(html, /data-buy="frame_leaves"/);
+  assert.match(html, /shop-preview--fir/);
+  assert.match(html, /Еловые ветки/);
+  assert.match(html, /Осенние листья/);
+
+  const active = popupTemplate({ ...g, owned: ['frame_fir'], activeFrame: 'frame_fir' }, 'shop');
+  assert.match(active, /data-equip="frame_fir"/);
+  assert.match(active, /Активно ✓/);
+  assert.match(active, /shop-item is-active/);
 });
 
 test('overlay: в выборе режимов четыре режима и нет отдельного «Босса»', () => {

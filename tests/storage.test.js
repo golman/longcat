@@ -28,6 +28,8 @@ const {
   loadBossDaily,
   saveBossDaily,
   loadMode,
+  loadActiveFrame,
+  saveActiveFrame,
   clearAllProgress,
 } = await import('../src/storage.js');
 
@@ -112,6 +114,15 @@ test('storage: лучшие результаты по видам босса со
   assert.deepEqual(loadBossBests(), {});
 });
 
+test('storage: активная рамка поля сохраняется и сбрасывается', () => {
+  store.clear();
+  assert.equal(loadActiveFrame(), null);
+  saveActiveFrame('frame_fir');
+  assert.equal(loadActiveFrame(), 'frame_fir');
+  saveActiveFrame(null);
+  assert.equal(loadActiveFrame(), null);
+});
+
 test('storage: clearAllProgress removes saved data', () => {
   store.clear();
   saveHistory([{ mode: 'classic', score: 10, length: 5, eaten: 2, date: '2026-01-01' }]);
@@ -121,6 +132,7 @@ test('storage: clearAllProgress removes saved data', () => {
   saveBossDifficulty('evil');
   saveBossDaily(true);
   saveLessFlash(true);
+  saveActiveFrame('frame_leaves');
   clearAllProgress();
   assert.equal(store.size, 0);
   assert.deepEqual(loadHistory(), []);

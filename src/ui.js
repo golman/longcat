@@ -1,4 +1,4 @@
-import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_RAGE_AT, BOSS_RAGE_OFFSETS, BOSS_WIN_AT, MODES, SPEED_WORDS } from './config.js';
+import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_RAGE_AT, BOSS_RAGE_OFFSETS, BOSS_WIN_AT, FIELD_FRAMES, MODES, SPEED_WORDS } from './config.js';
 import { fieldFrameEffect, nextStreakReward } from './rules.js';
 import { game } from './state.js';
 import {
@@ -27,6 +27,7 @@ const dailyStreak = document.getElementById('dailyStreak');
 const scoreEl = document.getElementById('scoreEl');
 const doubleBadge = document.getElementById('doubleBadge');
 const canvasWrap = document.getElementById('canvasWrap');
+const stageFrame = document.getElementById('stageFrame');
 const shopCoins = document.getElementById('shopCoins');
 const bestEl = document.getElementById('bestEl');
 const lengthEl = document.getElementById('lengthEl');
@@ -240,6 +241,11 @@ export function updateUI() {
     const frameEffect = fieldFrameEffect(game);
     for (const name of ['ghost', 'shield', 'steady', 'lure', 'tasty', 'double']) {
       canvasWrap.classList.toggle(`fx-${name}`, frameEffect === name);
+    }
+  }
+  if (stageFrame) {
+    for (const [id, frame] of Object.entries(FIELD_FRAMES)) {
+      stageFrame.classList.toggle(frame.className, game.activeFrame === id);
     }
   }
   updateDailyUI();
