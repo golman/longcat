@@ -1381,7 +1381,7 @@ export function tick() {
       y: (ny + 0.5) * CELL - 6,
       life: 0,
       max: eats.golden ? 1.05 : 0.85,
-      text: `+${points}`,
+      text: `+${points * scoreMult}`,
       big: eats.golden,
     });
     const comboMult = eats.golden ? goldenMult : eats.food ? fishMult : 0;

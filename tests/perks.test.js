@@ -201,6 +201,18 @@ test('лакомство с бонусом открывает достижени
   assert.ok(game.achState.unlocked.includes('perktasty'));
 });
 
+test('двойной счёт показывает в подписи удвоенные очки', () => {
+  freshRun(['double_points']);
+  tick();
+  assert.equal(game.score, 20);
+  assert.ok(game.floaters.some((f) => f.text === '+20'));
+
+  freshRun([]);
+  tick();
+  assert.equal(game.score, 10);
+  assert.ok(game.floaters.some((f) => f.text === '+10'));
+});
+
 test('кот-невидимка проходит сквозь стену с другой стороны поля', () => {
   freshRun(['perk_ghost']);
   game.segments = [
