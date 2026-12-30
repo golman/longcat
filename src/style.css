@@ -2129,6 +2129,16 @@ body.control-buttons .touch-hint {
 .shop-preview--santa { background: #e9553c; }
 .shop-preview--flower { background: #f3b2ad; }
 .shop-preview--sun { background: #ffd45e; }
+.shop-preview--pirate { background: #2b2f38; }
+.shop-preview--bowler { background: #3a3f4a; }
+.shop-preview--halo { background: #ffe27a; }
+.shop-preview--glasses { background: #9fc7d9; }
+.shop-preview--hood { background: #e9553c; }
+.shop-preview--stars { background: #8fc7ff; }
+.shop-preview--bubbles { background: #bfe8ff; }
+.shop-preview--rainbow { background: linear-gradient(90deg, #ff6b6b, #ffe66d, #7bdc8a, #6bb8ff, #b48cff); }
+.shop-preview--hearts { background: #ff7f9e; }
+.shop-preview--snow { background: #e6f4ff; }
 .shop-preview--perk {
   width: auto;
   height: auto;

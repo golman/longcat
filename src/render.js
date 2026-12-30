@@ -1487,7 +1487,79 @@ const TRAIL_STYLES = {
   trail_gold: { stroke: '#f4b63f', tip: '#ffe08a', glow: '#f4b63f', sparkle: '255, 246, 201' },
   trail_leaves: { stroke: '#c96a2e', tip: '#ffb877', glow: '#e08a3c', sparkle: '255, 205, 150' },
   trail_sun: { stroke: '#ffcf4d', tip: '#fff0a8', glow: '#ffb63f', sparkle: '255, 236, 170' },
+  trail_stars: { stroke: '#8fc7ff', tip: '#e6f4ff', glow: '#8fc7ff', sparkle: '220, 238, 255', stars: true },
+  trail_bubbles: { stroke: '#9fd8ff', tip: '#e8f6ff', glow: '#9fd8ff', sparkle: '220, 240, 255', bubbles: true },
+  trail_rainbow: { stroke: '#ffb86b', tip: '#fff3a6', glow: '#ffb86b', sparkle: '255, 235, 160', rainbow: true },
+  trail_hearts: { stroke: '#ff7f9e', tip: '#ffd0dc', glow: '#ff7f9e', sparkle: '255, 190, 210', hearts: true },
+  trail_snow: { stroke: '#bfe6ff', tip: '#ffffff', glow: '#bfe6ff', sparkle: '235, 248, 255', flakes: true },
 };
+
+const RAINBOW_COLORS = ['255, 107, 107', '255, 184, 77', '255, 230, 109', '123, 220, 138', '107, 184, 255', '180, 140, 255'];
+
+function drawHeart(x, y, size, alpha, rgb) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 10, size / 10);
+  ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
+  ctx.beginPath();
+  ctx.moveTo(0, 4.5);
+  ctx.bezierCurveTo(-8, -1.5, -5.5, -8, 0, -2.5);
+  ctx.bezierCurveTo(5.5, -8, 8, -1.5, 0, 4.5);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSnowflake(x, y, size, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = `rgba(235, 248, 255, ${alpha})`;
+  ctx.lineWidth = 1.2;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const angle = (i * Math.PI) / 3;
+    const dx = Math.cos(angle) * size;
+    const dy = Math.sin(angle) * size;
+    ctx.beginPath();
+    ctx.moveTo(-dx, -dy);
+    ctx.lineTo(dx, dy);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawTrailDecor(trail, start, end, t) {
+  for (let i = 0; i < 4; i++) {
+    const k = (t * 0.9 + i / 4) % 1;
+    const sx = start.x + (end.x - start.x) * k;
+    const sy = start.y + (end.y - start.y) * k;
+    const fade = 0.9 * (1 - k);
+    if (trail.rainbow) {
+      ctx.fillStyle = `rgba(${RAINBOW_COLORS[i % RAINBOW_COLORS.length]}, ${fade})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 2.4 + k * 1.8, 0, TAU);
+      ctx.fill();
+    } else if (trail.bubbles) {
+      const radius = 2.6 + k * 2.6;
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius, 0, TAU);
+      ctx.fillStyle = `rgba(200, 242, 255, ${fade * 0.25})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(220, 246, 255, ${fade})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(sx - radius * 0.35, sy - radius * 0.35, radius * 0.22, 0, TAU);
+      ctx.fillStyle = `rgba(255, 255, 255, ${fade})`;
+      ctx.fill();
+    } else if (trail.hearts) {
+      drawHeart(sx, sy, 4 + k * 3, fade, trail.sparkle);
+    } else if (trail.flakes) {
+      drawSnowflake(sx, sy, 2.4 + k * 2.2, fade);
+    } else {
+      drawSparkle(sx, sy, (trail.stars ? 4.2 : 3.4) + k * 2.2, fade, t + i, trail.sparkle);
+    }
+  }
+}
 
 function drawTail(pts, t, who) {
   const tip = pts[pts.length - 1];
@@ -1540,14 +1612,7 @@ function drawTail(pts, t, who) {
   ctx.fillStyle = trail ? trail.tip : who.tailTip;
   ctx.fill();
 
-  if (trail) {
-    for (let i = 0; i < 4; i++) {
-      const k = (t * 0.9 + i / 4) % 1;
-      const sx = start.x + (end.x - start.x) * k;
-      const sy = start.y + (end.y - start.y) * k;
-      drawSparkle(sx, sy, 3.4 + k * 2.2, 0.9 * (1 - k), t + i, trail.sparkle);
-    }
-  }
+  if (trail) drawTrailDecor(trail, start, end, t);
 }
 
 function pathLength(pts) {
@@ -1593,7 +1658,7 @@ function strokeBodySection(pts, from, to, color, width) {
 
 /** Узор на спине: полоски у кота, пятна у таксы, чёрные плечи и зад у панды. */
 function drawBodyPattern(pts, who) {
-  if (!who.stripe || !who.pattern) return;
+  if (!who.stripe || !who.pattern || who.pattern === 'plain') return;
   if (who.pattern === 'panda') {
     // Как у настоящей панды: чёрные плечи у головы, чёрный зад у хвоста, белая середина.
     const total = pathLength(pts);
@@ -1961,12 +2026,122 @@ function drawFlower(r) {
   ctx.restore();
 }
 
+function drawPirateHat(r) {
+  ctx.save();
+  ctx.translate(-0.36 * r, 0);
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0.04 * r, -0.46 * r);
+  ctx.quadraticCurveTo(-0.22 * r, -0.62 * r, -0.56 * r, -0.5 * r);
+  ctx.quadraticCurveTo(-0.36 * r, -0.2 * r, -0.56 * r, 0.5 * r);
+  ctx.quadraticCurveTo(-0.22 * r, 0.62 * r, 0.04 * r, 0.46 * r);
+  ctx.closePath();
+  ctx.fillStyle = '#2b2f38';
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0.02 * r, -0.38 * r);
+  ctx.quadraticCurveTo(-0.2 * r, -0.48 * r, -0.46 * r, -0.34 * r);
+  ctx.strokeStyle = '#f4b63f';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-0.24 * r, 0, 0.09 * r, 0, TAU);
+  ctx.fillStyle = '#fffaf0';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBowlerHat(r) {
+  ctx.save();
+  ctx.translate(-0.36 * r, 0);
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(-0.04 * r, 0, 0.11 * r, 0.52 * r, 0, 0, TAU);
+  ctx.fillStyle = '#2b2f38';
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(-0.24 * r, 0, 0.25 * r, 0.36 * r, 0, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(-0.1 * r, 0, 0.07 * r, 0.34 * r, 0, 0, TAU);
+  ctx.fillStyle = '#e9553c';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHalo(r) {
+  ctx.save();
+  ctx.translate(-0.48 * r, 0);
+  ctx.strokeStyle = '#ffe27a';
+  ctx.lineWidth = 3.2;
+  ctx.shadowColor = '#ffe27a';
+  ctx.shadowBlur = 9;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 0.12 * r, 0.42 * r, 0, 0, TAU);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGlasses(r) {
+  ctx.save();
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2.1;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(0.1 * r, side * 0.36 * r, 0.27 * r, 0, TAU);
+    ctx.fillStyle = 'rgba(205, 235, 255, 0.22)';
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(0.1 * r, -0.1 * r);
+  ctx.lineTo(0.1 * r, 0.1 * r);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHood(r) {
+  ctx.save();
+  ctx.translate(-0.26 * r, 0);
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  for (const side of [-1, 1]) {
+    roundedTri([-0.02 * r, side * 0.3 * r], [-0.12 * r, side * 0.64 * r], [-0.26 * r, side * 0.34 * r], 0.24);
+    ctx.fillStyle = '#e9553c';
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 0.34 * r, 0.54 * r, 0, 0, TAU);
+  ctx.fillStyle = '#e9553c';
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(0.2 * r, 0, 0.08 * r, 0.44 * r, 0, 0, TAU);
+  ctx.fillStyle = '#fffaf0';
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 /** Головной убор по активной косметике. */
 function drawHat(r) {
   const id = game.activeCosmetic;
   if (id === 'hat_crown') drawCrown(r);
   else if (id === 'hat_santa') drawSantaHat(r);
   else if (id === 'hat_flower') drawFlower(r);
+  else if (id === 'hat_pirate') drawPirateHat(r);
+  else if (id === 'hat_bowler') drawBowlerHat(r);
+  else if (id === 'hat_halo') drawHalo(r);
+  else if (id === 'hat_glasses') drawGlasses(r);
+  else if (id === 'hat_hood') drawHood(r);
 }
 
 function drawHead(p, dir, t, who, popScale) {
@@ -2081,6 +2256,126 @@ function drawHead(p, dir, t, who, popScale) {
     return;
   }
 
+  if (who.ears === 'fox') {
+    // Лис: острые уши с тёмными кончиками, белая мордочка.
+    for (const side of [-1, 1]) {
+      roundedTri([-0.06 * r, side * 0.42 * r], [-0.54 * r, side * 1.06 * r], [-0.64 * r, side * 0.2 * r], 0.18);
+      ctx.fillStyle = who.body;
+      ctx.fill();
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      roundedTri([-0.38 * r, side * 0.84 * r], [-0.54 * r, side * 1.06 * r], [-0.62 * r, side * 0.6 * r], 0.14);
+      ctx.fillStyle = '#3d2a1e';
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, TAU);
+    ctx.fillStyle = who.body;
+    ctx.fill();
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2.9;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0.58 * r, 0, 0.4 * r, 0.32 * r, 0, 0, TAU);
+    ctx.fillStyle = '#fffaf0';
+    ctx.fill();
+    for (const side of [-1, 1]) drawBlush(side, r, 0, 0.62, 0.2, 0.115, 0.5);
+    for (const side of [-1, 1]) drawSparkleEye(0.12 * r + look, side * 0.36 * r, 0.225 * r);
+    drawCuteNose(r, 0.86, 0.19, 0.12, who.nose);
+    drawCatMouth(r, 0.67);
+    drawHat(r);
+    ctx.restore();
+    return;
+  }
+
+  if (who.ears === 'long') {
+    // Кролик: два длинных уха с розовой серединой.
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(-0.24 * r, side * 0.48 * r);
+      ctx.rotate(side * 0.1);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 0.17 * r, 0.56 * r, 0, 0, TAU);
+      ctx.fillStyle = who.body;
+      ctx.fill();
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0.02 * r, 0, 0.075 * r, 0.34 * r, 0, 0, TAU);
+      ctx.fillStyle = who.inner;
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, TAU);
+    ctx.fillStyle = who.body;
+    ctx.fill();
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2.9;
+    ctx.stroke();
+    for (const side of [-1, 1]) drawBlush(side, r, 0, 0.62, 0.21, 0.12, 0.58);
+    for (const side of [-1, 1]) drawSparkleEye(0.12 * r + look, side * 0.36 * r, 0.23 * r);
+    drawCuteNose(r, 0.86, 0.19, 0.12, who.nose);
+    drawCatMouth(r, 0.67);
+    drawHat(r);
+    ctx.restore();
+    return;
+  }
+
+  if (who.ears === 'robot') {
+    // Робот: металлическая голова, антенна и светящийся экран.
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-0.2 * r, 0);
+    ctx.lineTo(-0.52 * r, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-0.58 * r, 0, 0.1 * r, 0, TAU);
+    ctx.fillStyle = '#e9553c';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-0.84 * r, -0.84 * r, 1.68 * r, 1.68 * r, 0.34 * r);
+    ctx.fillStyle = who.body;
+    ctx.fill();
+    ctx.lineWidth = 2.9;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(0.0, -0.56 * r, 0.64 * r, 1.12 * r, 0.24 * r);
+    ctx.fillStyle = '#20303b';
+    ctx.fill();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(0.26 * r, side * 0.3 * r, 0.15 * r, 0, TAU);
+      ctx.fillStyle = '#7ff0ff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0.31 * r, side * 0.25 * r, 0.055 * r, 0, TAU);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.moveTo(0.42 * r, -0.12 * r);
+    ctx.lineTo(0.42 * r, 0.12 * r);
+    ctx.strokeStyle = '#ffb86b';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-0.44 * r, 0, 0.1 * r, 0, TAU);
+    ctx.fillStyle = '#e9553c';
+    ctx.fill();
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    drawHat(r);
+    ctx.restore();
+    return;
+  }
+
   // Панда «Плюша»: круглые чёрные уши, чёрные пятна с большими глазами.
   for (const side of [-1, 1]) {
     ctx.beginPath();
@@ -2136,6 +2431,8 @@ function drawCat(alpha, t) {
 
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
+  ctx.save();
+  if (who.ghost) ctx.globalAlpha = 0.82;
 
   // Soft shadow under the cat.
   ctx.save();
@@ -2174,6 +2471,7 @@ function drawCat(alpha, t) {
   drawBodyPattern(pts, who);
   drawHead(pts[0], game.direction, t, who, game.eatFlash);
   if (game.shield) drawShieldBubble(pts[0], t);
+  ctx.restore();
 }
 
 /** Полупрозрачный пузырь вокруг головы: показывает, что щит активен. */
