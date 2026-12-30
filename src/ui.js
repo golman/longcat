@@ -1,5 +1,5 @@
 import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_RAGE_AT, BOSS_RAGE_OFFSETS, BOSS_WIN_AT, MODES, SPEED_WORDS } from './config.js';
-import { nextStreakReward } from './rules.js';
+import { fieldFrameEffect, nextStreakReward } from './rules.js';
 import { game } from './state.js';
 import {
   bossDistance,
@@ -25,6 +25,8 @@ const dailyCard = document.getElementById('dailyCard');
 const dailyStreak = document.getElementById('dailyStreak');
 
 const scoreEl = document.getElementById('scoreEl');
+const doubleBadge = document.getElementById('doubleBadge');
+const canvasWrap = document.getElementById('canvasWrap');
 const shopCoins = document.getElementById('shopCoins');
 const bestEl = document.getElementById('bestEl');
 const lengthEl = document.getElementById('lengthEl');
@@ -229,6 +231,16 @@ export function updateUI() {
     ghostBtn.hidden = !showGhost;
     ghostBtn.classList.toggle('is-active', game.ghostLeft > 0);
     ghostBtn.disabled = game.ghostLeft > 0 || !game.ghostReady;
+  }
+  if (doubleBadge) {
+    const activeRun = game.state === 'running' || game.state === 'paused';
+    doubleBadge.hidden = !(activeRun && game.owned.includes('double_points'));
+  }
+  if (canvasWrap) {
+    const frameEffect = fieldFrameEffect(game);
+    for (const name of ['ghost', 'shield', 'steady', 'lure', 'tasty', 'double']) {
+      canvasWrap.classList.toggle(`fx-${name}`, frameEffect === name);
+    }
   }
   updateDailyUI();
   updateLevelUI();

@@ -52,6 +52,9 @@ export { legAnchors } from './rules/legs.js';
 /* ---------- Бантик кота ---------- */
 export { hasBow } from './rules/bow.js';
 
+/* ---------- Рамка поля ---------- */
+export { fieldFrameEffect } from './rules/frame.js';
+
 /* ---------- Незавершённый забег ---------- */
 export { snapshotRun, sanitizeSavedRun } from './rules/saved-run.js';
 
