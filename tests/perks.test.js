@@ -92,8 +92,10 @@ globalThis.performance = { now: () => 0 };
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
 const { coachTip } = await import('../src/dom.js');
-const { startNewRun, tick, beginLevel, activateGhost, maybeSpawnSpecialFood } =
-  await import('../src/game-flow.js');
+const { startNewRun, activateGhost } = await import('../src/game-run.js');
+const { beginLevel } = await import('../src/game-levels.js');
+const { maybeSpawnSpecialFood } = await import('../src/game-food.js');
+const { tick } = await import('../src/game-flow.js');
 
 function freshRun(owned = []) {
   game.field = 'small';

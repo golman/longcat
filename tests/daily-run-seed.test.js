@@ -78,7 +78,7 @@ globalThis.window = {
 globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
-const { resetRound } = await import('../src/game-flow.js');
+const { resetRound } = await import('../src/game-run.js');
 
 test('seed забега дня одинаков для одной даты и разный для разных дат', () => {
   assert.equal(dailyRunSeed('2026-12-30'), dailyRunSeed('2026-12-30'));

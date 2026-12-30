@@ -76,7 +76,7 @@ globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { spawnBurst, spawnFadeSparkles, MAX_PARTICLES } = await import('../src/render.js');
+const { spawnBurst, spawnFadeSparkles, MAX_PARTICLES } = await import('../src/render-effects.js');
 
 test('render: spawnBurst respects particle cap', () => {
   applyFieldSpec(game, 'small');

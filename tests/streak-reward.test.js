@@ -88,7 +88,7 @@ globalThis.window = {
 globalThis.performance = { now: () => 0 };
 
 const { game } = await import('../src/state.js');
-const { completeDaily } = await import('../src/game-flow.js');
+const { completeDaily } = await import('../src/game-run.js');
 const { previousDayKey } = await import('../src/rules.js');
 const { todayKey, loadStreakClaimed } = await import('../src/storage.js');
 

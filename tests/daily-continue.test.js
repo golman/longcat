@@ -89,7 +89,7 @@ globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { resetRound, continueRun, persistRun } = await import('../src/game-flow.js');
+const { resetRound, continueRun, persistRun } = await import('../src/game-run.js');
 const { dailyRunSeed, snapshotRun, sanitizeSavedRun } = await import('../src/rules.js');
 const { todayKey } = await import('../src/storage.js');
 

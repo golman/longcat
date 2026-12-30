@@ -77,7 +77,8 @@ globalThis.performance = { now: () => 0 };
 const { game } = await import('../src/state.js');
 const { applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { startNewRun, tick } = await import('../src/game-flow.js');
+const { startNewRun } = await import('../src/game-run.js');
+const { tick } = await import('../src/game-flow.js');
 
 test('game flow: старт забега переводит состояние в running', () => {
   applyFieldSpec(game, 'small');

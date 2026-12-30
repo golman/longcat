@@ -114,7 +114,9 @@ import {
   tone,
   vibrate,
 } from './audio.js';
-import { draw, initRender, updateEffects } from './render.js';
+import { draw } from './render.js';
+import { initRender } from './render-context.js';
+import { updateEffects } from './render-effects.js';
 import { popupTemplate, syncModePicker } from './overlay.js';
 import { getLang, setLang, loadLang, saveLang } from './i18n.js';
 import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
@@ -139,11 +141,10 @@ import {
 } from './dom.js';
 import { showOverlay } from './overlay-ui.js';
 import { setupCanvas } from './canvas-setup.js';
+import { expireSpecialFood } from './game-food.js';
+import { bumpBest, checkLevel } from './game-levels.js';
+import { expireGoldenFish, tick, inputDir } from './game-flow.js';
 import {
-  expireSpecialFood,
-  bumpBest,
-  checkLevel,
-  expireGoldenFish,
   resetRound,
   completeDaily,
   startNewRun,
@@ -152,11 +153,9 @@ import {
   resumeGame,
   pauseGame,
   endRun,
-  tick,
-  inputDir,
   activateGhost,
   shareText,
-} from './game-flow.js';
+} from './game-run.js';
 import {
   checkShopAchievements,
   renderAchievements,

@@ -77,8 +77,9 @@ globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { startNewRun, tick, checkLevel, inputDir, endRun, shareText, completeLevel } =
-  await import('../src/game-flow.js');
+const { startNewRun, endRun, shareText } = await import('../src/game-run.js');
+const { checkLevel, completeLevel } = await import('../src/game-levels.js');
+const { tick, inputDir } = await import('../src/game-flow.js');
 const { uiHooks, hideBossBanner } = await import('../src/ui.js');
 const { coinsForRun, bossStepMsForCat } = await import('../src/rules.js');
 const { BOSS_TRAITS } = await import('../src/config.js');

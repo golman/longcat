@@ -22,46 +22,13 @@ import { game } from './state.js';
 import { endRun, persistRun } from './game-run.js';
 import { bumpBest, openMazeGate, growWorld } from './game-levels.js';
 
-export {
-  resetRound,
-  completeDaily,
-  shareText,
-  startNewRun,
-  persistRun,
-  continueRun,
-  resumeGame,
-  pauseGame,
-  endRun,
-  activateGhost,
-} from './game-run.js';
-
 import { winBossFight } from './game-boss.js';
-export {
-  currentGoal,
-  levelState,
-  beginLevel,
-  bumpBest,
-  completeLevel,
-  checkLevel,
-  openMazeGate,
-  growWorld,
-} from './game-levels.js';
-export { startBossFight } from './game-boss.js';
 import {
   spawnFood,
   spawnGoldenFish,
   forceGoldenFish,
   maybeSpawnSpecialFood,
   startGoldenFish,
-} from './game-food.js';
-export {
-  spawnFood,
-  spawnGoldenFish,
-  spawnSpecialFood,
-  maybeSpawnSpecialFood,
-  expireSpecialFood,
-  announceGoldenLure,
-  forceGoldenFish,
 } from './game-food.js';
 import { updateUI } from './ui.js';
 import {
@@ -85,7 +52,7 @@ import {
 } from './rules.js';
 import { saveAch, saveRecords } from './storage.js';
 import { soundBossAlarm, soundEat, soundGolden, soundShield, soundSpecial } from './audio.js';
-import { spawnBurst, spawnFadeSparkles } from './render.js';
+import { spawnBurst, spawnFadeSparkles } from './render-effects.js';
 
 import { showCoachTip } from './coach.js';
 import { unlock } from './achievements-ui.js';

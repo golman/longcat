@@ -17,10 +17,6 @@ import {
   drawFloaters,
   roundRectPath,
 } from './render-world.js';
-export { catEarShape, drawSparkle } from './render-cat.js';
-
-export { MAX_PARTICLES, spawnBurst, spawnFadeSparkles, updateEffects } from './render-effects.js';
-export { initRender } from './render-context.js';
 
 /* ---------- Rendering ---------- */
 

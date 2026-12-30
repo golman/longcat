@@ -6,7 +6,7 @@ import { BASE_INTERVAL, BOSS_KINDS, CELL, DIRS, FIELDS, GHOST_TIME_MS, MODES } f
 import { applyFieldSpec, game } from './state.js';
 import { announceBoss } from './game-boss.js';
 import { beginLevel } from './game-levels.js';
-import { spawnFood, spawnGoldenFish, startGoldenFish } from './game-food.js';
+import { spawnFood } from './game-food.js';
 import { createRng } from './rng.js';
 import { hideBossBanner, updateDailyUI, updateUI } from './ui.js';
 import {
@@ -20,7 +20,6 @@ import {
   comboAfterGoldenMiss,
   currentStreak,
   dailyRunSeed,
-  goldenSpawnRules,
   nextStreak,
   snapshotRun,
   stepInterval,
@@ -61,17 +60,6 @@ import { setupCanvas } from './canvas-setup.js';
 import { showCoachTip, hideCoachTip } from './coach.js';
 import { checkShopAchievements, unlock } from './achievements-ui.js';
 import { renderHistory, renderLeaderboard } from './history-ui.js';
-export function maybeSpawnGoldenFish() {
-  if (game.goldenFish) return;
-  game.goldenStreak += 1;
-  const { minEaten, chance, guarantee } = goldenSpawnRules(game.owned);
-  if (game.eaten < minEaten) return;
-  // A random chance each fish, with a guaranteed appearance after a few tries.
-  if (game.goldenStreak < guarantee && game.rng() >= chance) return;
-  const spot = spawnGoldenFish();
-  if (!spot) return;
-  startGoldenFish(spot);
-}
 export function resetRound() {
   hideCoachTip();
   hideBossBanner();
