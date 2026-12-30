@@ -221,6 +221,15 @@ export function announceGoldenLure(spot) {
   });
 }
 
+function startGoldenFish(spot) {
+  game.goldenFish = spot;
+  game.goldenRemaining = goldenLifetime(game.owned);
+  game.goldenStreak = 0;
+  soundGoldenAppear();
+  announceGoldenLure(spot);
+  showCoachTip('golden');
+}
+
 export function forceGoldenFish() {
   if (game.goldenFish) {
     game.goldenRemaining = goldenLifetime(game.owned);
@@ -228,12 +237,7 @@ export function forceGoldenFish() {
   }
   const spot = spawnGoldenFish();
   if (!spot) return;
-  game.goldenFish = spot;
-  game.goldenRemaining = goldenLifetime(game.owned);
-  game.goldenStreak = 0;
-  soundGoldenAppear();
-  announceGoldenLure(spot);
-  showCoachTip('golden');
+  startGoldenFish(spot);
 }
 
 export function currentGoal() {
@@ -425,12 +429,7 @@ export function maybeSpawnGoldenFish() {
   if (game.goldenStreak < guarantee && game.rng() >= chance) return;
   const spot = spawnGoldenFish();
   if (!spot) return;
-  game.goldenFish = spot;
-  game.goldenRemaining = goldenLifetime(game.owned);
-  game.goldenStreak = 0;
-  soundGoldenAppear();
-  announceGoldenLure(spot);
-  showCoachTip('golden');
+  startGoldenFish(spot);
 }
 
 export function expireGoldenFish() {

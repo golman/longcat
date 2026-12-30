@@ -46,6 +46,25 @@ function loadNumber(key, fallback) {
   }
 }
 
+function loadVolume(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null || raw === '') return 1;
+    const value = Number(raw);
+    return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function saveVolume(key, value) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function bestKey(forMode) {
   return forMode === 'classic' ? BEST_KEY : `${BEST_KEY}-${forMode}`;
 }
@@ -427,60 +446,27 @@ export function saveMusic(on) {
 }
 
 export function loadMasterVolume() {
-  try {
-    const raw = localStorage.getItem(MASTER_VOL_KEY);
-    if (raw === null || raw === '') return 1;
-    const v = Number(raw);
-    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
-  } catch {
-    return 1;
-  }
+  return loadVolume(MASTER_VOL_KEY);
 }
 
 export function saveMasterVolume(value) {
-  try {
-    localStorage.setItem(MASTER_VOL_KEY, String(value));
-  } catch {
-    /* ignore */
-  }
+  saveVolume(MASTER_VOL_KEY, value);
 }
 
 export function loadMusicVolume() {
-  try {
-    const raw = localStorage.getItem(MUSIC_VOL_KEY);
-    if (raw === null || raw === '') return 1;
-    const v = Number(raw);
-    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
-  } catch {
-    return 1;
-  }
+  return loadVolume(MUSIC_VOL_KEY);
 }
 
 export function saveMusicVolume(value) {
-  try {
-    localStorage.setItem(MUSIC_VOL_KEY, String(value));
-  } catch {
-    /* ignore */
-  }
+  saveVolume(MUSIC_VOL_KEY, value);
 }
 
 export function loadSfxVolume() {
-  try {
-    const raw = localStorage.getItem(SFX_VOL_KEY);
-    if (raw === null || raw === '') return 1;
-    const v = Number(raw);
-    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
-  } catch {
-    return 1;
-  }
+  return loadVolume(SFX_VOL_KEY);
 }
 
 export function saveSfxVolume(value) {
-  try {
-    localStorage.setItem(SFX_VOL_KEY, String(value));
-  } catch {
-    /* ignore */
-  }
+  saveVolume(SFX_VOL_KEY, value);
 }
 
 export function loadVibration() {
@@ -685,12 +671,45 @@ export function saveTipsSeen(ids) {
 }
 
 
+const STORAGE_KEYS = [
+  ACH_KEY,
+  ACTIVE_KEY,
+  FRAME_KEY,
+  BOW_KEY,
+  CHAR_KEY,
+  COINS_KEY,
+  CONTRAST_KEY,
+  CONTROL_KEY,
+  DAILY_KEY,
+  FIELD_KEY,
+  HISTORY_KEY,
+  MASTER_VOL_KEY,
+  MODE_KEY,
+  MUSIC_KEY,
+  MUSIC_VOL_KEY,
+  OWNED_KEY,
+  RECORDS_KEY,
+  REDUCE_KEY,
+  LESS_FLASH_KEY,
+  RUN_KEY,
+  SFX_VOL_KEY,
+  SOUND_KEY,
+  STREAK_KEY,
+  STREAK_CLAIMED_KEY,
+  THEME_KEY,
+  TIPS_KEY,
+  VIB_KEY,
+  BOSS_DIFF_KEY,
+  BOSS_DAILY_KEY,
+  BOSS_MEDALS_KEY,
+  BOSS_BESTS_KEY,
+  'longcat-snake-telemetry',
+];
+
 /** Удаляет весь сохранённый прогресс и настройки. */
 export function clearAllProgress() {
-  const keys = ['longcat-snake-achievements', 'longcat-snake-active-cosmetic', 'longcat-snake-active-frame', 'longcat-snake-best', 'longcat-snake-boss-bests', 'longcat-snake-boss-daily', 'longcat-snake-boss-difficulty', 'longcat-snake-less-flash', 'longcat-snake-boss-medals', 'longcat-snake-bow', 'longcat-snake-character', 'longcat-snake-coins', 'longcat-snake-contrast', 'longcat-snake-control', 'longcat-snake-daily', 'longcat-snake-field', 'longcat-snake-history', 'longcat-snake-master-volume', 'longcat-snake-mode', 'longcat-snake-music', 'longcat-snake-music-volume', 'longcat-snake-owned', 'longcat-snake-records', 'longcat-snake-reduce-motion', 'longcat-snake-run', 'longcat-snake-sfx-volume', 'longcat-snake-sound', 'longcat-snake-streak', 'longcat-snake-streak-claimed', 'longcat-snake-theme', 'longcat-snake-tips', 'longcat-snake-vibration'];
+  const keys = new Set([...STORAGE_KEYS, ...Object.keys(MODES).map(bestKey)]);
   for (const key of keys) {
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }
-  try { localStorage.removeItem('longcat-snake-telemetry'); } catch { /* ignore */ }
-  try { localStorage.removeItem('longcat-snake-best'); } catch { /* ignore */ }
 }
