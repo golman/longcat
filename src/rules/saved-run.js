@@ -64,6 +64,10 @@ export function snapshotRun(g) {
     eaten: g.eaten,
     bestAtStart: g.bestAtStart,
     interval: g.interval,
+    ...(Number.isFinite(g.patternSeed)
+      ? { patternSeed: Math.floor(Math.min(0x7fffffff, Math.max(0, g.patternSeed))) }
+      : {}),
+    ...(g.rng && typeof g.rng.getState === 'function' ? { rngState: g.rng.getState() >>> 0 } : {}),
     timeRemaining: g.timeRemaining,
     runTime: g.runTime,
     goldenEaten: g.goldenEaten,
@@ -323,6 +327,12 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     eaten: Math.floor(cleanNumber(saved.eaten)),
     bestAtStart: Math.floor(cleanNumber(saved.bestAtStart)),
     interval,
+    ...(saved.patternSeed !== null && saved.patternSeed !== undefined && Number.isFinite(Number(saved.patternSeed))
+      ? { patternSeed: Math.floor(cleanNumber(saved.patternSeed, 0, 0x7fffffff)) }
+      : {}),
+    ...(saved.rngState !== null && saved.rngState !== undefined && Number.isFinite(Number(saved.rngState))
+      ? { rngState: Math.floor(Math.max(0, Math.min(0xffffffff, Number(saved.rngState)))) }
+      : {}),
     timeRemaining: timeMax > 0 ? Math.min(timeMax, cleanNumber(saved.timeRemaining)) : 0,
     runTime: cleanNumber(saved.runTime),
     goldenEaten: Math.floor(cleanNumber(saved.goldenEaten)),

@@ -826,7 +826,14 @@ export function continueRun() {
   game.bossBestNew = Boolean(saved.bossBestNew);
   game.goldenCombo = saved.goldenCombo;
   game.fishCombo = saved.fishCombo;
-  game.patternSeed = Math.floor(game.rng() * 0x7fffffff);
+  if (game.rng && typeof game.rng.setState === 'function' && Number.isFinite(saved.rngState)) {
+    game.rng.setState(saved.rngState);
+  }
+  if (Number.isFinite(saved.patternSeed)) {
+    game.patternSeed = saved.patternSeed;
+  } else {
+    game.patternSeed = Math.floor(game.rng() * 0x7fffffff);
+  }
   game.acc = 0;
   game.frozenAlpha = 0;
   game.particles = [];
