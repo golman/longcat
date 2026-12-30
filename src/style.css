@@ -279,7 +279,6 @@ canvas {
 .info-tab .ach-count {
   margin-left: 0;
   color: inherit;
-  opacity: 0.75;
   font-size: 0.52rem;
 }
 
@@ -793,7 +792,7 @@ canvas {
   font-size: 0.5rem;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: rgba(var(--paper-light-rgb), 0.5);
+  color: rgba(var(--paper-light-rgb), 0.7);
 }
 
 .picker-label--field,
@@ -962,7 +961,7 @@ canvas {
   font-size: 0.54rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(31, 39, 34, 0.72);
+  color: rgba(31, 39, 34, 0.82);
   white-space: nowrap;
 }
 
@@ -1254,7 +1253,7 @@ canvas {
   background: rgba(var(--paper-light-rgb), 0.45);
   border: 1.5px solid var(--line);
   color: #1f2722;
-  opacity: 0.62;
+  opacity: 0.9;
   transition: opacity 0.2s ease, background 0.2s ease;
 }
 
@@ -1293,7 +1292,7 @@ canvas {
   margin-top: 2px;
   font-size: 0.76rem;
   line-height: 1.35;
-  color: rgba(31, 39, 34, 0.72);
+  color: rgba(31, 39, 34, 0.82);
 }
 
 .ach-progress {
@@ -1302,7 +1301,7 @@ canvas {
   font-style: normal;
   font-weight: 800;
   font-size: 0.72rem;
-  color: rgba(31, 39, 34, 0.72);
+  color: rgba(31, 39, 34, 0.82);
 }
 
 .help-groups {
@@ -2246,7 +2245,7 @@ body.control-buttons .touch-hint {
 }
 .volume-row input[type="range"] {
   flex: 1;
-  accent-color: var(--ink, #1f2722);
+  accent-color: var(--mustard, #f4b63f);
 }
 
 /* ---------- Баннер обновления приложения ---------- */
@@ -2337,12 +2336,51 @@ body.theme-dark .result-chip {
 body.theme-dark .result-chip span {
   color: rgba(var(--paper-light-rgb), 0.68);
 }
+body.theme-dark .eyebrow {
+  color: var(--ink);
+}
 body.theme-dark .picker-label {
-  color: rgba(var(--ink-rgb), 0.72);
+  color: rgba(var(--ink-rgb), 0.85);
 }
 body.theme-dark .volume-panel,
 body.theme-dark .volume-row {
-  color: var(--paper);
+  color: var(--ink);
+}
+body.theme-dark .popup .overlay-title {
+  color: var(--ink);
+}
+body.theme-dark .records dt,
+body.theme-dark .history-meta {
+  color: rgba(31, 39, 34, 0.85);
+}
+body.theme-dark .ach {
+  background: rgba(var(--ink-rgb), 0.07);
+  border-color: rgba(var(--ink-rgb), 0.2);
+  color: var(--ink);
+  opacity: 0.85;
+}
+body.theme-dark .ach.is-open {
+  background: rgba(var(--ink-rgb), 0.14);
+  border-color: var(--ink);
+  opacity: 1;
+}
+body.theme-dark .ach strong {
+  color: var(--ink);
+}
+body.theme-dark .ach div span,
+body.theme-dark .ach-progress {
+  color: rgba(var(--ink-rgb), 0.75);
+}
+body.theme-dark .help-group {
+  background: rgba(var(--ink-rgb), 0.07);
+  border-color: rgba(var(--ink-rgb), 0.2);
+}
+body.theme-dark .help-group[open] {
+  background: rgba(var(--ink-rgb), 0.12);
+  border-color: var(--ink);
+}
+body.theme-dark .help-item {
+  color: rgba(var(--ink-rgb), 0.75);
 }
 body.theme-dark .result-chip strong {
   color: rgb(var(--paper-light-rgb));
