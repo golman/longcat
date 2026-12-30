@@ -5,7 +5,14 @@ function makeEl() {
   return {
     width: 0,
     height: 0,
-    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    classList: {
+      add() {},
+      remove() {},
+      toggle() {},
+      contains() {
+        return false;
+      },
+    },
     style: {},
     hidden: false,
     innerHTML: '',
@@ -13,28 +20,59 @@ function makeEl() {
     setAttribute() {},
     removeAttribute() {},
     addEventListener() {},
-    querySelector() { return null; },
+    querySelector() {
+      return null;
+    },
     focus() {},
-    contains() { return false; },
-    querySelectorAll() { return []; },
-    getContext() { return { fillRect() {}, clearRect() {} }; },
-    getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; },
+    contains() {
+      return false;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    getContext() {
+      return { fillRect() {}, clearRect() {} };
+    },
+    getBoundingClientRect() {
+      return { left: 0, top: 0, width: 0, height: 0 };
+    },
   };
 }
 
 const store = new Map();
 globalThis.localStorage = {
-  getItem(key) { return store.has(key) ? store.get(key) : null; },
-  setItem(key, value) { store.set(key, String(value)); },
-  removeItem(key) { store.delete(key); },
+  getItem(key) {
+    return store.has(key) ? store.get(key) : null;
+  },
+  setItem(key, value) {
+    store.set(key, String(value));
+  },
+  removeItem(key) {
+    store.delete(key);
+  },
 };
 
 globalThis.document = {
-  body: { classList: { contains() { return false; }, add() {}, remove() {}, toggle() {} } },
-  getElementById() { return makeEl(); },
-  querySelectorAll() { return []; },
+  body: {
+    classList: {
+      contains() {
+        return false;
+      },
+      add() {},
+      remove() {},
+      toggle() {},
+    },
+  },
+  getElementById() {
+    return makeEl();
+  },
+  querySelectorAll() {
+    return [];
+  },
   addEventListener() {},
-  contains() { return false; },
+  contains() {
+    return false;
+  },
   hidden: false,
 };
 
@@ -42,7 +80,9 @@ globalThis.window = {
   devicePixelRatio: 1,
   addEventListener() {},
   removeEventListener() {},
-  matchMedia() { return { matches: false, addEventListener() {} }; },
+  matchMedia() {
+    return { matches: false, addEventListener() {} };
+  },
 };
 
 globalThis.performance = { now: () => 0 };

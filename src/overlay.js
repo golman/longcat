@@ -2,7 +2,18 @@
    Longcat Snake — шаблоны окон (старт, пауза, итоги)
    ============================================================ */
 
-import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_VOICES, BOSS_WIN_AT, FIELDS, MODES, SEASONS, SHOP_ITEMS } from './config.js';
+import {
+  BOSS_DIFFICULTIES,
+  BOSS_KINDS,
+  BOSS_MEDALS,
+  BOSS_MEDAL_LEVELS,
+  BOSS_VOICES,
+  BOSS_WIN_AT,
+  FIELDS,
+  MODES,
+  SEASONS,
+  SHOP_ITEMS,
+} from './config.js';
 import { bossRewardParts } from './rules.js';
 import { getSummary } from './telemetry.js';
 import {
@@ -21,7 +32,8 @@ const PAW_SVG = `<svg class="paw-icon" viewBox="0 0 24 24" aria-hidden="true"><e
 /** Строка статистики боя: дистанция, ярость, счёт и время боя, рекорд вида. */
 function bossStatsLine(g, kind) {
   const best = Number((g.bossBests || {})[kind]) || 0;
-  const distance = g.bossMinDistance === null || g.bossMinDistance === undefined ? '—' : `${g.bossMinDistance} кл`;
+  const distance =
+    g.bossMinDistance === null || g.bossMinDistance === undefined ? '—' : `${g.bossMinDistance} кл`;
   const rage = ((Number(g.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
   const fightScore = Math.max(0, Math.floor(Number(g.bossScore) || 0));
   const fightTime = ((Number(g.bossTimeMs) || 0) / 1000).toFixed(1).replace('.', ',');
@@ -44,27 +56,40 @@ function bossSummaryHTML(g) {
       `<p class="overlay-text"><strong>Бой с боссом: победа.</strong> Ты победил босса «${escapeHtml(kind.name)}»: съел ${BOSS_WIN_AT} рыбок и ушёл от погони.</p>`,
     );
     if (rewards && rewards.total > 0) {
-      lines.push(`<p class="overlay-text">Награда: +${rewards.total} монет (${escapeHtml(bossRewardParts(rewards).join(', '))}).</p>`);
+      lines.push(
+        `<p class="overlay-text">Награда: +${rewards.total} монет (${escapeHtml(bossRewardParts(rewards).join(', '))}).</p>`,
+      );
     }
     const medal = BOSS_MEDALS[kindId];
     if (medal && g.bossMedalLevel) {
-      const levelName = (BOSS_MEDAL_LEVELS[g.bossMedalLevel] || BOSS_MEDAL_LEVELS.silver).toLowerCase();
+      const levelName = (
+        BOSS_MEDAL_LEVELS[g.bossMedalLevel] || BOSS_MEDAL_LEVELS.silver
+      ).toLowerCase();
       if (g.bossMedalNew) {
-        lines.push(`<p class="overlay-text">Значок «${escapeHtml(medal.name)}» (${levelName}) — новый! Он останется в коллекции.</p>`);
+        lines.push(
+          `<p class="overlay-text">Значок «${escapeHtml(medal.name)}» (${levelName}) — новый! Он останется в коллекции.</p>`,
+        );
       } else if (g.bossMedalUpgrade) {
-        lines.push(`<p class="overlay-text">Значок «${escapeHtml(medal.name)}» теперь ${levelName}!</p>`);
+        lines.push(
+          `<p class="overlay-text">Значок «${escapeHtml(medal.name)}» теперь ${levelName}!</p>`,
+        );
       } else {
-        lines.push(`<p class="overlay-text">Значок «${escapeHtml(medal.name)}» (${levelName}) уже в коллекции.</p>`);
+        lines.push(
+          `<p class="overlay-text">Значок «${escapeHtml(medal.name)}» (${levelName}) уже в коллекции.</p>`,
+        );
       }
     }
     const voice = BOSS_VOICES[kindId];
-    if (voice && voice.defeat) lines.push(`<p class="overlay-text">${escapeHtml(voice.defeat)}</p>`);
+    if (voice && voice.defeat)
+      lines.push(`<p class="overlay-text">${escapeHtml(voice.defeat)}</p>`);
   } else {
     lines.push(
       `<p class="overlay-text"><strong>Бой с боссом: поражение.</strong> Не победил босса «${escapeHtml(kind.name)}»: съел ${eaten} из ${BOSS_WIN_AT} рыбок.</p>`,
     );
     if (rewards && rewards.effort > 0) {
-      lines.push(`<p class="overlay-text">Утешительный приз: +${rewards.effort} монет за ${eaten} рыбок.</p>`);
+      lines.push(
+        `<p class="overlay-text">Утешительный приз: +${rewards.effort} монет за ${eaten} рыбок.</p>`,
+      );
     }
     if (rewards && rewards.record > 0) {
       lines.push(`<p class="overlay-text">Рекорд вида: +${rewards.record} монет.</p>`);
@@ -169,9 +194,10 @@ function shopHTML(g) {
     } else {
       action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">Надеть</button>`;
     }
-    const preview = item.character || item.perk
-      ? ''
-      : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
+    const preview =
+      item.character || item.perk
+        ? ''
+        : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
     return `
       <div class="shop-item${active ? ' is-active' : ''}">
         <div class="shop-item__info">
@@ -190,16 +216,42 @@ function shopHTML(g) {
       ${g.character === 'cat' ? '<span class="shop-owned">Выбран ✓</span>' : '<button class="btn btn--primary" type="button" data-select-character="cat">Выбрать</button>'}
     </div>`;
   const tabs = [
-    { id: 'characters', title: 'Персонажи', html: defaultCharacter + SHOP_ITEMS.filter((i) => i.character).map(renderItem).join('') },
-    { id: 'cosmetics', title: 'Украшения', html: SHOP_ITEMS.filter((i) => !i.character && !i.perk && !i.frame).map(renderItem).join('') },
-    { id: 'frames', title: 'Рамки', html: SHOP_ITEMS.filter((i) => i.frame).map(renderItem).join('') },
-    { id: 'perks', title: 'Бонусы', html: SHOP_ITEMS.filter((i) => i.perk).map(renderItem).join('') },
+    {
+      id: 'characters',
+      title: 'Персонажи',
+      html:
+        defaultCharacter +
+        SHOP_ITEMS.filter((i) => i.character)
+          .map(renderItem)
+          .join(''),
+    },
+    {
+      id: 'cosmetics',
+      title: 'Украшения',
+      html: SHOP_ITEMS.filter((i) => !i.character && !i.perk && !i.frame)
+        .map(renderItem)
+        .join(''),
+    },
+    {
+      id: 'frames',
+      title: 'Рамки',
+      html: SHOP_ITEMS.filter((i) => i.frame)
+        .map(renderItem)
+        .join(''),
+    },
+    {
+      id: 'perks',
+      title: 'Бонусы',
+      html: SHOP_ITEMS.filter((i) => i.perk)
+        .map(renderItem)
+        .join(''),
+    },
   ];
   const activeTab = tabs.find((t) => t.id === g.shopTab) || tabs[0];
   const tabButtons = tabs
     .map(
       (t) => `
-      <button class="shop-tab${t.id === activeTab.id ? ' is-active' : ''}" type="button" role="tab" data-shop-tab="${t.id}" aria-selected="${t.id === activeTab.id}" tabindex="${t.id === activeTab.id ? '0' : '-1'}">${escapeHtml(t.title)}</button>`
+      <button class="shop-tab${t.id === activeTab.id ? ' is-active' : ''}" type="button" role="tab" data-shop-tab="${t.id}" aria-selected="${t.id === activeTab.id}" tabindex="${t.id === activeTab.id ? '0' : '-1'}">${escapeHtml(t.title)}</button>`,
     )
     .join('');
   return `

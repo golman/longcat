@@ -44,7 +44,10 @@ test('задняя пара стоит у хвоста', () => {
   const total = (cells - 1) * CELL;
   const legs = legAnchors(straightPath(cells, start));
   for (const leg of legs.filter((l) => !l.front)) {
-    assert.ok(Math.abs(leg.x - (start.x + total - CELL * 0.5)) < 0.001, `смещение ${leg.x - start.x}`);
+    assert.ok(
+      Math.abs(leg.x - (start.x + total - CELL * 0.5)) < 0.001,
+      `смещение ${leg.x - start.x}`,
+    );
   }
 });
 

@@ -27,7 +27,6 @@ import {
   OBSTACLE_TYPES,
 } from '../config.js';
 
-
 /* ---------- Спавн предметов и вещей ---------- */
 
 /** Клетки босса: голова, туловище и хвост. */
@@ -97,12 +96,18 @@ export function reachableCells({
   if (boss) bossCells(boss).forEach(mark);
 
   const head = segments[0];
-  if (!head) return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood });
+  if (!head)
+    return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood });
 
   const visited = new Set();
   const queue = [head];
   visited.add(head.y * cols + head.x);
-  const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+  const dirs = [
+    { x: 1, y: 0 },
+    { x: -1, y: 0 },
+    { x: 0, y: 1 },
+    { x: 0, y: -1 },
+  ];
   while (queue.length) {
     const cur = queue.shift();
     for (const d of dirs) {
@@ -115,9 +120,16 @@ export function reachableCells({
       queue.push({ x: nx, y: ny });
     }
   }
-  return freeCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood }).filter((c) =>
-    visited.has(c.y * cols + c.x),
-  );
+  return freeCells({
+    cols,
+    rows,
+    segments,
+    obstacles,
+    movers,
+    food,
+    goldenFish,
+    specialFood,
+  }).filter((c) => visited.has(c.y * cols + c.x));
 }
 
 /** Проверка, достижима ли клетка от головы кота. */
@@ -192,7 +204,9 @@ export function placeObstacles({ cols, rows, count, kinds = [], random = Math.ra
     if (!clear) continue;
     taken.add(y * cols + x);
     const kind =
-      obstacles.length < kinds.length ? kinds[obstacles.length] : kinds[Math.floor(random() * kinds.length)];
+      obstacles.length < kinds.length
+        ? kinds[obstacles.length]
+        : kinds[Math.floor(random() * kinds.length)];
     obstacles.push({ x, y, kind, seed: random() });
   }
   return obstacles;
@@ -239,9 +253,20 @@ export function spawnObstacle({
   const isMazeWay = (c) =>
     Boolean(
       maze &&
-        ((c.x === maze.passage.x && c.y === maze.passage.y) || (c.x === maze.gate.x && c.y === maze.gate.y)),
+      ((c.x === maze.passage.x && c.y === maze.passage.y) ||
+        (c.x === maze.gate.x && c.y === maze.gate.y)),
     );
-  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood, boss }).filter(
+  const cells = reachableCells({
+    cols,
+    rows,
+    segments,
+    obstacles,
+    movers,
+    food,
+    goldenFish,
+    specialFood,
+    boss,
+  }).filter(
     (c) => (!head || Math.max(Math.abs(c.x - head.x), Math.abs(c.y - head.y)) > 2) && !isMazeWay(c),
   );
   const cell = pickNotAtEdge(cells, cols, rows, random);
@@ -301,7 +326,8 @@ export function placeMaze({
 
   for (const line of lines) {
     const len = line.orient === 'h' ? cols : rows;
-    const pointAt = (i) => (line.orient === 'h' ? { x: i, y: line.index } : { x: line.index, y: i });
+    const pointAt = (i) =>
+      line.orient === 'h' ? { x: i, y: line.index } : { x: line.index, y: i };
     const free = [];
     for (let i = 1; i < len - 1; i++) {
       const p = pointAt(i);
@@ -316,7 +342,8 @@ export function placeMaze({
       }
     }
     if (pairs.length === 0) continue;
-    const [passageIndex, gateIndex] = pairs[Math.min(pairs.length - 1, Math.floor(random() * pairs.length))];
+    const [passageIndex, gateIndex] =
+      pairs[Math.min(pairs.length - 1, Math.floor(random() * pairs.length))];
     const passage = pointAt(passageIndex);
     const gate = pointAt(gateIndex);
     const boxes = [];
@@ -381,9 +408,17 @@ export function spawnMover({
   random = Math.random,
 } = {}) {
   const head = segments[0];
-  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood, boss }).filter(
-    (c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 5,
-  );
+  const cells = reachableCells({
+    cols,
+    rows,
+    segments,
+    obstacles,
+    movers,
+    food,
+    goldenFish,
+    specialFood,
+    boss,
+  }).filter((c) => !head || Math.abs(c.x - head.x) + Math.abs(c.y - head.y) >= 5);
   const cell = pickNotAtEdge(cells, cols, rows, random);
   if (!cell) return null;
   const dir = MOVER_DIRS[Math.min(MOVER_DIRS.length - 1, Math.floor(random() * MOVER_DIRS.length))];
@@ -408,7 +443,17 @@ export function spawnMover({
  */
 export function stepMover(
   mover,
-  { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null, random = Math.random } = {},
+  {
+    cols,
+    rows,
+    segments = [],
+    obstacles = [],
+    movers = [],
+    food = null,
+    goldenFish = null,
+    specialFood = null,
+    random = Math.random,
+  } = {},
 ) {
   const blocked = new Set();
   const mark = (p) => {
@@ -490,7 +535,8 @@ function bossTrait(kind) {
 
 export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS) {
   // Во время ярости обычный замах не нужен: босс не должен замирать.
-  if (!boss || boss.windup > 0 || boss.rage > 0 || boss.stepMs <= bossTrait(boss.kind).minStepMs) return boss;
+  if (!boss || boss.windup > 0 || boss.rage > 0 || boss.stepMs <= bossTrait(boss.kind).minStepMs)
+    return boss;
   // Телеграф рывка: босс показывает направление, куда рванёт после замаха.
   return { ...boss, windup: windupMs, acc: 0, dash: { x: boss.dx, y: boss.dy }, dashLeft: 0 };
 }
@@ -502,22 +548,52 @@ export function startBossWindup(boss, windupMs = BOSS_WINDUP_MS) {
  */
 export function startBossRage(
   boss,
-  { warnMs = BOSS_RAGE_WARN_MS, rageMult = BOSS_RAGE_STEP_MULT, rageMinStepMs = BOSS_RAGE_MIN_STEP_MS, rampMs = BOSS_RAGE_RAMP_MS } = {},
+  {
+    warnMs = BOSS_RAGE_WARN_MS,
+    rageMult = BOSS_RAGE_STEP_MULT,
+    rageMinStepMs = BOSS_RAGE_MIN_STEP_MS,
+    rampMs = BOSS_RAGE_RAMP_MS,
+  } = {},
 ) {
   if (!boss || boss.rage > 0) return boss;
   const from = boss.stepMs;
   if (!(warnMs > 0)) {
     // Без предупреждения ярость включается сразу и сразу на полной скорости.
     const stepMs = Math.max(rageMinStepMs, Math.round(from * rageMult));
-    return { ...boss, stepMs, windup: 0, dash: null, dashLeft: 0, rage: 2, acc: 0, rageWarn: 0, rageT: rampMs, rageFrom: from };
+    return {
+      ...boss,
+      stepMs,
+      windup: 0,
+      dash: null,
+      dashLeft: 0,
+      rage: 2,
+      acc: 0,
+      rageWarn: 0,
+      rageT: rampMs,
+      rageFrom: from,
+    };
   }
-  return { ...boss, windup: 0, dash: null, dashLeft: 0, acc: 0, rage: 1, rageWarn: warnMs, rageT: 0, rageFrom: from };
+  return {
+    ...boss,
+    windup: 0,
+    dash: null,
+    dashLeft: 0,
+    acc: 0,
+    rage: 1,
+    rageWarn: warnMs,
+    rageT: 0,
+    rageFrom: from,
+  };
 }
 
 /** Шаг босса в ярости: плавно идёт от rageFrom к цели за rampMs. */
 export function bossRageStepMs(
   boss,
-  { rageMult = BOSS_RAGE_STEP_MULT, rageMinStepMs = BOSS_RAGE_MIN_STEP_MS, rampMs = BOSS_RAGE_RAMP_MS } = {},
+  {
+    rageMult = BOSS_RAGE_STEP_MULT,
+    rageMinStepMs = BOSS_RAGE_MIN_STEP_MS,
+    rampMs = BOSS_RAGE_RAMP_MS,
+  } = {},
 ) {
   const from = Number.isFinite(boss?.rageFrom) && boss.rageFrom > 0 ? boss.rageFrom : boss.stepMs;
   const target = Math.max(rageMinStepMs, Math.round(from * rageMult));
@@ -564,7 +640,11 @@ export function advanceBossRage(
 export function advanceBossWindup(
   boss,
   dtMs,
-  { speedStepMs = BOSS_SPEED_STEP_MS, rageMult = BOSS_RAGE_STEP_MULT, rageMinStepMs = BOSS_RAGE_MIN_STEP_MS } = {},
+  {
+    speedStepMs = BOSS_SPEED_STEP_MS,
+    rageMult = BOSS_RAGE_STEP_MULT,
+    rageMinStepMs = BOSS_RAGE_MIN_STEP_MS,
+  } = {},
 ) {
   if (!boss || !(boss.windup > 0)) return boss;
   const left = Math.max(0, boss.windup - Math.max(0, dtMs));
@@ -576,9 +656,15 @@ export function advanceBossWindup(
   // Ярость отменяет рывок. Иначе рывок идёт туда, куда босс замахнулся
   // (старое сохранение без поля dash — в текущую сторону босса).
   // Король бежит две клетки, остальные виды — одну.
-  const dash = raging ? null : boss.dash && (boss.dash.x || boss.dash.y) ? boss.dash : { x: boss.dx, y: boss.dy };
+  const dash = raging
+    ? null
+    : boss.dash && (boss.dash.x || boss.dash.y)
+      ? boss.dash
+      : { x: boss.dx, y: boss.dy };
   const stageBonus = boss.stage >= 2 ? BOSS_DASH_STAGE2_BONUS : 0;
-  const dashLeft = raging ? 0 : Math.max(1, Math.floor(Number(bossTrait(boss.kind).dashCells) || 1) + stageBonus);
+  const dashLeft = raging
+    ? 0
+    : Math.max(1, Math.floor(Number(bossTrait(boss.kind).dashCells) || 1) + stageBonus);
   return { ...boss, windup: 0, dash, dashLeft, stepMs, acc: 0, rage: raging ? 2 : boss.rage };
 }
 
@@ -596,8 +682,8 @@ export function bossNightVision(boss) {
 
 /** Все четыре обычных вида побеждены (серебро или золото) — открыт финальный босс. */
 export function bossFinalUnlocked(medals = {}) {
-  return BOSS_KINDS.filter((kind) => !kind.final).every((kind) =>
-    medals && (medals[kind.id] === 'silver' || medals[kind.id] === 'gold'),
+  return BOSS_KINDS.filter((kind) => !kind.final).every(
+    (kind) => medals && (medals[kind.id] === 'silver' || medals[kind.id] === 'gold'),
   );
 }
 
@@ -613,7 +699,20 @@ export function bossOfDay(dateKey = '') {
  * Хулиган на второй стадии роняет коробку позади хвоста, если клетка свободна.
  * Возвращает новую помеху или null.
  */
-export function dropBossBox(boss, { cols, rows, segments = [], obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null, random = Math.random } = {}) {
+export function dropBossBox(
+  boss,
+  {
+    cols,
+    rows,
+    segments = [],
+    obstacles = [],
+    movers = [],
+    food = null,
+    goldenFish = null,
+    specialFood = null,
+    random = Math.random,
+  } = {},
+) {
   if (!boss || !Array.isArray(boss.segments) || boss.segments.length === 0) return null;
   const tail = boss.segments[boss.segments.length - 1];
   const x = tail.x - (boss.dx || 0);
@@ -643,7 +742,10 @@ export function dropBossBox(boss, { cols, rows, segments = [], obstacles = [], m
 export function bossStepMsForCat(kind, catInterval = BASE_INTERVAL, difficulty = 'normal') {
   const trait = bossTrait(kind);
   const diff = BOSS_DIFFICULTIES[difficulty] || BOSS_DIFFICULTIES.normal;
-  const interval = Math.min(BASE_INTERVAL, Math.max(MIN_INTERVAL, Number.isFinite(catInterval) ? catInterval : BASE_INTERVAL));
+  const interval = Math.min(
+    BASE_INTERVAL,
+    Math.max(MIN_INTERVAL, Number.isFinite(catInterval) ? catInterval : BASE_INTERVAL),
+  );
   const speedScale = interval / BASE_INTERVAL;
   return Math.max(BOSS_MIN_STEP_MS, Math.round(trait.stepMs * speedScale * diff.stepMult));
 }
@@ -665,9 +767,17 @@ export function spawnBoss({
   random = Math.random,
 } = {}) {
   const catHead = segments[0];
-  const cells = reachableCells({ cols, rows, segments, obstacles, movers, food, goldenFish, specialFood, boss }).filter(
-    (c) => !catHead || Math.abs(c.x - catHead.x) + Math.abs(c.y - catHead.y) >= 6,
-  );
+  const cells = reachableCells({
+    cols,
+    rows,
+    segments,
+    obstacles,
+    movers,
+    food,
+    goldenFish,
+    specialFood,
+    boss,
+  }).filter((c) => !catHead || Math.abs(c.x - catHead.x) + Math.abs(c.y - catHead.y) >= 6);
   // Честный старт: босс не появляется прямо на курсе кота.
   const straightAhead = (c) => {
     if (!catHead || !direction || !(direction.x || direction.y)) return false;
@@ -714,7 +824,9 @@ export function spawnBoss({
   const normalKinds = BOSS_KINDS.filter((b) => !b.final);
   const kind = BOSS_KINDS.some((b) => b.id === forcedKind)
     ? forcedKind
-    : normalKinds[Math.min(normalKinds.length - 1, Math.max(0, Math.floor(random() * normalKinds.length)))].id;
+    : normalKinds[
+        Math.min(normalKinds.length - 1, Math.max(0, Math.floor(random() * normalKinds.length)))
+      ].id;
   return {
     kind,
     difficulty: BOSS_DIFFICULTIES[difficulty] ? difficulty : 'normal',
@@ -752,7 +864,10 @@ export function spawnBoss({
 export function bossInterceptCells(boss) {
   if (!boss || !boss.kind) return BOSS_INTERCEPT_CELLS;
   const trait = bossTrait(boss.kind);
-  const alt = boss.stage >= 2 && Array.isArray(trait.interceptAlt2) ? trait.interceptAlt2 : trait.interceptAlt;
+  const alt =
+    boss.stage >= 2 && Array.isArray(trait.interceptAlt2)
+      ? trait.interceptAlt2
+      : trait.interceptAlt;
   if (Array.isArray(alt) && alt.length > 0) {
     const step = Math.max(0, Math.floor(Number(boss?.steps) || 0));
     const cells = Number(alt[step % alt.length]);
@@ -761,7 +876,11 @@ export function bossInterceptCells(boss) {
   return BOSS_INTERCEPT_CELLS;
 }
 
-export function bossTarget(segments = [], direction = null, { cols = Infinity, rows = Infinity, cells = BOSS_INTERCEPT_CELLS } = {}) {
+export function bossTarget(
+  segments = [],
+  direction = null,
+  { cols = Infinity, rows = Infinity, cells = BOSS_INTERCEPT_CELLS } = {},
+) {
   const head = segments[0];
   if (!head) return null;
   if (!direction || (!direction.x && !direction.y)) return head;
@@ -775,7 +894,17 @@ export function bossTarget(segments = [], direction = null, { cols = Infinity, r
 
 export function stepBoss(
   boss,
-  { cols, rows, segments = [], direction = null, obstacles = [], movers = [], food = null, goldenFish = null, specialFood = null } = {},
+  {
+    cols,
+    rows,
+    segments = [],
+    direction = null,
+    obstacles = [],
+    movers = [],
+    food = null,
+    goldenFish = null,
+    specialFood = null,
+  } = {},
 ) {
   if (!boss || !Array.isArray(boss.segments) || boss.segments.length < 2) return boss;
   const head = boss.segments[0];
@@ -797,7 +926,12 @@ export function stepBoss(
   const own = new Set();
   for (const s of boss.segments.slice(1)) own.add(s.y * cols + s.x);
   const can = (x, y) =>
-    x >= 0 && x < cols && y >= 0 && y < rows && !blocked.has(y * cols + x) && !own.has(y * cols + x);
+    x >= 0 &&
+    x < cols &&
+    y >= 0 &&
+    y < rows &&
+    !blocked.has(y * cols + x) &&
+    !own.has(y * cols + x);
   const dx = target ? target.x - head.x : 0;
   const dy = target ? target.y - head.y : 0;
   const dirs = [];
@@ -854,9 +988,12 @@ export function stepBoss(
     if (left > 0) return moveTo(d, { nextDash: { x: d.x, y: d.y }, nextDashLeft: left });
     return moveTo(d, { afterDash: true });
   }
-  const valid = dirs.filter((d) => can(head.x + d.x, head.y + d.y) && !unfair(head.x + d.x, head.y + d.y));
+  const valid = dirs.filter(
+    (d) => can(head.x + d.x, head.y + d.y) && !unfair(head.x + d.x, head.y + d.y),
+  );
   if (valid.length === 0) return { ...boss, acc: 0, dash: null, dashLeft: 0 };
-  const distAfter = (d) => (target ? Math.abs(target.x - head.x - d.x) + Math.abs(target.y - head.y - d.y) : 0);
+  const distAfter = (d) =>
+    target ? Math.abs(target.x - head.x - d.x) + Math.abs(target.y - head.y - d.y) : 0;
   const distNow = target ? Math.abs(dx) + Math.abs(dy) : 0;
   // Босс идёт к цели кратчайшим путём, а при равных вариантах держит курс
   // по прямой, если только это не отводит его от цели.

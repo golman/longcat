@@ -32,9 +32,15 @@ test('рисунок повторяется при том же seed и меня�
   const path = straightPath(20);
   const a = patternMarks(path, { seed: 7 });
   const b = patternMarks(path, { seed: 7 });
-  assert.deepEqual(a.map((m) => m.x), b.map((m) => m.x));
+  assert.deepEqual(
+    a.map((m) => m.x),
+    b.map((m) => m.x),
+  );
   const c = patternMarks(path, { seed: 99 });
-  assert.notDeepEqual(a.map((m) => m.x), c.map((m) => m.x));
+  assert.notDeepEqual(
+    a.map((m) => m.x),
+    c.map((m) => m.x),
+  );
 });
 
 test('у панды чёрные плечи у головы и чёрный зад у хвоста', () => {
@@ -64,9 +70,15 @@ test('пятна панды большие и круглые, и хотя бы �
   const spots = pandaSpots(straightPath(20), { seed: 5 });
   assert.ok(spots.length >= 3, `пятен ${spots.length}`);
   assert.equal(spots[0].cut, true, 'первое пятно всегда обрезано краем');
-  assert.ok(spots.some((s) => s.cut), 'нет ни одного обрезанного пятна');
+  assert.ok(
+    spots.some((s) => s.cut),
+    'нет ни одного обрезанного пятна',
+  );
   for (const s of spots) {
-    assert.ok(s.radius >= CELL * 0.24 - 0.001 && s.radius <= CELL * 0.4 + 0.001, `радиус ${s.radius}`);
+    assert.ok(
+      s.radius >= CELL * 0.24 - 0.001 && s.radius <= CELL * 0.4 + 0.001,
+      `радиус ${s.radius}`,
+    );
   }
 });
 
@@ -74,9 +86,15 @@ test('пятна панды повторяются при том же seed и м
   const path = straightPath(20);
   const a = pandaSpots(path, { seed: 5 });
   const b = pandaSpots(path, { seed: 5 });
-  assert.deepEqual(a.map((s) => s.x), b.map((s) => s.x));
+  assert.deepEqual(
+    a.map((s) => s.x),
+    b.map((s) => s.x),
+  );
   const c = pandaSpots(path, { seed: 6 });
-  assert.notDeepEqual(a.map((s) => s.x), c.map((s) => s.x));
+  assert.notDeepEqual(
+    a.map((s) => s.x),
+    c.map((s) => s.x),
+  );
 });
 
 test('без пути пятен панды нет', () => {

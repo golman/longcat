@@ -1,14 +1,12 @@
-import {
-  CELL,
-  CHARACTERS,
-} from '../config.js';
+import { CELL, CHARACTERS } from '../config.js';
 
 /* ---------- Расцветка и узор ---------- */
 
 /** Цвета животного: у кота с бантиком своя, отдельная расцветка. */
 export function characterColors(character, bowOn, characters = CHARACTERS) {
   const base = characters[character] || characters.cat;
-  if ((character === 'cat' && bowOn || base.bow) && base.bowPalette) return { ...base, ...base.bowPalette };
+  if (((character === 'cat' && bowOn) || base.bow) && base.bowPalette)
+    return { ...base, ...base.bowPalette };
   return base;
 }
 

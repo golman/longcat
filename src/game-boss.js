@@ -23,20 +23,11 @@ import {
   isMedalUpgrade,
   spawnBoss,
 } from './rules.js';
-import {
-  saveBossBests,
-  saveBossMedals,
-  saveCoins,
-  todayKey,
-} from './storage.js';
+import { saveBossBests, saveBossMedals, saveCoins, todayKey } from './storage.js';
 import { hideBossBanner, showBossBanner } from './ui.js';
 import { showCoachMessage } from './coach.js';
 import { unlock, checkShopAchievements } from './achievements-ui.js';
-import {
-  soundBossMedal,
-  soundBossWin,
-  soundCoins,
-} from './audio.js';
+import { soundBossMedal, soundBossWin, soundCoins } from './audio.js';
 import { recordEvent } from './telemetry.js';
 import { beginLevel } from './game-levels.js';
 
@@ -115,7 +106,12 @@ export function winBossFight() {
   // Повторный бой с тем же видом в забеге даёт только базовые монеты.
   const kindForReward = game.boss.kind;
   const repeatFight = game.bossFoughtKinds.includes(kindForReward);
-  const rewards = bossRewards({ won: true, touched: game.bossTouched, runTimeMs: game.bossTimeMs, repeat: repeatFight });
+  const rewards = bossRewards({
+    won: true,
+    touched: game.bossTouched,
+    runTimeMs: game.bossTimeMs,
+    repeat: repeatFight,
+  });
   rewards.record = bossRecordBonus(game.bossBestNew);
   rewards.effort = 0;
   rewards.total += rewards.record;
@@ -165,7 +161,10 @@ export function winBossFight() {
     rewards: rewards.total,
   });
   // Короткий баннер с разбором наград и статистикой боя, без остановки забега.
-  const dist = game.bossMinDistance === null || game.bossMinDistance === undefined ? '—' : `${game.bossMinDistance}`;
+  const dist =
+    game.bossMinDistance === null || game.bossMinDistance === undefined
+      ? '—'
+      : `${game.bossMinDistance}`;
   const rage = ((Number(game.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
   let medalInfo = '';
   if (BOSS_MEDALS[kind] && game.bossMedalLevel) {
@@ -207,7 +206,9 @@ export function announceBoss() {
   const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
   const voice = BOSS_VOICES[kind.id] || BOSS_VOICES.gray;
   const prefix = kind.final ? 'Финальный босс! ' : 'Босс: ';
-  showCoachMessage(`${prefix}${kind.name}. ${voice.start} Съешь ${BOSS_WIN_AT} рыбок и не врезайся в него!`);
+  showCoachMessage(
+    `${prefix}${kind.name}. ${voice.start} Съешь ${BOSS_WIN_AT} рыбок и не врезайся в него!`,
+  );
   showBossBanner(`Босс: ${kind.name}`, voice.start);
   const head = game.segments[0];
   game.floaters.push({
@@ -219,4 +220,3 @@ export function announceBoss() {
     big: true,
   });
 }
-

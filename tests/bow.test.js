@@ -14,4 +14,3 @@ test('бантик включается только у кота', () => {
   assert.equal(hasBow('panda', true), false);
   assert.equal(hasBow('unknown', true), false);
 });
-

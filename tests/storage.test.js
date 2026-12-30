@@ -3,9 +3,15 @@ import assert from 'node:assert/strict';
 
 const store = new Map();
 globalThis.localStorage = {
-  getItem(key) { return store.has(key) ? store.get(key) : null; },
-  setItem(key, value) { store.set(key, String(value)); },
-  removeItem(key) { store.delete(key); },
+  getItem(key) {
+    return store.has(key) ? store.get(key) : null;
+  },
+  setItem(key, value) {
+    store.set(key, String(value));
+  },
+  removeItem(key) {
+    store.delete(key);
+  },
 };
 
 const {
@@ -54,7 +60,10 @@ test('storage: старые режимы переносятся в сущест�
     { mode: 'calm', score: 10, length: 5, eaten: 2, date: '2026-01-01' },
     { mode: 'survival', score: 20, length: 6, eaten: 3, date: '2026-01-02' },
   ]);
-  assert.deepEqual(loadHistory().map((r) => r.mode), ['relax', 'timed']);
+  assert.deepEqual(
+    loadHistory().map((r) => r.mode),
+    ['relax', 'timed'],
+  );
 });
 
 test('storage: серия дней валидируется', () => {

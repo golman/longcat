@@ -51,9 +51,15 @@ test('темы поля из магазина важнее сезона и вс�
     const palette = boardPalette('winter', { theme: id });
     assert.equal(palette.board, theme.board);
     assert.ok(brightness(theme.board) < 0.4, `поле темы ${id} слишком светлое`);
-    assert.ok(SHOP_ITEMS.some((item) => item.id === id && item.preview), `нет товара для темы ${id}`);
+    assert.ok(
+      SHOP_ITEMS.some((item) => item.id === id && item.preview),
+      `нет товара для темы ${id}`,
+    );
   }
-  assert.equal(boardPalette('autumn', { theme: 'theme_night' }).board, FIELD_THEMES.theme_night.board);
+  assert.equal(
+    boardPalette('autumn', { theme: 'theme_night' }).board,
+    FIELD_THEMES.theme_night.board,
+  );
 });
 
 test('у каждого сезона есть своя косметика в магазине', () => {

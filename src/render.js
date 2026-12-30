@@ -8,12 +8,19 @@ import { game } from './state.js';
 import { ctx } from './render-context.js';
 import { drawCat } from './render-cat.js';
 
-import { drawBoard, drawObstacles, drawSpecial, drawFood, drawParticles, drawFloaters, roundRectPath } from './render-world.js';
+import {
+  drawBoard,
+  drawObstacles,
+  drawSpecial,
+  drawFood,
+  drawParticles,
+  drawFloaters,
+  roundRectPath,
+} from './render-world.js';
 export { catEarShape, drawSparkle } from './render-cat.js';
 
 export { MAX_PARTICLES, spawnBurst, spawnFadeSparkles, updateEffects } from './render-effects.js';
 export { initRender } from './render-context.js';
-
 
 /* ---------- Rendering ---------- */
 

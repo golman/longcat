@@ -1,8 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BOSS_EFFORT_AT, BOSS_EFFORT_COINS, BOSS_NO_HIT_COINS, BOSS_RECORD_COINS, BOSS_TIME_COIN_PER_SEC, BOSS_TIME_MAX_COINS, BOSS_TIME_PAR_MS, BOSS_WIN_COINS, COINS_PER_POINT, COINS_RUN_BASE, SHOP_ITEMS } from '../src/config.js';
-import { bossEffortBonus, bossMedalLevel, bossNoHitBonus, bossRecordBonus, bossRewardParts, bossRewards, bossTimeBonus, bossWinBonus, coinsForRun, isMedalUpgrade } from '../src/rules.js';
+import {
+  BOSS_EFFORT_AT,
+  BOSS_EFFORT_COINS,
+  BOSS_NO_HIT_COINS,
+  BOSS_RECORD_COINS,
+  BOSS_TIME_COIN_PER_SEC,
+  BOSS_TIME_MAX_COINS,
+  BOSS_TIME_PAR_MS,
+  BOSS_WIN_COINS,
+  COINS_PER_POINT,
+  COINS_RUN_BASE,
+  SHOP_ITEMS,
+} from '../src/config.js';
+import {
+  bossEffortBonus,
+  bossMedalLevel,
+  bossNoHitBonus,
+  bossRecordBonus,
+  bossRewardParts,
+  bossRewards,
+  bossTimeBonus,
+  bossWinBonus,
+  coinsForRun,
+  isMedalUpgrade,
+} from '../src/rules.js';
 
 test('монеты за забег растут вместе со счётом', () => {
   assert.equal(coinsForRun(0), COINS_RUN_BASE);
@@ -47,7 +70,12 @@ test('награды за босса: чистая победа, время до
   assert.deepEqual(clean, { win: BOSS_WIN_COINS, noHit: BOSS_NO_HIT_COINS, time: 60, total: 310 });
   const touched = bossRewards({ won: true, touched: true, runTimeMs: 50000 });
   assert.deepEqual(touched, { win: BOSS_WIN_COINS, noHit: 0, time: 0, total: BOSS_WIN_COINS });
-  assert.deepEqual(bossRewards({ won: false, touched: false, runTimeMs: 0 }), { win: 0, noHit: 0, time: 0, total: 0 });
+  assert.deepEqual(bossRewards({ won: false, touched: false, runTimeMs: 0 }), {
+    win: 0,
+    noHit: 0,
+    time: 0,
+    total: 0,
+  });
   // Рекорд вида и утешительный приз за 10+ рыбок.
   assert.equal(bossRecordBonus(true), BOSS_RECORD_COINS);
   assert.equal(bossRecordBonus(false), 0);
@@ -76,7 +104,9 @@ test('разбор наград за бой перечисляет только 
     'за время боя +60',
     'рекорд вида +50',
   ]);
-  assert.deepEqual(bossRewardParts({ win: 0, noHit: 0, time: 0, record: 0, effort: 40 }), ['за старание +40']);
+  assert.deepEqual(bossRewardParts({ win: 0, noHit: 0, time: 0, record: 0, effort: 40 }), [
+    'за старание +40',
+  ]);
   assert.deepEqual(bossRewardParts({}), []);
   assert.deepEqual(bossRewardParts(null), []);
 });
@@ -92,6 +122,12 @@ test('баланс: первый товар после 1–2 средних за
   const coins = coinsForRun(500);
   const runsForCheapest = Math.ceil(cheapest / coins);
   const runsForPriciest = Math.ceil(priciest / coins);
-  assert.ok(runsForCheapest >= 1 && runsForCheapest <= 2, `дешёвый товар: ${runsForCheapest} забегов`);
-  assert.ok(runsForPriciest >= 5 && runsForPriciest <= 8, `дорогой товар: ${runsForPriciest} забегов`);
+  assert.ok(
+    runsForCheapest >= 1 && runsForCheapest <= 2,
+    `дешёвый товар: ${runsForCheapest} забегов`,
+  );
+  assert.ok(
+    runsForPriciest >= 5 && runsForPriciest <= 8,
+    `дорогой товар: ${runsForPriciest} забегов`,
+  );
 });

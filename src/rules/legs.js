@@ -1,6 +1,4 @@
-import {
-  CELL,
-} from '../config.js';
+import { CELL } from '../config.js';
 
 /* ---------- Лапы ---------- */
 

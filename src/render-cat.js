@@ -52,8 +52,8 @@ function buildCatPath(alpha) {
   const ny = head.y + game.direction.y;
   const willEat = Boolean(
     (game.food && nx === game.food.x && ny === game.food.y) ||
-      (game.goldenFish && nx === game.goldenFish.x && ny === game.goldenFish.y) ||
-      (game.specialFood && nx === game.specialFood.x && ny === game.specialFood.y),
+    (game.goldenFish && nx === game.goldenFish.x && ny === game.goldenFish.y) ||
+    (game.specialFood && nx === game.specialFood.x && ny === game.specialFood.y),
   );
 
   if (!willEat && game.segments.length > 1) {
@@ -70,14 +70,51 @@ const TRAIL_STYLES = {
   trail_gold: { stroke: '#f4b63f', tip: '#ffe08a', glow: '#f4b63f', sparkle: '255, 246, 201' },
   trail_leaves: { stroke: '#c96a2e', tip: '#ffb877', glow: '#e08a3c', sparkle: '255, 205, 150' },
   trail_sun: { stroke: '#ffcf4d', tip: '#fff0a8', glow: '#ffb63f', sparkle: '255, 236, 170' },
-  trail_stars: { stroke: '#8fc7ff', tip: '#e6f4ff', glow: '#8fc7ff', sparkle: '220, 238, 255', stars: true },
-  trail_bubbles: { stroke: '#9fd8ff', tip: '#e8f6ff', glow: '#9fd8ff', sparkle: '220, 240, 255', bubbles: true },
-  trail_rainbow: { stroke: '#ffb86b', tip: '#fff3a6', glow: '#ffb86b', sparkle: '255, 235, 160', rainbow: true },
-  trail_hearts: { stroke: '#ff7f9e', tip: '#ffd0dc', glow: '#ff7f9e', sparkle: '255, 190, 210', hearts: true },
-  trail_snow: { stroke: '#bfe6ff', tip: '#ffffff', glow: '#bfe6ff', sparkle: '235, 248, 255', flakes: true },
+  trail_stars: {
+    stroke: '#8fc7ff',
+    tip: '#e6f4ff',
+    glow: '#8fc7ff',
+    sparkle: '220, 238, 255',
+    stars: true,
+  },
+  trail_bubbles: {
+    stroke: '#9fd8ff',
+    tip: '#e8f6ff',
+    glow: '#9fd8ff',
+    sparkle: '220, 240, 255',
+    bubbles: true,
+  },
+  trail_rainbow: {
+    stroke: '#ffb86b',
+    tip: '#fff3a6',
+    glow: '#ffb86b',
+    sparkle: '255, 235, 160',
+    rainbow: true,
+  },
+  trail_hearts: {
+    stroke: '#ff7f9e',
+    tip: '#ffd0dc',
+    glow: '#ff7f9e',
+    sparkle: '255, 190, 210',
+    hearts: true,
+  },
+  trail_snow: {
+    stroke: '#bfe6ff',
+    tip: '#ffffff',
+    glow: '#bfe6ff',
+    sparkle: '235, 248, 255',
+    flakes: true,
+  },
 };
 
-const RAINBOW_COLORS = ['255, 107, 107', '255, 184, 77', '255, 230, 109', '123, 220, 138', '107, 184, 255', '180, 140, 255'];
+const RAINBOW_COLORS = [
+  '255, 107, 107',
+  '255, 184, 77',
+  '255, 230, 109',
+  '123, 220, 138',
+  '107, 184, 255',
+  '180, 140, 255',
+];
 
 function drawHeart(x, y, size, alpha, rgb) {
   ctx.save();
@@ -165,7 +202,10 @@ function drawTail(pts, t, who) {
 
   const sway = Math.sin(t * 3.6 + 0.4) * 3.2;
   const start = { x: tip.x - tx * 4, y: tip.y - ty * 4 };
-  const cp = { x: tip.x + tx * 9 + px * (2 + sway * 0.4), y: tip.y + ty * 9 + py * (2 + sway * 0.4) };
+  const cp = {
+    x: tip.x + tx * 9 + px * (2 + sway * 0.4),
+    y: tip.y + ty * 9 + py * (2 + sway * 0.4),
+  };
   const end = { x: tip.x + tx * 11 + px * (10 + sway), y: tip.y + ty * 11 + py * (10 + sway) };
 
   const strokeTail = (color, width) => {
@@ -263,7 +303,8 @@ function drawBodyPattern(pts, who) {
     ctx.restore();
     return;
   }
-  const gaps = who.pattern === 'spots' ? { minGap: 0.6, maxGap: 1.4 } : { minGap: 0.4, maxGap: 1.1 };
+  const gaps =
+    who.pattern === 'spots' ? { minGap: 0.6, maxGap: 1.4 } : { minGap: 0.4, maxGap: 1.1 };
   const marks = patternMarks(pts, { ...gaps, seed: game.patternSeed });
   ctx.lineCap = 'round';
   if (who.pattern === 'spots') {
@@ -596,7 +637,15 @@ function drawFlower(r) {
   for (let i = 0; i < 5; i++) {
     const angle = (i / 5) * TAU;
     ctx.beginPath();
-    ctx.ellipse(Math.cos(angle) * 0.16 * r, Math.sin(angle) * 0.16 * r, 0.12 * r, 0.09 * r, angle, 0, TAU);
+    ctx.ellipse(
+      Math.cos(angle) * 0.16 * r,
+      Math.sin(angle) * 0.16 * r,
+      0.12 * r,
+      0.09 * r,
+      angle,
+      0,
+      TAU,
+    );
     ctx.fillStyle = '#f3b2ad';
     ctx.fill();
     ctx.stroke();
@@ -696,7 +745,12 @@ function drawHood(r) {
   ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
   for (const side of [-1, 1]) {
-    roundedTri([-0.02 * r, side * 0.3 * r], [-0.12 * r, side * 0.64 * r], [-0.26 * r, side * 0.34 * r], 0.24);
+    roundedTri(
+      [-0.02 * r, side * 0.3 * r],
+      [-0.12 * r, side * 0.64 * r],
+      [-0.26 * r, side * 0.34 * r],
+      0.24,
+    );
     ctx.fillStyle = '#e9553c';
     ctx.fill();
     ctx.stroke();
@@ -842,13 +896,23 @@ function drawHead(p, dir, t, who, popScale) {
   if (who.ears === 'fox') {
     // Лис: острые уши с тёмными кончиками, белая мордочка.
     for (const side of [-1, 1]) {
-      roundedTri([-0.06 * r, side * 0.42 * r], [-0.54 * r, side * 1.06 * r], [-0.64 * r, side * 0.2 * r], 0.18);
+      roundedTri(
+        [-0.06 * r, side * 0.42 * r],
+        [-0.54 * r, side * 1.06 * r],
+        [-0.64 * r, side * 0.2 * r],
+        0.18,
+      );
       ctx.fillStyle = who.body;
       ctx.fill();
       ctx.strokeStyle = COLORS.ink;
       ctx.lineWidth = 2.6;
       ctx.stroke();
-      roundedTri([-0.38 * r, side * 0.84 * r], [-0.54 * r, side * 1.06 * r], [-0.62 * r, side * 0.6 * r], 0.14);
+      roundedTri(
+        [-0.38 * r, side * 0.84 * r],
+        [-0.54 * r, side * 1.06 * r],
+        [-0.62 * r, side * 0.6 * r],
+        0.14,
+      );
       ctx.fillStyle = '#3d2a1e';
       ctx.fill();
     }
@@ -998,7 +1062,14 @@ export function drawCat(alpha, t) {
   const base = characterColors(game.character, game.bow);
   const neon = game.activeCosmetic === 'theme_neon';
   const who = neon
-    ? { ...base, body: '#2de2e6', inner: '#ff2bd6', nose: '#ff2bd6', tailTip: '#ff2bd6', stripe: '#ff8ae2' }
+    ? {
+        ...base,
+        body: '#2de2e6',
+        inner: '#ff2bd6',
+        nose: '#ff2bd6',
+        tailTip: '#ff2bd6',
+        stripe: '#ff8ae2',
+      }
     : base;
   const pts = buildCatPath(alpha);
   const bodyOutline = CELL * 0.74;
@@ -1054,7 +1125,8 @@ export function drawCat(alpha, t) {
 
   drawBodyPattern(pts, who);
   drawHead(pts[0], game.direction, t, who, game.eatFlash);
-  if (game.owned.includes('perk_steady') && game.runTime < STEADY_START_MS) drawSteadyHalo(pts[0], t);
+  if (game.owned.includes('perk_steady') && game.runTime < STEADY_START_MS)
+    drawSteadyHalo(pts[0], t);
   if (game.shield) drawShieldBubble(pts[0], t);
   ctx.restore();
 }

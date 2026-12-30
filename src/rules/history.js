@@ -1,6 +1,4 @@
-import {
-  HISTORY_LIMIT,
-} from '../config.js';
+import { HISTORY_LIMIT } from '../config.js';
 
 /* ---------- История забегов ---------- */
 

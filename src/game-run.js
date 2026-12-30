@@ -7,12 +7,61 @@ import { applyFieldSpec, game } from './state.js';
 import { announceBoss } from './game-boss.js';
 import { beginLevel } from './game-levels.js';
 import { spawnFood, spawnGoldenFish, startGoldenFish } from './game-food.js';
-import { createRng } from './rng.js';import { hideBossBanner, updateDailyUI, updateUI } from './ui.js';import { addRunToHistory, bossEffortBonus, bossRecordBonus, bossRewards, coinsForRun, comboAfterFishMiss, claimStreakRewards, comboAfterGoldenMiss, currentStreak, dailyRunSeed, goldenSpawnRules, nextStreak, snapshotRun, stepInterval } from './rules.js';
-import { clearSavedRun, saveBossBests, saveCoins, saveDailyDone, saveField, saveHistory, saveMode, saveRecords, saveSavedRun, saveStreak, saveStreakClaimed, todayKey } from './storage.js';
-import { duckMusic, soundCoins, soundCrash, soundDaily, soundPause, soundRecord, soundResume, soundShield, soundStart, soundTimeUp, soundWin, startMusic, stopMusic } from './audio.js';
+import { createRng } from './rng.js';
+import { hideBossBanner, updateDailyUI, updateUI } from './ui.js';
+import {
+  addRunToHistory,
+  bossEffortBonus,
+  bossRecordBonus,
+  bossRewards,
+  coinsForRun,
+  comboAfterFishMiss,
+  claimStreakRewards,
+  comboAfterGoldenMiss,
+  currentStreak,
+  dailyRunSeed,
+  goldenSpawnRules,
+  nextStreak,
+  snapshotRun,
+  stepInterval,
+} from './rules.js';
+import {
+  clearSavedRun,
+  saveBossBests,
+  saveCoins,
+  saveDailyDone,
+  saveField,
+  saveHistory,
+  saveMode,
+  saveRecords,
+  saveSavedRun,
+  saveStreak,
+  saveStreakClaimed,
+  todayKey,
+} from './storage.js';
+import {
+  duckMusic,
+  soundCoins,
+  soundCrash,
+  soundDaily,
+  soundPause,
+  soundRecord,
+  soundResume,
+  soundShield,
+  soundStart,
+  soundTimeUp,
+  soundWin,
+  startMusic,
+  stopMusic,
+} from './audio.js';
 import { recordEvent } from './telemetry.js';
-import { showOverlay, hideOverlay } from './overlay-ui.js';import { canvasWrap, pauseBtn } from './dom.js';
-import { setupCanvas } from './canvas-setup.js';import { showCoachTip, hideCoachTip } from './coach.js';import { checkShopAchievements, unlock } from './achievements-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';export function maybeSpawnGoldenFish() {
+import { showOverlay, hideOverlay } from './overlay-ui.js';
+import { canvasWrap, pauseBtn } from './dom.js';
+import { setupCanvas } from './canvas-setup.js';
+import { showCoachTip, hideCoachTip } from './coach.js';
+import { checkShopAchievements, unlock } from './achievements-ui.js';
+import { renderHistory, renderLeaderboard } from './history-ui.js';
+export function maybeSpawnGoldenFish() {
   if (game.goldenFish) return;
   game.goldenStreak += 1;
   const { minEaten, chance, guarantee } = goldenSpawnRules(game.owned);
@@ -152,7 +201,6 @@ export function completeDaily() {
   checkShopAchievements();
 }
 
-
 /**
  * Текст для кнопки «Поделиться». Если в забеге был бой с боссом, показывает,
  * победил ли кот, и честно называет рекорд вида: новый или прежний.
@@ -170,7 +218,8 @@ export function shareText(g = game) {
     : best > 0
       ? `лучший результат вида ${best} не побит`
       : 'рекорда вида пока нет';
-  const dist = g.bossMinDistance === null || g.bossMinDistance === undefined ? '—' : `${g.bossMinDistance} кл`;
+  const dist =
+    g.bossMinDistance === null || g.bossMinDistance === undefined ? '—' : `${g.bossMinDistance} кл`;
   const rage = ((Number(g.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
   const result = won ? `Победил босса «${name}»` : `Не победил босса «${name}»`;
   return `${base} ${result}: ${record}, дистанция ${dist}, ярость ${rage} с.`;
@@ -265,7 +314,11 @@ export function continueRun() {
   game.levelGolden = saved.levelGolden;
   game.levelSpecial = saved.levelSpecial;
   game.maze = saved.maze
-    ? { gate: { ...saved.maze.gate }, passage: { ...saved.maze.passage }, opened: saved.maze.opened }
+    ? {
+        gate: { ...saved.maze.gate },
+        passage: { ...saved.maze.passage },
+        opened: saved.maze.opened,
+      }
     : null;
   game.mazePassed = saved.mazePassed;
   game.goldenFish = saved.goldenFish ? { x: saved.goldenFish.x, y: saved.goldenFish.y } : null;
@@ -347,7 +400,10 @@ export function resumeGame() {
 
 export function pauseGame() {
   if (game.state !== 'running') return;
-  game.frozenAlpha = Math.max(0, Math.min(1, game.acc / stepInterval(game.interval, game.slowRemaining)));
+  game.frozenAlpha = Math.max(
+    0,
+    Math.min(1, game.acc / stepInterval(game.interval, game.slowRemaining)),
+  );
   game.state = 'paused';
   pauseBtn.hidden = true;
   stopMusic();
@@ -398,7 +454,11 @@ export function endRun(reason) {
       saveBossBests(game.bossBests);
     }
     const repeatFight = game.bossFoughtKinds.includes(game.boss.kind);
-    const rewards = bossRewards({ won: false, touched: game.bossTouched, runTimeMs: game.bossTimeMs });
+    const rewards = bossRewards({
+      won: false,
+      touched: game.bossTouched,
+      runTimeMs: game.bossTimeMs,
+    });
     rewards.record = bossRecordBonus(game.bossBestNew);
     rewards.effort = repeatFight ? 0 : bossEffortBonus({ won, eaten: game.bossEaten });
     rewards.total += rewards.record + rewards.effort;

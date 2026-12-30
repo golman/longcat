@@ -17,7 +17,11 @@ import {
   MODES,
   SHOP_ITEMS,
 } from './config.js';
-import { applyFieldSpec, game } from './state.js';import { createRng } from './rng.js';import { joystickDirection, swipeDirection } from './touch.js';import { updateTimerUI, updateUI, uiHooks } from './ui.js';import {
+import { applyFieldSpec, game } from './state.js';
+import { createRng } from './rng.js';
+import { joystickDirection, swipeDirection } from './touch.js';
+import { updateTimerUI, updateUI, uiHooks } from './ui.js';
+import {
   advanceBossRage,
   advanceBossRest,
   advanceBossWindup,
@@ -110,7 +114,10 @@ import {
   tone,
   vibrate,
 } from './audio.js';
-import { draw, initRender, updateEffects } from './render.js';import { popupTemplate, syncModePicker } from './overlay.js';import { getLang, setLang, loadLang, saveLang } from './i18n.js';import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
+import { draw, initRender, updateEffects } from './render.js';
+import { popupTemplate, syncModePicker } from './overlay.js';
+import { getLang, setLang, loadLang, saveLang } from './i18n.js';
+import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
 /* ---------- DOM ---------- */
 
 import {
@@ -130,7 +137,9 @@ import {
   infoTabs,
   infoPanels,
 } from './dom.js';
-import { showOverlay } from './overlay-ui.js';import { setupCanvas } from './canvas-setup.js';import {
+import { showOverlay } from './overlay-ui.js';
+import { setupCanvas } from './canvas-setup.js';
+import {
   expireSpecialFood,
   bumpBest,
   checkLevel,
@@ -146,9 +155,15 @@ import { showOverlay } from './overlay-ui.js';import { setupCanvas } from './can
   tick,
   inputDir,
   activateGhost,
-  shareText
+  shareText,
 } from './game-flow.js';
-import { checkShopAchievements, renderAchievements, updateAchievementsUI } from './achievements-ui.js';import { renderHelp } from './help-ui.js';import { renderHistory, renderLeaderboard } from './history-ui.js';
+import {
+  checkShopAchievements,
+  renderAchievements,
+  updateAchievementsUI,
+} from './achievements-ui.js';
+import { renderHelp } from './help-ui.js';
+import { renderHistory, renderLeaderboard } from './history-ui.js';
 initRender(canvas);
 
 /* ---------- Canvas setup ---------- */
@@ -156,7 +171,6 @@ initRender(canvas);
 window.addEventListener('resize', setupCanvas);
 
 /* ---------- Game logic ---------- */
-
 
 /* ---------- Overlay ---------- */
 
@@ -436,7 +450,9 @@ async function handleClick(event) {
       try {
         await navigator.clipboard.writeText(`${text} ${url}`);
         button.textContent = 'Скопировано!';
-        setTimeout(() => { button.textContent = 'Поделиться'; }, 2000);
+        setTimeout(() => {
+          button.textContent = 'Поделиться';
+        }, 2000);
       } catch {
         /* ignore */
       }
@@ -470,9 +486,10 @@ popupContent.addEventListener('keydown', (event) => {
   const tabs = [...popupContent.querySelectorAll('[data-shop-tab]')];
   const index = tabs.indexOf(tab);
   if (index < 0) return;
-  const nextIndex = event.key === 'ArrowRight'
-    ? (index + 1) % tabs.length
-    : (index - 1 + tabs.length) % tabs.length;
+  const nextIndex =
+    event.key === 'ArrowRight'
+      ? (index + 1) % tabs.length
+      : (index - 1 + tabs.length) % tabs.length;
   game.shopTab = tabs[nextIndex].dataset.shopTab;
   openPopup('shop');
   requestAnimationFrame(() => {
@@ -484,8 +501,11 @@ popupContent.addEventListener('keydown', (event) => {
 
 popupContent.addEventListener('keydown', (event) => {
   if (event.key !== 'Tab') return;
-  const focusables = [...popupContent.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-    .filter((el) => !el.disabled && el.offsetParent !== null);
+  const focusables = [
+    ...popupContent.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    ),
+  ].filter((el) => !el.disabled && el.offsetParent !== null);
   if (focusables.length === 0) return;
   const first = focusables[0];
   const last = focusables[focusables.length - 1];
@@ -539,7 +559,6 @@ function setCharacter(next) {
   tone(700, 0, 0.08, { volume: 0.035 });
 }
 
-
 function setControlMode(next) {
   if (next !== 'joystick' && next !== 'swipe' && next !== 'buttons') return;
   if (game.state === 'running' || game.state === 'paused') return;
@@ -572,7 +591,9 @@ function syncToggle(kind, on) {
   });
 }
 
-const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+const motionQuery = window.matchMedia
+  ? window.matchMedia('(prefers-reduced-motion: reduce)')
+  : null;
 
 function updateReducedMotion() {
   game.reduceMotion = Boolean(game.reduceMotionPref || (motionQuery && motionQuery.matches));
@@ -593,7 +614,9 @@ function applySeason(season) {
   if (season) document.body.classList.add(`season-${season}`);
 }
 
-const colorSchemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+const colorSchemeQuery = window.matchMedia
+  ? window.matchMedia('(prefers-color-scheme: dark)')
+  : null;
 
 function applyTheme() {
   const mode = game.themeMode || 'auto';
@@ -606,9 +629,11 @@ function applyTheme() {
 
 overlay.addEventListener('keydown', (event) => {
   if (event.key !== 'Tab' || !overlay.classList.contains('is-visible')) return;
-  const focusables = [...overlayContent.querySelectorAll(
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  )];
+  const focusables = [
+    ...overlayContent.querySelectorAll(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ];
   if (focusables.length === 0) return;
   const first = focusables[0];
   const last = focusables[focusables.length - 1];
@@ -629,11 +654,18 @@ function frame(now) {
 
   if (game.state === 'running') {
     game.runTime += dt * 1000;
-    if (!game.dailyDone && game.dailyTask.type === 'time' && game.runTime >= game.dailyTask.target * 1000) {
+    if (
+      !game.dailyDone &&
+      game.dailyTask.type === 'time' &&
+      game.runTime >= game.dailyTask.target * 1000
+    ) {
       completeDaily();
     }
     game.acc += dt * 1000;
-    while (game.state === 'running' && game.acc >= stepInterval(game.interval, game.slowRemaining)) {
+    while (
+      game.state === 'running' &&
+      game.acc >= stepInterval(game.interval, game.slowRemaining)
+    ) {
       game.acc -= stepInterval(game.interval, game.slowRemaining);
       tick();
     }
@@ -698,7 +730,8 @@ function frame(now) {
         // Замах: босс замер и злится, шаг не идёт. Кончился замах — свист рывка.
         const wasWinding = game.boss.windup;
         game.boss = advanceBossWindup(game.boss, dt * 1000);
-        if (wasWinding > 0 && !(game.boss.windup > 0) && game.boss.dash) soundBossDash(game.boss.kind);
+        if (wasWinding > 0 && !(game.boss.windup > 0) && game.boss.dash)
+          soundBossDash(game.boss.kind);
       } else if (game.boss.rest > 0) {
         // Передышка между рывками: босс стоит на месте.
         game.boss = advanceBossRest(game.boss, dt * 1000);
@@ -828,7 +861,11 @@ window.addEventListener('keydown', (event) => {
 });
 
 pauseBtn.addEventListener('click', () => pauseGame());
-if (ghostBtn) ghostBtn.addEventListener('click', () => { activateGhost(); ghostBtn.blur(); });
+if (ghostBtn)
+  ghostBtn.addEventListener('click', () => {
+    activateGhost();
+    ghostBtn.blur();
+  });
 
 if (settingsBtn) {
   settingsBtn.addEventListener('click', (event) => {
@@ -1013,7 +1050,8 @@ function showUpdatePrompt() {
   const banner = document.createElement('div');
   banner.id = 'updateBanner';
   banner.className = 'update-banner';
-  banner.innerHTML = '<span>Доступна новая версия игры.</span><button type="button" class="btn btn--primary btn--compact" data-action="update-app">Обновить</button>';
+  banner.innerHTML =
+    '<span>Доступна новая версия игры.</span><button type="button" class="btn btn--primary btn--compact" data-action="update-app">Обновить</button>';
   document.body.appendChild(banner);
   const button = banner.querySelector('[data-action="update-app"]');
   if (button) {
@@ -1021,7 +1059,9 @@ function showUpdatePrompt() {
       if (swRegistration && swRegistration.waiting) {
         swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
-      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
+        once: true,
+      });
       setTimeout(() => window.location.reload(), 500);
     });
   }
@@ -1029,19 +1069,22 @@ function showUpdatePrompt() {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then((registration) => {
-      swRegistration = registration;
-      if (registration.waiting) showUpdatePrompt();
-      registration.addEventListener('updatefound', () => {
-        const newWorker = registration.installing;
-        if (!newWorker) return;
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            showUpdatePrompt();
-          }
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then((registration) => {
+        swRegistration = registration;
+        if (registration.waiting) showUpdatePrompt();
+        registration.addEventListener('updatefound', () => {
+          const newWorker = registration.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdatePrompt();
+            }
+          });
         });
-      });
-    }).catch(() => {});
+      })
+      .catch(() => {});
   });
 }
 
@@ -1125,7 +1168,8 @@ game.reduceMotionPref = loadReducedMotion();
 updateReducedMotion();
 game.lessFlashPref = loadLessFlash();
 updateLessFlash();
-if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('change', updateReducedMotion);
+if (motionQuery && motionQuery.addEventListener)
+  motionQuery.addEventListener('change', updateReducedMotion);
 loadLang();
 applyLangUI();
 applyControlUI();

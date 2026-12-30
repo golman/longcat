@@ -1,26 +1,95 @@
-
 /* ============================================================
    Longcat Snake — классическая «Змейка» с длинным котом.
    Здесь: игровой цикл, управление и связь модулей.
    ============================================================ */
 
-import { BOSS_DIFFICULTIES, BOSS_RAGE_AT, BOSS_RAGE_OFFSETS, BOSS_SHIELD_AT, BOSS_STAGE2_AT, BOSS_VOICES, BOSS_WIN_AT, CELL, MODES, SECOND_WIND_AT, SLOW_TIME, SPECIAL_TYPES, STEADY_START_MS } from './config.js';
+import {
+  BOSS_DIFFICULTIES,
+  BOSS_RAGE_AT,
+  BOSS_RAGE_OFFSETS,
+  BOSS_SHIELD_AT,
+  BOSS_STAGE2_AT,
+  BOSS_VOICES,
+  BOSS_WIN_AT,
+  CELL,
+  MODES,
+  SECOND_WIND_AT,
+  SLOW_TIME,
+  SPECIAL_TYPES,
+  STEADY_START_MS,
+} from './config.js';
 import { game } from './state.js';
 import { endRun, persistRun } from './game-run.js';
 import { bumpBest, openMazeGate, growWorld } from './game-levels.js';
 
-export { resetRound, completeDaily, shareText, startNewRun, persistRun, continueRun, resumeGame, pauseGame, endRun, activateGhost } from './game-run.js';
+export {
+  resetRound,
+  completeDaily,
+  shareText,
+  startNewRun,
+  persistRun,
+  continueRun,
+  resumeGame,
+  pauseGame,
+  endRun,
+  activateGhost,
+} from './game-run.js';
 
 import { winBossFight } from './game-boss.js';
-export { currentGoal, levelState, beginLevel, bumpBest, completeLevel, checkLevel, openMazeGate, growWorld } from './game-levels.js';
+export {
+  currentGoal,
+  levelState,
+  beginLevel,
+  bumpBest,
+  completeLevel,
+  checkLevel,
+  openMazeGate,
+  growWorld,
+} from './game-levels.js';
 export { startBossFight } from './game-boss.js';
-import { spawnFood, spawnGoldenFish, forceGoldenFish, maybeSpawnSpecialFood, startGoldenFish } from './game-food.js';
-export { spawnFood, spawnGoldenFish, spawnSpecialFood, maybeSpawnSpecialFood, expireSpecialFood, announceGoldenLure, forceGoldenFish } from './game-food.js';import { updateUI } from './ui.js';import { bossDistance, collisionReason, comboAfterFish, dropBossBox, comboAfterFishMiss, comboAfterGolden, comboAfterGoldenMiss, eatReward, eatsAt, goldenSpawnRules, intervalAfterEat, passedGate, queueDirection, shieldEscape, startBossRage, startBossWindup, takeQueuedTurn } from './rules.js';
+import {
+  spawnFood,
+  spawnGoldenFish,
+  forceGoldenFish,
+  maybeSpawnSpecialFood,
+  startGoldenFish,
+} from './game-food.js';
+export {
+  spawnFood,
+  spawnGoldenFish,
+  spawnSpecialFood,
+  maybeSpawnSpecialFood,
+  expireSpecialFood,
+  announceGoldenLure,
+  forceGoldenFish,
+} from './game-food.js';
+import { updateUI } from './ui.js';
+import {
+  bossDistance,
+  collisionReason,
+  comboAfterFish,
+  dropBossBox,
+  comboAfterFishMiss,
+  comboAfterGolden,
+  comboAfterGoldenMiss,
+  eatReward,
+  eatsAt,
+  goldenSpawnRules,
+  intervalAfterEat,
+  passedGate,
+  queueDirection,
+  shieldEscape,
+  startBossRage,
+  startBossWindup,
+  takeQueuedTurn,
+} from './rules.js';
 import { saveAch, saveRecords } from './storage.js';
 import { soundBossAlarm, soundEat, soundGolden, soundShield, soundSpecial } from './audio.js';
 import { spawnBurst, spawnFadeSparkles } from './render.js';
 
-import { showCoachTip } from './coach.js';import { unlock } from './achievements-ui.js';export function maybeSpawnGoldenFish() {
+import { showCoachTip } from './coach.js';
+import { unlock } from './achievements-ui.js';
+export function maybeSpawnGoldenFish() {
   if (game.goldenFish) return;
   game.goldenStreak += 1;
   const { minEaten, chance, guarantee } = goldenSpawnRules(game.owned);
@@ -63,7 +132,8 @@ export function tick() {
     specialFood: game.specialFood,
   });
 
-  const bossHit = !ghosting && Boolean(game.boss) && game.boss.segments.some((s) => nx === s.x && ny === s.y);
+  const bossHit =
+    !ghosting && Boolean(game.boss) && game.boss.segments.some((s) => nx === s.x && ny === s.y);
   if (bossHit) game.bossTouched = true;
   // Минимальная дистанция до босса за бой (головы в клетках).
   if (game.boss) {
@@ -227,7 +297,11 @@ export function tick() {
     if (MODES[game.mode].speedUp) {
       const steadyLocked = game.owned.includes('perk_steady') && game.runTime < STEADY_START_MS;
       if (!steadyLocked) {
-        game.interval = intervalAfterEat({ interval: game.interval, eaten: game.eaten, speedUp: true });
+        game.interval = intervalAfterEat({
+          interval: game.interval,
+          eaten: game.eaten,
+          speedUp: true,
+        });
       }
     }
     game.eatFlash = 1;
@@ -304,8 +378,10 @@ export function tick() {
       game.boss = nextBoss;
     }
     const baseRageAt =
-      (game.boss && BOSS_DIFFICULTIES[game.boss.difficulty] ? BOSS_DIFFICULTIES[game.boss.difficulty].rageAt : BOSS_RAGE_AT) || BOSS_RAGE_AT;
-    const kindOffset = game.boss ? (BOSS_RAGE_OFFSETS[game.boss.kind] || 0) : 0;
+      (game.boss && BOSS_DIFFICULTIES[game.boss.difficulty]
+        ? BOSS_DIFFICULTIES[game.boss.difficulty].rageAt
+        : BOSS_RAGE_AT) || BOSS_RAGE_AT;
+    const kindOffset = game.boss ? BOSS_RAGE_OFFSETS[game.boss.kind] || 0 : 0;
     // На поздних уровнях ярость чуть мягче: начинается на одну рыбку позже.
     const levelOffset = game.level >= 15 ? 1 : 0;
     const rageAt = Math.max(1, Math.min(BOSS_WIN_AT - 1, baseRageAt + kindOffset + levelOffset));
@@ -374,7 +450,14 @@ export function tick() {
         y: (ny + 0.5) * CELL + 16,
         life: 0,
         max: 1.2,
-        text: specialKind === 'mouse' ? 'Мышка!' : specialKind === 'milk' ? 'Замедление' : specialKind === 'shield' ? 'Щит!' : 'Мята!',
+        text:
+          specialKind === 'mouse'
+            ? 'Мышка!'
+            : specialKind === 'milk'
+              ? 'Замедление'
+              : specialKind === 'shield'
+                ? 'Щит!'
+                : 'Мята!',
         big: false,
       });
     }

@@ -2,13 +2,7 @@
    Longcat Snake — уровни, цели и рост мира
    ============================================================ */
 
-import {
-  BOSS_LEVEL_EVERY,
-  CELL,
-  FIELDS,
-  GATE_KIND,
-  LEVEL_BONUS,
-} from './config.js';
+import { BOSS_LEVEL_EVERY, CELL, FIELDS, GATE_KIND, LEVEL_BONUS } from './config.js';
 import { game } from './state.js';
 import {
   isLevelComplete,
@@ -30,7 +24,6 @@ import { recordEvent } from './telemetry.js';
 import { spawnFadeSparkles } from './render-effects.js';
 import { bestEl } from './dom.js';
 import { startBossFight } from './game-boss.js';
-
 
 export function currentGoal() {
   return levelGoal(game.level);

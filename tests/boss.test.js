@@ -110,7 +110,9 @@ test('босс не въезжает в своё туловище и хвост'
   const next = stepBoss(boss, { ...board, segments: [{ x: 2, y: 8 }] });
   assert.notEqual(next.dy, 0, 'босс должен обойти своё тело сбоку');
   assert.equal(new Set(next.segments.map((s) => `${s.x},${s.y}`)).size, 3);
-  assert.ok(!(next.segments[0].x === boss.segments[1].x && next.segments[0].y === boss.segments[1].y));
+  assert.ok(
+    !(next.segments[0].x === boss.segments[1].x && next.segments[0].y === boss.segments[1].y),
+  );
 });
 
 test('босс едет по прямой, а не петляет на каждом шаге', () => {
@@ -194,15 +196,27 @@ test('перед ускорением босс замирает, злится и
   assert.deepEqual(done.dash, { x: 1, y: 0 });
   assert.equal(done.dashLeft, 1);
   // Рывок идёт туда, куда босс замахнулся, и сбрасывает телеграф.
-  const dashed = stepBoss(done, { ...board, segments: [{ x: 8, y: 14 }], direction: { x: 0, y: 1 } });
+  const dashed = stepBoss(done, {
+    ...board,
+    segments: [{ x: 8, y: 14 }],
+    direction: { x: 0, y: 1 },
+  });
   assert.deepEqual([dashed.segments[0].x, dashed.segments[0].y], [9, 8]);
   assert.equal(dashed.dash, null);
   // Если путь рывка закрыт, босс ждёт и телеграф гаснет.
-  const walled = stepBoss(done, { ...board, segments: [{ x: 9, y: 8 }], direction: { x: 1, y: 0 } });
+  const walled = stepBoss(done, {
+    ...board,
+    segments: [{ x: 9, y: 8 }],
+    direction: { x: 1, y: 0 },
+  });
   assert.deepEqual([walled.segments[0].x, walled.segments[0].y], [8, 8]);
   assert.equal(walled.dash, null);
   // Телеграф не ведёт в клетку прямо перед головой кота: босс ждёт.
-  const fronted = stepBoss(done, { ...board, segments: [{ x: 10, y: 8 }], direction: { x: -1, y: 0 } });
+  const fronted = stepBoss(done, {
+    ...board,
+    segments: [{ x: 10, y: 8 }],
+    direction: { x: -1, y: 0 },
+  });
   assert.deepEqual([fronted.segments[0].x, fronted.segments[0].y], [8, 8]);
   assert.equal(fronted.dash, null);
 });
@@ -227,7 +241,11 @@ test('босс не встаёт прямо перед головой кота',
   // Если все шаги ведут в запретные клетки, босс ждёт на месте.
   // Босс в углу, единственный свободный шаг — клетка перед головой кота.
   const boxed = makeBoss({ segments: [cell(0, 0), cell(0, 1), cell(0, 2)], dx: 0, dy: 1 });
-  const wait = stepBoss(boxed, { ...board, segments: [{ x: 1, y: 1 }], direction: { x: 0, y: -1 } });
+  const wait = stepBoss(boxed, {
+    ...board,
+    segments: [{ x: 1, y: 1 }],
+    direction: { x: 0, y: -1 },
+  });
   assert.deepEqual([wait.segments[0].x, wait.segments[0].y], [0, 0]);
 });
 
@@ -240,10 +258,46 @@ test('на минимальной скорости босс больше не з
 });
 
 test('у каждого вида босса свой характер движения', () => {
-  assert.deepEqual(BOSS_TRAITS.gray, { stepMs: 520, minStepMs: 282, restEvery: 0, restMs: 0, dashCells: 1, dashRestMs: 0, interceptAlt: [2, 4], interceptAlt2: [5, 2] });
-  assert.deepEqual(BOSS_TRAITS.king, { stepMs: 600, minStepMs: 240, restEvery: 0, restMs: 0, dashCells: 2, dashRestMs: 0, interceptAlt: null, interceptAlt2: null });
-  assert.deepEqual(BOSS_TRAITS.bully, { stepMs: 460, minStepMs: 228, restEvery: 3, restMs: 85, dashCells: 1, dashRestMs: 340, interceptAlt: null, interceptAlt2: null });
-  assert.deepEqual(BOSS_TRAITS.night, { stepMs: 440, minStepMs: 200, restEvery: 2, restMs: 130, dashCells: 1, dashRestMs: 0, interceptAlt: null, interceptAlt2: null });
+  assert.deepEqual(BOSS_TRAITS.gray, {
+    stepMs: 520,
+    minStepMs: 282,
+    restEvery: 0,
+    restMs: 0,
+    dashCells: 1,
+    dashRestMs: 0,
+    interceptAlt: [2, 4],
+    interceptAlt2: [5, 2],
+  });
+  assert.deepEqual(BOSS_TRAITS.king, {
+    stepMs: 600,
+    minStepMs: 240,
+    restEvery: 0,
+    restMs: 0,
+    dashCells: 2,
+    dashRestMs: 0,
+    interceptAlt: null,
+    interceptAlt2: null,
+  });
+  assert.deepEqual(BOSS_TRAITS.bully, {
+    stepMs: 460,
+    minStepMs: 228,
+    restEvery: 3,
+    restMs: 85,
+    dashCells: 1,
+    dashRestMs: 340,
+    interceptAlt: null,
+    interceptAlt2: null,
+  });
+  assert.deepEqual(BOSS_TRAITS.night, {
+    stepMs: 440,
+    minStepMs: 200,
+    restEvery: 2,
+    restMs: 130,
+    dashCells: 1,
+    dashRestMs: 0,
+    interceptAlt: null,
+    interceptAlt2: null,
+  });
   assert.equal(BOSS_TRAITS.bossking.dashCells, 2);
   assert.ok(BOSS_TRAITS.bossking.stepMs < BOSS_TRAITS.king.stepMs);
   assert.equal(BOSS_WINDUP_MS, 500);
@@ -273,7 +327,11 @@ test('босс метит вперёд по ходу кота, чтобы вст
   assert.equal(bossTarget([], { x: 1, y: 0 }, board), null);
   // Кот внизу идёт вправо: босс не поворачивает назад к голове, а идёт вперёд
   // к месту на пути кота. Король метит ровно на три клетки вперёд.
-  const ahead = stepBoss(makeBoss({ kind: 'king' }), { ...board, segments: cat, direction: { x: 1, y: 0 } });
+  const ahead = stepBoss(makeBoss({ kind: 'king' }), {
+    ...board,
+    segments: cat,
+    direction: { x: 1, y: 0 },
+  });
   assert.equal(ahead.dx, 1);
   assert.equal(ahead.dy, 0);
   // Кот идёт вправо по соседней строке: босс сворачивает на его путь.
@@ -333,7 +391,13 @@ test('король делает рывок на две клетки, хулиг�
   const dir = { x: 0, y: 1 };
   const line = [cell(8, 8), cell(7, 8), cell(6, 8)];
   // Король: после замаха бежит две клетки в одну сторону.
-  const king = makeBoss({ kind: 'king', stepMs: BOSS_TRAITS.king.stepMs, segments: line, dx: 1, dy: 0 });
+  const king = makeBoss({
+    kind: 'king',
+    stepMs: BOSS_TRAITS.king.stepMs,
+    segments: line,
+    dx: 1,
+    dy: 0,
+  });
   const kingReady = advanceBossWindup(startBossWindup(king), BOSS_WINDUP_MS);
   assert.equal(kingReady.dashLeft, 2);
   const k1 = stepBoss(kingReady, { ...board, segments: cat, direction: dir });
@@ -345,7 +409,13 @@ test('король делает рывок на две клетки, хулиг�
   assert.equal(k2.dash, null);
   assert.equal(k2.dashLeft, 0);
   // Хулиган: короткий рывок на одну клетку и пауза подольше.
-  const bully = makeBoss({ kind: 'bully', stepMs: BOSS_TRAITS.bully.stepMs, segments: line, dx: 1, dy: 0 });
+  const bully = makeBoss({
+    kind: 'bully',
+    stepMs: BOSS_TRAITS.bully.stepMs,
+    segments: line,
+    dx: 1,
+    dy: 0,
+  });
   const bullyReady = advanceBossWindup(startBossWindup(bully), BOSS_WINDUP_MS);
   assert.equal(bullyReady.dashLeft, 1);
   const b1 = stepBoss(bullyReady, { ...board, segments: cat, direction: dir });
@@ -353,7 +423,11 @@ test('король делает рывок на две клетки, хулиг�
   assert.equal(b1.rest, BOSS_TRAITS.bully.dashRestMs);
   assert.equal(b1.dash, null);
   // Обычный шаг хулигана паузу после рывка не даёт.
-  const plain = stepBoss(makeBoss({ kind: 'bully', stepMs: BOSS_TRAITS.bully.stepMs }), { ...board, segments: cat, direction: dir });
+  const plain = stepBoss(makeBoss({ kind: 'bully', stepMs: BOSS_TRAITS.bully.stepMs }), {
+    ...board,
+    segments: cat,
+    direction: dir,
+  });
   assert.equal(plain.rest, 0);
 });
 
@@ -418,7 +492,10 @@ test('ярость: сначала 0,5 с мигает, потом плавно 
     cur = advanceBossRage(cur, 300);
     steps.push(cur.stepMs);
   }
-  assert.ok(steps.every((v, i) => i === 0 || v <= steps[i - 1]), 'шаг должен только уменьшаться');
+  assert.ok(
+    steps.every((v, i) => i === 0 || v <= steps[i - 1]),
+    'шаг должен только уменьшаться',
+  );
   assert.ok(steps[0] < base, 'скорость должна расти сразу после предупреждения');
   assert.ok(steps[0] > target, 'скорость не должна прыгать в цель скачком');
   // К концу разгона шаг выходит на цель.
@@ -541,9 +618,18 @@ test('старое сохранение босса из двух клеток п
   assert.equal(restored.boss.steps, 0);
   assert.equal(restored.boss.rage, 0);
   assert.equal(restored.boss.dashLeft, 0);
-  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 250 } }).boss.windup, 250);
-  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 'много' } }).boss.windup, 0);
-  const saved2 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, rest: 300, steps: 4, rage: 2 } });
+  assert.equal(
+    sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 250 } }).boss.windup,
+    250,
+  );
+  assert.equal(
+    sanitizeSavedRun({ ...saved, boss: { ...saved.boss, windup: 'много' } }).boss.windup,
+    0,
+  );
+  const saved2 = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, rest: 300, steps: 4, rage: 2 },
+  });
   assert.equal(saved2.boss.rest, 300);
   assert.equal(saved2.boss.steps, 4);
   assert.equal(saved2.boss.rage, 2);
@@ -558,7 +644,10 @@ test('старое сохранение босса из двух клеток п
   assert.equal(saved3.boss.rageFrom, 520);
   assert.equal(saved3.boss.rageT, 0);
   // Старое сохранение с замахом перед яростью становится предупреждением.
-  const legacy = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, stepMs: 520, rage: 1, windup: 300 } });
+  const legacy = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, stepMs: 520, rage: 1, windup: 300 },
+  });
   assert.equal(legacy.boss.rage, 1);
   assert.equal(legacy.boss.windup, 0);
   assert.equal(legacy.boss.rageWarn, BOSS_RAGE_WARN_MS);
@@ -570,14 +659,26 @@ test('старое сохранение босса из двух клеток п
   assert.equal(legacy2.boss.rageT, BOSS_RAGE_RAMP_MS);
   assert.equal(bossRageStepMs(legacy2.boss), 390);
   // Телеграф рывка сохраняется, а мусор в нём чистится.
-  const saved4 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 0, y: 1 }, windup: 200 } });
+  const saved4 = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, dash: { x: 0, y: 1 }, windup: 200 },
+  });
   assert.deepEqual(saved4.boss.dash, { x: 0, y: 1 });
-  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 5, y: 5 } } }).boss.dash, null);
+  assert.equal(
+    sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 5, y: 5 } } }).boss.dash,
+    null,
+  );
   // Старый замах без телеграфа: рывок смотрит в сторону босса.
-  const legacy3 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dx: 0, dy: 1, windup: 200 } });
+  const legacy3 = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, dx: 0, dy: 1, windup: 200 },
+  });
   assert.deepEqual(legacy3.boss.dash, { x: 0, y: 1 });
   // Ярость отменяет замах и телеграф.
-  const cancelled = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, rage: 1, windup: 300, dash: { x: 1, y: 0 } } });
+  const cancelled = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, rage: 1, windup: 300, dash: { x: 1, y: 0 } },
+  });
   assert.equal(cancelled.boss.windup, 0);
   assert.equal(cancelled.boss.dash, null);
   assert.equal(cancelled.boss.dashLeft, 0);
@@ -587,24 +688,46 @@ test('старое сохранение босса из двух клеток п
     boss: { ...saved.boss, kind: 'king', dash: { x: 1, y: 0 }, dashLeft: 2 },
   });
   assert.equal(saved5.boss.dashLeft, 2);
-  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 1, y: 0 } } }).boss.dashLeft, 1);
-  assert.equal(sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 5, y: 5 }, dashLeft: 2 } }).boss.dashLeft, 0);
+  assert.equal(
+    sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 1, y: 0 } } }).boss.dashLeft,
+    1,
+  );
+  assert.equal(
+    sanitizeSavedRun({ ...saved, boss: { ...saved.boss, dash: { x: 5, y: 5 }, dashLeft: 2 } }).boss
+      .dashLeft,
+    0,
+  );
   assert.equal(legacy3.boss.dashLeft, 1);
   // Вторая стадия и сложность сохраняются, мусор чистится.
-  const saved6 = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, stage: 2, difficulty: 'evil' } });
+  const saved6 = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, stage: 2, difficulty: 'evil' },
+  });
   assert.equal(saved6.boss.stage, 2);
   assert.equal(saved6.boss.difficulty, 'evil');
-  const badStage = sanitizeSavedRun({ ...saved, boss: { ...saved.boss, stage: 'много', difficulty: '???' } });
+  const badStage = sanitizeSavedRun({
+    ...saved,
+    boss: { ...saved.boss, stage: 'много', difficulty: '???' },
+  });
   assert.equal(badStage.boss.stage, 1);
   assert.equal(badStage.boss.difficulty, 'normal');
 });
 
 test('честный старт: босс не появляется на курсе кота', () => {
-  const cat = [{ x: 2, y: 8 }, { x: 1, y: 8 }, { x: 0, y: 8 }];
+  const cat = [
+    { x: 2, y: 8 },
+    { x: 1, y: 8 },
+    { x: 0, y: 8 },
+  ];
   const direction = { x: 1, y: 0 };
   let spawned = 0;
   for (let i = 0; i < 60; i++) {
-    const boss = spawnBoss({ ...board, segments: cat, direction, random: () => ((i * 7 + 3) % 60 + 0.5) / 60 });
+    const boss = spawnBoss({
+      ...board,
+      segments: cat,
+      direction,
+      random: () => (((i * 7 + 3) % 60) + 0.5) / 60,
+    });
     if (!boss) continue;
     spawned++;
     const head = boss.segments[0];
@@ -617,19 +740,35 @@ test('честный старт: босс не появляется на кур�
 test('вторая стадия усиливает угрозы видов с 11-й рыбки', () => {
   const c = (x, y) => ({ x, y, px: x, py: y });
   assert.equal(BOSS_STAGE2_AT, 11);
-  const king2 = advanceBossWindup(makeBoss({ kind: 'king', stage: 2, windup: 10, stepMs: 600 }), 1000);
+  const king2 = advanceBossWindup(
+    makeBoss({ kind: 'king', stage: 2, windup: 10, stepMs: 600 }),
+    1000,
+  );
   assert.equal(king2.dashLeft, 2 + BOSS_DASH_STAGE2_BONUS);
   // Серый на второй стадии чередует дальний и короткий перехват.
   assert.equal(bossInterceptCells(makeBoss({ kind: 'gray', steps: 0 })), 2);
-  assert.equal(bossInterceptCells(makeBoss({ kind: 'gray', steps: 0, stage: 2 })), BOSS_TRAITS.gray.interceptAlt2[0]);
+  assert.equal(
+    bossInterceptCells(makeBoss({ kind: 'gray', steps: 0, stage: 2 })),
+    BOSS_TRAITS.gray.interceptAlt2[0],
+  );
   // Ночной мыш на второй стадии сужает круг света.
   assert.equal(bossNightVision(makeBoss({ kind: 'night' })), BOSS_NIGHT_VISION_CELLS);
-  assert.equal(bossNightVision(makeBoss({ kind: 'night', stage: 2 })), BOSS_NIGHT_VISION_STAGE2_CELLS);
+  assert.equal(
+    bossNightVision(makeBoss({ kind: 'night', stage: 2 })),
+    BOSS_NIGHT_VISION_STAGE2_CELLS,
+  );
   // Хулиган роняет коробку позади хвоста, если клетка свободна.
   const bully = makeBoss({ kind: 'bully', segments: [c(8, 8), c(7, 8), c(6, 8)], dx: 1, dy: 0 });
   const box = dropBossBox(bully, { ...board, segments: [{ x: 2, y: 2 }], random: () => 0.5 });
   assert.deepEqual(box, { x: 5, y: 8, kind: 'box', seed: 0.5 });
-  assert.equal(dropBossBox(bully, { ...board, segments: [{ x: 2, y: 2 }], obstacles: [{ x: 5, y: 8, kind: 'box' }] }), null);
+  assert.equal(
+    dropBossBox(bully, {
+      ...board,
+      segments: [{ x: 2, y: 2 }],
+      obstacles: [{ x: 5, y: 8, kind: 'box' }],
+    }),
+    null,
+  );
 });
 
 test('в обычном забеге шаг босса привязан к шагу кота', () => {
@@ -678,10 +817,19 @@ test('король мышей открывается после всех чет�
   assert.equal(bossFinalUnlocked({ ...all, gray: 'нет' }), false);
   // Обычный случайный босс не бывает финальным.
   for (let i = 0; i < 80; i++) {
-    const boss = spawnBoss({ ...board, segments: [{ x: 1, y: 1 }], random: () => ((i * 11 + 1) % 80 + 0.5) / 80 });
+    const boss = spawnBoss({
+      ...board,
+      segments: [{ x: 1, y: 1 }],
+      random: () => (((i * 11 + 1) % 80) + 0.5) / 80,
+    });
     if (boss) assert.notEqual(boss.kind, 'bossking');
   }
-  const forced = spawnBoss({ ...board, segments: [{ x: 1, y: 1 }], forcedKind: 'bossking', random: () => 0.4 });
+  const forced = spawnBoss({
+    ...board,
+    segments: [{ x: 1, y: 1 }],
+    forcedKind: 'bossking',
+    random: () => 0.4,
+  });
   assert.equal(forced.kind, 'bossking');
 });
 

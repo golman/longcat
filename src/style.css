@@ -12,8 +12,8 @@
   --paper-light-rgb: 255, 250, 240;
   --tomato-rgb: 233, 85, 60;
   --mustard-rgb: 244, 182, 63;
-  --font-display: "Unbounded Variable", "Unbounded", "Arial Black", sans-serif;
-  --font-body: "Manrope Variable", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: 'Unbounded Variable', 'Unbounded', 'Arial Black', sans-serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 * {
@@ -24,7 +24,8 @@ html {
   min-width: 320px;
 }
 
-html, body {
+html,
+body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
@@ -40,7 +41,10 @@ body {
     radial-gradient(rgba(var(--ink-rgb), 0.055) 1px, transparent 1.3px),
     radial-gradient(circle at 90% 4%, rgba(var(--mustard-rgb), 0.36) 0, transparent 27%),
     radial-gradient(circle at 2% 92%, rgba(var(--tomato-rgb), 0.12) 0, transparent 25%);
-  background-size: 22px 22px, 100% 100%, 100% 100%;
+  background-size:
+    22px 22px,
+    100% 100%,
+    100% 100%;
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -58,7 +62,8 @@ button {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   box-sizing: border-box;
 }
 
@@ -153,7 +158,9 @@ canvas {
   letter-spacing: 0.03em;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .settings-open svg {
@@ -202,9 +209,9 @@ canvas {
   display: grid;
   grid-template-columns: minmax(0, 632px) minmax(330px, 390px);
   grid-template-areas:
-    "stage intro"
-    "stage stats"
-    "stage info";
+    'stage intro'
+    'stage stats'
+    'stage info';
   column-gap: clamp(32px, 4.5vw, 64px);
   row-gap: 18px;
   justify-content: space-between;
@@ -257,7 +264,10 @@ canvas {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease,
+    border-color 0.14s ease;
 }
 
 .info-tab:hover {
@@ -411,7 +421,10 @@ canvas {
     radial-gradient(circle at 22% 26%, #e9553c 0 2.2px, transparent 2.8px),
     radial-gradient(circle at 74% 68%, #f4d06f 0 1.6px, transparent 2.2px),
     repeating-linear-gradient(118deg, #2f7d54 0 2px, #226244 2px 5px, transparent 5px 14px);
-  background-size: 28px 28px, 36px 36px, 11px 11px;
+  background-size:
+    28px 28px,
+    36px 36px,
+    11px 11px;
 }
 
 .stage-frame.frame-leaves {
@@ -422,7 +435,12 @@ canvas {
     radial-gradient(ellipse 4.4px 2.4px at 60% 22%, #c6502a 96%, transparent),
     radial-gradient(ellipse 5px 2.6px at 22% 78%, #d65e2c 96%, transparent),
     repeating-linear-gradient(32deg, rgba(255, 214, 140, 0.08) 0 2px, transparent 2px 9px);
-  background-size: 44px 44px, 52px 52px, 48px 48px, 46px 46px, 18px 18px;
+  background-size:
+    44px 44px,
+    52px 52px,
+    48px 48px,
+    46px 46px,
+    18px 18px;
 }
 
 .stage-frame.frame-flowers {
@@ -436,16 +454,37 @@ canvas {
     radial-gradient(circle at 16% 76%, #ffd36b 0 3px, transparent 3.6px),
     radial-gradient(circle at 84% 20%, #ffd36b 0 3px, transparent 3.6px),
     repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 10px);
-  background-size: 32px 32px, 32px 32px, 32px 32px, 32px 32px, 32px 32px, 32px 32px, 32px 32px, 16px 16px;
+  background-size:
+    32px 32px,
+    32px 32px,
+    32px 32px,
+    32px 32px,
+    32px 32px,
+    32px 32px,
+    32px 32px,
+    16px 16px;
 }
 
 .stage-frame.frame-waves {
   background-color: #0c334d;
   background-image:
-    repeating-radial-gradient(circle at 50% 100%, transparent 0 5px, rgba(190, 236, 255, 0.7) 5.5px 7px, transparent 7.5px 14px),
-    repeating-radial-gradient(circle at 0% 0%, transparent 0 5px, rgba(255, 255, 255, 0.45) 5.5px 7px, transparent 7.5px 14px),
+    repeating-radial-gradient(
+      circle at 50% 100%,
+      transparent 0 5px,
+      rgba(190, 236, 255, 0.7) 5.5px 7px,
+      transparent 7.5px 14px
+    ),
+    repeating-radial-gradient(
+      circle at 0% 0%,
+      transparent 0 5px,
+      rgba(255, 255, 255, 0.45) 5.5px 7px,
+      transparent 7.5px 14px
+    ),
     repeating-linear-gradient(135deg, rgba(190, 236, 255, 0.22) 0 2px, transparent 2px 10px);
-  background-size: 28px 20px, 28px 20px, 12px 12px;
+  background-size:
+    28px 20px,
+    28px 20px,
+    12px 12px;
 }
 
 .canvas-wrap {
@@ -579,7 +618,9 @@ canvas {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
 }
 
 .pause-fab svg {
@@ -598,7 +639,9 @@ canvas {
 
 .ghost-fab.is-active {
   background: #bfe2ff;
-  box-shadow: 0 0 0 3px rgba(191, 226, 255, 0.4), 3px 3px 0 rgba(15, 34, 29, 0.55);
+  box-shadow:
+    0 0 0 3px rgba(191, 226, 255, 0.4),
+    3px 3px 0 rgba(15, 34, 29, 0.55);
 }
 
 .ghost-fab:disabled {
@@ -633,7 +676,9 @@ canvas {
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, 8px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .coach-tip.is-visible {
@@ -660,7 +705,9 @@ canvas {
   text-align: center;
   opacity: 0;
   transform: translateY(-6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .boss-banner.is-visible {
@@ -745,7 +792,9 @@ canvas {
   scrollbar-color: rgba(var(--paper-light-rgb), 0.35) transparent;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  transition:
+    opacity 0.2s ease,
+    visibility 0s linear 0.2s;
 }
 
 .overlay:focus {
@@ -755,7 +804,9 @@ canvas {
 .overlay.is-visible {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.22s ease, visibility 0s linear 0s;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s linear 0s;
 }
 
 /* ---------- Popups (<dialog>) ---------- */
@@ -952,7 +1003,10 @@ canvas {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    background 0.14s ease,
+    border-color 0.14s ease;
 }
 
 .mode-btn:hover {
@@ -1004,7 +1058,10 @@ canvas {
   font-size: 0.82rem;
   letter-spacing: 0.005em;
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background 0.14s ease;
 }
 
 .btn--primary {
@@ -1168,7 +1225,9 @@ canvas {
   height: 8px;
   border-radius: 99px;
   background: rgba(var(--ink-rgb), 0.13);
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .speed-bars i.is-on {
@@ -1252,7 +1311,6 @@ canvas {
   color: rgba(31, 39, 34, 0.72);
 }
 
-
 .daily.is-done .daily-progress {
   color: var(--green);
 }
@@ -1289,7 +1347,7 @@ canvas {
 }
 
 .info-block h2::before {
-  content: "";
+  content: '';
   width: 14px;
   height: 2px;
   border-radius: 2px;
@@ -1402,7 +1460,9 @@ canvas {
   border: 1.5px solid var(--line);
   color: #1f2722;
   opacity: 0.9;
-  transition: opacity 0.2s ease, background 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    background 0.2s ease;
 }
 
 .ach.is-open {
@@ -1491,7 +1551,7 @@ canvas {
 }
 
 .help-summary::after {
-  content: "";
+  content: '';
   flex: none;
   margin-left: auto;
   width: 8px;
@@ -1597,7 +1657,10 @@ body.control-buttons .dpad {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.12s ease;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
+    background 0.12s ease;
 }
 
 .dpad-btn svg {
@@ -2198,7 +2261,10 @@ body.control-buttons .touch-hint {
   padding: 8px 12px;
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease,
+    border-color 0.14s ease;
 }
 
 .shop-tab:hover {
@@ -2274,27 +2340,69 @@ body.control-buttons .touch-hint {
   vertical-align: middle;
 }
 
-.shop-preview--gold { background: #f4b63f; }
-.shop-preview--crown { background: #ffd45e; }
-.shop-preview--neon { background: #5cffb0; }
-.shop-preview--night { background: #0b1224; }
-.shop-preview--picnic { background: #2c5a3c; }
-.shop-preview--snowfield { background: #1d3a50; }
-.shop-preview--space { background: #17112e; }
-.shop-preview--autumn { background: #d97a3a; }
-.shop-preview--santa { background: #e9553c; }
-.shop-preview--flower { background: #f3b2ad; }
-.shop-preview--sun { background: #ffd45e; }
-.shop-preview--pirate { background: #2b2f38; }
-.shop-preview--bowler { background: #3a3f4a; }
-.shop-preview--halo { background: #ffe27a; }
-.shop-preview--glasses { background: #9fc7d9; }
-.shop-preview--hood { background: #e9553c; }
-.shop-preview--stars { background: #8fc7ff; }
-.shop-preview--bubbles { background: #bfe8ff; }
-.shop-preview--rainbow { background: linear-gradient(90deg, #ff6b6b, #ffe66d, #7bdc8a, #6bb8ff, #b48cff); }
-.shop-preview--hearts { background: #ff7f9e; }
-.shop-preview--snow { background: #e6f4ff; }
+.shop-preview--gold {
+  background: #f4b63f;
+}
+.shop-preview--crown {
+  background: #ffd45e;
+}
+.shop-preview--neon {
+  background: #5cffb0;
+}
+.shop-preview--night {
+  background: #0b1224;
+}
+.shop-preview--picnic {
+  background: #2c5a3c;
+}
+.shop-preview--snowfield {
+  background: #1d3a50;
+}
+.shop-preview--space {
+  background: #17112e;
+}
+.shop-preview--autumn {
+  background: #d97a3a;
+}
+.shop-preview--santa {
+  background: #e9553c;
+}
+.shop-preview--flower {
+  background: #f3b2ad;
+}
+.shop-preview--sun {
+  background: #ffd45e;
+}
+.shop-preview--pirate {
+  background: #2b2f38;
+}
+.shop-preview--bowler {
+  background: #3a3f4a;
+}
+.shop-preview--halo {
+  background: #ffe27a;
+}
+.shop-preview--glasses {
+  background: #9fc7d9;
+}
+.shop-preview--hood {
+  background: #e9553c;
+}
+.shop-preview--stars {
+  background: #8fc7ff;
+}
+.shop-preview--bubbles {
+  background: #bfe8ff;
+}
+.shop-preview--rainbow {
+  background: linear-gradient(90deg, #ff6b6b, #ffe66d, #7bdc8a, #6bb8ff, #b48cff);
+}
+.shop-preview--hearts {
+  background: #ff7f9e;
+}
+.shop-preview--snow {
+  background: #e6f4ff;
+}
 .shop-preview--fir,
 .shop-preview--leaves,
 .shop-preview--flowers,
@@ -2312,13 +2420,11 @@ body.control-buttons .touch-hint {
 .shop-preview--leaves {
   background:
     radial-gradient(ellipse 4px 2px at 30% 35%, #f2b54d 95%, transparent),
-    radial-gradient(ellipse 4px 2px at 70% 70%, #e98336 95%, transparent),
-    #4b2a1a;
+    radial-gradient(ellipse 4px 2px at 70% 70%, #e98336 95%, transparent), #4b2a1a;
 }
 .shop-preview--flowers {
   background:
-    radial-gradient(circle at 30% 30%, #ffe27a 0 2px, #f58fa8 2.6px 4px, transparent 4.4px),
-    #265c3d;
+    radial-gradient(circle at 30% 30%, #ffe27a 0 2px, #f58fa8 2.6px 4px, transparent 4.4px), #265c3d;
 }
 .shop-preview--waves {
   background:
@@ -2440,7 +2546,7 @@ body.control-buttons .touch-hint {
   font-size: 0.85rem;
   font-family: var(--font-display, sans-serif);
 }
-.volume-row input[type="range"] {
+.volume-row input[type='range'] {
   flex: 1;
   accent-color: var(--mustard, #f4b63f);
 }
@@ -2622,8 +2728,18 @@ body.theme-dark .mode-btn.is-active {
 }
 
 /* ---------- Seasonal accent ---------- */
-body.season-winter { --season-accent: #4a9fd1; }
-body.season-spring { --season-accent: #4fae72; }
-body.season-summer { --season-accent: #d9a327; }
-body.season-autumn { --season-accent: #c9702f; }
-.eyebrow-dot { background: var(--season-accent, var(--tomato)); }
+body.season-winter {
+  --season-accent: #4a9fd1;
+}
+body.season-spring {
+  --season-accent: #4fae72;
+}
+body.season-summer {
+  --season-accent: #d9a327;
+}
+body.season-autumn {
+  --season-accent: #c9702f;
+}
+.eyebrow-dot {
+  background: var(--season-accent, var(--tomato));
+}

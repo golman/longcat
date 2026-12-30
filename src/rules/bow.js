@@ -1,6 +1,4 @@
-import {
-
-} from '../config.js';
+import {} from '../config.js';
 
 /* ---------- Бантик кота ---------- */
 

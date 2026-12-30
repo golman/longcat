@@ -1,6 +1,4 @@
-import {
-  DAILY_TASKS,
-} from '../config.js';
+import { DAILY_TASKS } from '../config.js';
 
 /* ---------- Задача дня ---------- */
 

@@ -6,7 +6,8 @@ export function fieldFrameEffect(state = {}) {
   const owned = Array.isArray(state.owned) ? state.owned : [];
   if (state.ghostLeft > 0) return 'ghost';
   if (state.shield) return 'shield';
-  if (owned.includes('perk_steady') && (Number(state.runTime) || 0) < STEADY_START_MS) return 'steady';
+  if (owned.includes('perk_steady') && (Number(state.runTime) || 0) < STEADY_START_MS)
+    return 'steady';
   if (state.goldenFish && owned.includes('golden_lure')) return 'lure';
   if (state.specialFood && owned.includes('perk_tasty')) return 'tasty';
   if (owned.includes('double_points')) return 'double';

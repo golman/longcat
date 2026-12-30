@@ -2,7 +2,17 @@
    Longcat Snake — сохранение настроек и прогресса в localStorage
    ============================================================ */
 
-import { ACHIEVEMENTS, BOSS_DIFFICULTIES, BOSS_KINDS, CHARACTERS, FIELDS, HISTORY_LIMIT, MODE_ALIASES, MODES, SPECIAL_TYPES } from './config.js';
+import {
+  ACHIEVEMENTS,
+  BOSS_DIFFICULTIES,
+  BOSS_KINDS,
+  CHARACTERS,
+  FIELDS,
+  HISTORY_LIMIT,
+  MODE_ALIASES,
+  MODES,
+  SPECIAL_TYPES,
+} from './config.js';
 import { TIPS } from './tips.js';
 
 const BEST_KEY = 'longcat-snake-best';
@@ -197,9 +207,10 @@ export function loadStreak() {
   try {
     const saved = JSON.parse(localStorage.getItem(STREAK_KEY) || 'null');
     if (saved && typeof saved === 'object') {
-      const date = typeof saved.lastDoneDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.lastDoneDate)
-        ? saved.lastDoneDate
-        : null;
+      const date =
+        typeof saved.lastDoneDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.lastDoneDate)
+          ? saved.lastDoneDate
+          : null;
       const streak = Math.max(0, Math.floor(Number(saved.streak) || 0));
       return { lastDoneDate: date, streak: date ? streak : 0 };
     }
@@ -222,7 +233,9 @@ export function loadStreakClaimed() {
   try {
     const saved = JSON.parse(localStorage.getItem(STREAK_CLAIMED_KEY) || 'null');
     if (Array.isArray(saved)) {
-      return [...new Set(saved.filter((d) => Number.isFinite(d) && d > 0).map((d) => Math.floor(d)))];
+      return [
+        ...new Set(saved.filter((d) => Number.isFinite(d) && d > 0).map((d) => Math.floor(d))),
+      ];
     }
   } catch {
     /* ignore */
@@ -246,7 +259,9 @@ export function loadHistory() {
     const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null');
     if (Array.isArray(saved)) {
       return saved
-        .filter((item) => item && typeof item === 'object' && MODES[MODE_ALIASES[item.mode] || item.mode])
+        .filter(
+          (item) => item && typeof item === 'object' && MODES[MODE_ALIASES[item.mode] || item.mode],
+        )
         .map((item) => ({
           mode: MODE_ALIASES[item.mode] || item.mode,
           score: Math.max(0, Math.floor(Number(item.score) || 0)),
@@ -383,7 +398,10 @@ export function loadBossBests() {
 
 export function saveBossBests(bests) {
   try {
-    localStorage.setItem(BOSS_BESTS_KEY, JSON.stringify(bests && typeof bests === 'object' ? bests : {}));
+    localStorage.setItem(
+      BOSS_BESTS_KEY,
+      JSON.stringify(bests && typeof bests === 'object' ? bests : {}),
+    );
   } catch {
     /* ignore */
   }
@@ -670,7 +688,6 @@ export function saveTipsSeen(ids) {
   }
 }
 
-
 const STORAGE_KEYS = [
   ACH_KEY,
   ACTIVE_KEY,
@@ -710,6 +727,10 @@ const STORAGE_KEYS = [
 export function clearAllProgress() {
   const keys = new Set([...STORAGE_KEYS, ...Object.keys(MODES).map(bestKey)]);
   for (const key of keys) {
-    try { localStorage.removeItem(key); } catch { /* ignore */ }
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
   }
 }

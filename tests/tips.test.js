@@ -5,7 +5,15 @@ import { TIPS, markTipSeen, tipFor } from '../src/tips.js';
 
 test('есть пять коротких подсказок на первые события забега', () => {
   const ids = TIPS.map((tip) => tip.id);
-  assert.deepEqual(ids.sort(), ['combo', 'first-run', 'golden', 'maze', 'maze_open', 'mover', 'shield']);
+  assert.deepEqual(ids.sort(), [
+    'combo',
+    'first-run',
+    'golden',
+    'maze',
+    'maze_open',
+    'mover',
+    'shield',
+  ]);
   for (const tip of TIPS) {
     assert.ok(tip.text.trim().length > 0, `${tip.id}: пустой текст`);
     assert.ok(tip.text.length <= 90, `${tip.id}: подсказка слишком длинная`);

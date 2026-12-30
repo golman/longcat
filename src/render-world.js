@@ -75,7 +75,6 @@ export function drawBoard() {
   ctx.fillRect(0, 0, game.size, game.size);
 }
 
-
 export function drawFood(f, t, golden = false) {
   const cx = (f.x + 0.5) * CELL;
   const cy = (f.y + 0.5) * CELL;
@@ -173,7 +172,13 @@ export function drawFood(f, t, golden = false) {
   // Sparkles.
   if (golden) {
     drawSparkle(cx + 11, cy - 10 + bob * 0.5, 4.2 + pulse * 1.1, 0.7 + pulse * 0.3, t * 0.9);
-    drawSparkle(cx - 11, cy + 7 - bob * 0.4, 3 + (1 - pulse) * 0.9, 0.5 + (1 - pulse) * 0.4, -t * 0.7);
+    drawSparkle(
+      cx - 11,
+      cy + 7 - bob * 0.4,
+      3 + (1 - pulse) * 0.9,
+      0.5 + (1 - pulse) * 0.4,
+      -t * 0.7,
+    );
   } else {
     const sparkle = 0.45 + 0.55 * pulse;
     drawSparkle(cx + 11, cy - 10 + bob * 0.6, 3.2 + sparkle * 1.8, 0.45 + sparkle * 0.55, t * 0.6);
@@ -231,7 +236,14 @@ export function drawSpecial(f, t) {
   const urgent = game.specialRemaining < 1800;
   const tasty = hasTasty(game.owned);
   const lifetime = tastyLifetime(game.owned);
-  const rgb = f.kind === 'mouse' ? '196, 208, 220' : f.kind === 'milk' ? '170, 215, 235' : f.kind === 'shield' ? '180, 190, 230' : '132, 210, 148';
+  const rgb =
+    f.kind === 'mouse'
+      ? '196, 208, 220'
+      : f.kind === 'milk'
+        ? '170, 215, 235'
+        : f.kind === 'shield'
+          ? '180, 190, 230'
+          : '132, 210, 148';
 
   // Soft halo.
   const halo = ctx.createRadialGradient(cx, cy, 2, cx, cy, 21);
@@ -420,7 +432,13 @@ export function drawSpecial(f, t) {
     ctx.restore();
     for (let i = 0; i < 3; i++) {
       const angle = t * 1.5 + (i * TAU) / 3;
-      drawSparkle(cx + Math.cos(angle) * 21, cy + Math.sin(angle) * 21, 2.2 + glow, 0.45 + glow * 0.4, angle);
+      drawSparkle(
+        cx + Math.cos(angle) * 21,
+        cy + Math.sin(angle) * 21,
+        2.2 + glow,
+        0.45 + glow * 0.4,
+        angle,
+      );
     }
   }
 }
@@ -514,7 +532,12 @@ function drawPillow(cx, cy, seed) {
 
   // Corner tufts.
   ctx.fillStyle = COLORS.mustard;
-  for (const [tx, ty] of [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]) {
+  for (const [tx, ty] of [
+    [-w / 2, -h / 2],
+    [w / 2, -h / 2],
+    [w / 2, h / 2],
+    [-w / 2, h / 2],
+  ]) {
     ctx.beginPath();
     ctx.arc(tx * 0.92, ty * 0.92, 2, 0, TAU);
     ctx.fill();
@@ -562,7 +585,12 @@ function drawBowl(cx, cy) {
   ctx.beginPath();
   ctx.ellipse(0, 3.4, 3.2, 2.4, 0, 0, TAU);
   ctx.fill();
-  for (const [px, py] of [[-3.6, 0.8], [-1.3, -0.4], [1.3, -0.4], [3.6, 0.8]]) {
+  for (const [px, py] of [
+    [-3.6, 0.8],
+    [-1.3, -0.4],
+    [1.3, -0.4],
+    [3.6, 0.8],
+  ]) {
     ctx.beginPath();
     ctx.arc(px, py, 1.15, 0, TAU);
     ctx.fill();
@@ -772,4 +800,3 @@ export function drawFloaters() {
   }
   ctx.restore();
 }
-

@@ -20,7 +20,6 @@ function snake(x = 10, y = 10, len = 4) {
   return cells;
 }
 
-
 /* ---------- Вещи по ходу забега ---------- */
 
 test('новая вещь встаёт на свободную клетку далеко от головы', () => {
@@ -48,7 +47,10 @@ test('новая вещь встаёт на свободную клетку да
     assert.ok(item, 'вещь должна найтись');
     assert.ok(OBSTACLE_TYPES.includes(item.kind));
     assert.ok(!occupied.has(`${item.x},${item.y}`), 'клетка занята');
-    assert.ok(Math.max(Math.abs(item.x - 10), Math.abs(item.y - 10)) > 2, 'вещь встала рядом с головой');
+    assert.ok(
+      Math.max(Math.abs(item.x - 10), Math.abs(item.y - 10)) > 2,
+      'вещь встала рядом с головой',
+    );
     assert.ok(item.seed >= 0 && item.seed < 1);
   }
 });
@@ -107,7 +109,10 @@ test('лабиринт ставит стену с проходом и ворот
   assert.ok(lineCells(layout.gate));
   assert.ok(lineCells(layout.passage));
   assert.notDeepEqual(layout.gate, layout.passage);
-  const gap = layout.orient === 'h' ? Math.abs(layout.gate.x - layout.passage.x) : Math.abs(layout.gate.y - layout.passage.y);
+  const gap =
+    layout.orient === 'h'
+      ? Math.abs(layout.gate.x - layout.passage.x)
+      : Math.abs(layout.gate.y - layout.passage.y);
   assert.ok(gap >= 3, 'проходы слишком близко');
   // Проходы не на краю поля.
   for (const p of [layout.gate, layout.passage]) {
@@ -161,7 +166,10 @@ test('ворота открываются и снимаются с поля', ()
   const opened = openGate(list, layout.gate);
   assert.equal(opened.length, list.length - 1);
   assert.ok(!opened.some((o) => o.x === layout.gate.x && o.y === layout.gate.y));
-  assert.ok(opened.some((o) => o.maze), 'коробки стены должны остаться');
+  assert.ok(
+    opened.some((o) => o.maze),
+    'коробки стены должны остаться',
+  );
   // Повторное открытие ничего не ломает.
   assert.equal(openGate(opened, layout.gate).length, opened.length);
 });
@@ -221,7 +229,18 @@ test('пылесосу негде встать на тесном поле', () =
 });
 
 test('пылесос едет вперёд по свободной клетке', () => {
-  const mover = { x: 5, y: 5, px: 5, py: 5, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
+  const mover = {
+    x: 5,
+    y: 5,
+    px: 5,
+    py: 5,
+    dx: 1,
+    dy: 0,
+    kind: 'vacuum',
+    stepMs: 600,
+    acc: 0,
+    seed: 0,
+  };
   const next = stepMover(mover, { cols: 10, rows: 10, random: () => 0.99 });
   assert.equal(next.x, 6);
   assert.equal(next.y, 5);
@@ -232,7 +251,18 @@ test('пылесос едет вперёд по свободной клетке'
 });
 
 test('пылесос поворачивает на перекрёстке', () => {
-  const mover = { x: 5, y: 5, px: 5, py: 5, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
+  const mover = {
+    x: 5,
+    y: 5,
+    px: 5,
+    py: 5,
+    dx: 1,
+    dy: 0,
+    kind: 'vacuum',
+    stepMs: 600,
+    acc: 0,
+    seed: 0,
+  };
   const next = stepMover(mover, { cols: 10, rows: 10, random: () => 0 });
   assert.equal(next.x, 5);
   assert.equal(next.y, 6);
@@ -241,7 +271,18 @@ test('пылесос поворачивает на перекрёстке', () =
 });
 
 test('пылесос поворачивает у стены, а не едет назад по той же линии', () => {
-  const mover = { x: 9, y: 5, px: 8, py: 5, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
+  const mover = {
+    x: 9,
+    y: 5,
+    px: 8,
+    py: 5,
+    dx: 1,
+    dy: 0,
+    kind: 'vacuum',
+    stepMs: 600,
+    acc: 0,
+    seed: 0,
+  };
   const next = stepMover(mover, { cols: 10, rows: 10, random: () => 0 });
   assert.equal(next.x, 9);
   assert.equal(next.y, 6);
@@ -250,15 +291,36 @@ test('пылесос поворачивает у стены, а не едет н
 });
 
 test('пылесос не въезжает в кота, вещи и предметы', () => {
-  const base = { x: 5, y: 5, px: 5, py: 5, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
+  const base = {
+    x: 5,
+    y: 5,
+    px: 5,
+    py: 5,
+    dx: 1,
+    dy: 0,
+    kind: 'vacuum',
+    stepMs: 600,
+    acc: 0,
+    seed: 0,
+  };
   // Кот впереди — пылесос поворачивает.
-  const snakeAhead = stepMover(base, { cols: 10, rows: 10, segments: [{ x: 6, y: 5 }], random: () => 0 });
+  const snakeAhead = stepMover(base, {
+    cols: 10,
+    rows: 10,
+    segments: [{ x: 6, y: 5 }],
+    random: () => 0,
+  });
   assert.equal(snakeAhead.x, 5);
   assert.equal(snakeAhead.y, 6);
   assert.notDeepEqual({ x: snakeAhead.x, y: snakeAhead.y }, { x: 6, y: 5 });
 
   // Вещь впереди — тоже поворот.
-  const obstacleAhead = stepMover(base, { cols: 10, rows: 10, obstacles: [{ x: 6, y: 5 }], random: () => 0 });
+  const obstacleAhead = stepMover(base, {
+    cols: 10,
+    rows: 10,
+    obstacles: [{ x: 6, y: 5 }],
+    random: () => 0,
+  });
   assert.equal(obstacleAhead.x, 5);
   assert.equal(obstacleAhead.y, 6);
 
@@ -279,7 +341,18 @@ test('пылесос не въезжает в кота, вещи и предме
 });
 
 test('зажатый пылесос ждёт на месте', () => {
-  const mover = { x: 1, y: 0, px: 1, py: 0, dx: 1, dy: 0, kind: 'vacuum', stepMs: 600, acc: 0, seed: 0 };
+  const mover = {
+    x: 1,
+    y: 0,
+    px: 1,
+    py: 0,
+    dx: 1,
+    dy: 0,
+    kind: 'vacuum',
+    stepMs: 600,
+    acc: 0,
+    seed: 0,
+  };
   const walls = [
     { x: 2, y: 0 },
     { x: 0, y: 0 },

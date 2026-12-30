@@ -4,7 +4,17 @@ import { CHARACTERS } from '../src/config.js';
 import { characterColors, hasBow } from '../src/rules.js';
 
 test('девять персонажей: кот, такса, панда, космокот, лис, кролик, призрак, робот и кот с бантом', () => {
-  assert.deepEqual(Object.keys(CHARACTERS), ['cat', 'dog', 'panda', 'space', 'fox', 'rabbit', 'ghost', 'robot', 'cat_bow']);
+  assert.deepEqual(Object.keys(CHARACTERS), [
+    'cat',
+    'dog',
+    'panda',
+    'space',
+    'fox',
+    'rabbit',
+    'ghost',
+    'robot',
+    'cat_bow',
+  ]);
 });
 
 test('у каждого персонажа есть имя, подсказка, цвета, уши и узор на спине', () => {
@@ -14,8 +24,14 @@ test('у каждого персонажа есть имя, подсказка, 
     for (const field of ['body', 'inner', 'nose', 'tailTip', 'stripe']) {
       assert.match(c[field], /^#[0-9a-f]{6}$/i, `${key}.${field} — не цвет`);
     }
-    assert.ok(['stripes', 'spots', 'panda', 'plain'].includes(c.pattern), `${key}: неизвестный узор`);
-    assert.ok(['cat', 'floppy', 'round', 'fox', 'long', 'robot'].includes(c.ears), `${key}: неизвестные уши`);
+    assert.ok(
+      ['stripes', 'spots', 'panda', 'plain'].includes(c.pattern),
+      `${key}: неизвестный узор`,
+    );
+    assert.ok(
+      ['cat', 'floppy', 'round', 'fox', 'long', 'robot'].includes(c.ears),
+      `${key}: неизвестные уши`,
+    );
   }
 });
 

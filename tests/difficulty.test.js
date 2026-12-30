@@ -7,11 +7,23 @@ import { moverCountTarget, obstacleTarget } from '../src/rules.js';
 test('в начале забега нет ни вещей, ни пылесосов на всех полях', () => {
   for (const field of Object.values(FIELDS)) {
     for (let eaten = 0; eaten <= 3; eaten++) {
-      assert.equal(obstacleTarget(eaten, field.obstacles), 0, `${field.name}: вещь уже на ${eaten} рыбках`);
-      assert.equal(moverCountTarget(eaten, field.movers), 0, `${field.name}: пылесос уже на ${eaten} рыбках`);
+      assert.equal(
+        obstacleTarget(eaten, field.obstacles),
+        0,
+        `${field.name}: вещь уже на ${eaten} рыбках`,
+      );
+      assert.equal(
+        moverCountTarget(eaten, field.movers),
+        0,
+        `${field.name}: пылесос уже на ${eaten} рыбках`,
+      );
     }
     for (let eaten = 0; eaten <= 7; eaten++) {
-      assert.equal(moverCountTarget(eaten, field.movers), 0, `${field.name}: пылесос уже на ${eaten} рыбках`);
+      assert.equal(
+        moverCountTarget(eaten, field.movers),
+        0,
+        `${field.name}: пылесос уже на ${eaten} рыбках`,
+      );
     }
   }
 });
@@ -37,7 +49,10 @@ test('малое поле не забивается в начале забега
     prev = total;
     assert.ok(obstacles <= field.obstacles, 'вещей больше предела поля');
     assert.ok(movers <= field.movers, 'пылесосов больше предела поля');
-    assert.ok(total / cells < 0.05, `на ${eaten} рыбках помехи занимают ${(total / cells * 100).toFixed(1)}% поля`);
+    assert.ok(
+      total / cells < 0.05,
+      `на ${eaten} рыбках помехи занимают ${((total / cells) * 100).toFixed(1)}% поля`,
+    );
     if (eaten <= 10) {
       assert.ok(total <= 4, `на ${eaten} рыбках уже ${total} помех`);
     }

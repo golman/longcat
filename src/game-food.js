@@ -18,42 +18,51 @@ import { showCoachTip } from './coach.js';
 import { spawnBurst, spawnFadeSparkles } from './render-effects.js';
 
 export function spawnFood() {
-  return pickSpawnCell({
-    cols: game.cols,
-    rows: game.rows,
-    segments: game.segments,
-    obstacles: game.obstacles,
-    movers: game.movers,
-    goldenFish: game.goldenFish,
-    specialFood: game.specialFood,
-    boss: game.boss,
-  }, game.rng);
+  return pickSpawnCell(
+    {
+      cols: game.cols,
+      rows: game.rows,
+      segments: game.segments,
+      obstacles: game.obstacles,
+      movers: game.movers,
+      goldenFish: game.goldenFish,
+      specialFood: game.specialFood,
+      boss: game.boss,
+    },
+    game.rng,
+  );
 }
 
 export function spawnGoldenFish() {
-  return pickSpawnCell({
-    cols: game.cols,
-    rows: game.rows,
-    segments: game.segments,
-    obstacles: game.obstacles,
-    movers: game.movers,
-    food: game.food,
-    specialFood: game.specialFood,
-    boss: game.boss,
-  }, game.rng);
+  return pickSpawnCell(
+    {
+      cols: game.cols,
+      rows: game.rows,
+      segments: game.segments,
+      obstacles: game.obstacles,
+      movers: game.movers,
+      food: game.food,
+      specialFood: game.specialFood,
+      boss: game.boss,
+    },
+    game.rng,
+  );
 }
 
 export function spawnSpecialFood() {
-  const cell = pickSpawnCell({
-    cols: game.cols,
-    rows: game.rows,
-    segments: game.segments,
-    obstacles: game.obstacles,
-    movers: game.movers,
-    food: game.food,
-    goldenFish: game.goldenFish,
-    boss: game.boss,
-  }, game.rng);
+  const cell = pickSpawnCell(
+    {
+      cols: game.cols,
+      rows: game.rows,
+      segments: game.segments,
+      obstacles: game.obstacles,
+      movers: game.movers,
+      food: game.food,
+      goldenFish: game.goldenFish,
+      boss: game.boss,
+    },
+    game.rng,
+  );
   if (!cell) return null;
   const kind = SPECIAL_TYPES[Math.floor(game.rng() * SPECIAL_TYPES.length)];
   return { ...cell, kind };

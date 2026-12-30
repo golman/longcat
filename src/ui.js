@@ -1,4 +1,15 @@
-import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_RAGE_AT, BOSS_RAGE_OFFSETS, BOSS_WIN_AT, FIELD_FRAMES, MODES, SPEED_WORDS } from './config.js';
+import {
+  BOSS_DIFFICULTIES,
+  BOSS_KINDS,
+  BOSS_MEDALS,
+  BOSS_MEDAL_LEVELS,
+  BOSS_RAGE_AT,
+  BOSS_RAGE_OFFSETS,
+  BOSS_WIN_AT,
+  FIELD_FRAMES,
+  MODES,
+  SPEED_WORDS,
+} from './config.js';
 import { fieldFrameEffect, nextStreakReward } from './rules.js';
 import { game } from './state.js';
 import {
@@ -123,7 +134,9 @@ export function updateDailyUI() {
   const value = Math.min(game.dailyTask.target, dailyValue());
   dailyText.textContent = game.dailyTask.text;
   dailyStatus.textContent = game.dailyDone ? 'Готово!' : 'В процессе';
-  dailyProgress.textContent = game.dailyDone ? 'Засчитано сегодня' : `${value} / ${game.dailyTask.target}`;
+  dailyProgress.textContent = game.dailyDone
+    ? 'Засчитано сегодня'
+    : `${value} / ${game.dailyTask.target}`;
   dailyCard.classList.toggle('is-done', game.dailyDone);
   const streak = currentStreak(game.streak, todayKey());
   const nextReward = streak > 0 ? nextStreakReward(streak, game.streakClaimed) : null;
@@ -185,12 +198,20 @@ export function updateUI() {
   recLongest.textContent = String(game.records.longest);
   recEaten.textContent = String(game.records.mostEaten);
   const normalKinds = BOSS_KINDS.filter((kind) => !kind.final);
-  const medalMap = game.bossMedals && typeof game.bossMedals === 'object' && !Array.isArray(game.bossMedals) ? game.bossMedals : {};
+  const medalMap =
+    game.bossMedals && typeof game.bossMedals === 'object' && !Array.isArray(game.bossMedals)
+      ? game.bossMedals
+      : {};
   if (recBossMedals) {
-    const earned = normalKinds.filter((kind) => medalMap[kind.id] === 'silver' || medalMap[kind.id] === 'gold');
+    const earned = normalKinds.filter(
+      (kind) => medalMap[kind.id] === 'silver' || medalMap[kind.id] === 'gold',
+    );
     recBossMedals.textContent = `${earned.length} / ${normalKinds.length}`;
     recBossMedals.title = earned
-      .map((kind) => `${BOSS_MEDALS[kind.id]?.name || kind.name} (${(BOSS_MEDAL_LEVELS[medalMap[kind.id]] || '').toLowerCase()})`)
+      .map(
+        (kind) =>
+          `${BOSS_MEDALS[kind.id]?.name || kind.name} (${(BOSS_MEDAL_LEVELS[medalMap[kind.id]] || '').toLowerCase()})`,
+      )
       .join(', ');
   }
   const bossBests = game.bossBests || {};
@@ -219,16 +240,20 @@ export function updateUI() {
       const kindOffset = BOSS_RAGE_OFFSETS[game.boss.kind] || 0;
       const levelOffset = game.level >= 15 ? 1 : 0;
       const rageAt = Math.max(1, Math.min(BOSS_WIN_AT - 1, baseRageAt + kindOffset + levelOffset));
-      const rageHint = game.boss.rage > 0
-        ? 'Ярость!'
-        : eaten < rageAt
-          ? `До ярости: ${rageAt - eaten}`
-          : 'Ярость скоро';
+      const rageHint =
+        game.boss.rage > 0
+          ? 'Ярость!'
+          : eaten < rageAt
+            ? `До ярости: ${rageAt - eaten}`
+            : 'Ярость скоро';
       bossHudText.textContent = `Рыбок: ${eaten} / ${BOSS_WIN_AT} · Дистанция: ${Number.isFinite(dist) ? dist : '—'} кл · ${rageHint}`;
     }
   }
   if (ghostBtn) {
-    const showGhost = game.state === 'running' && game.owned.includes('perk_ghost') && (game.ghostReady || game.ghostLeft > 0);
+    const showGhost =
+      game.state === 'running' &&
+      game.owned.includes('perk_ghost') &&
+      (game.ghostReady || game.ghostLeft > 0);
     ghostBtn.hidden = !showGhost;
     ghostBtn.classList.toggle('is-active', game.ghostLeft > 0);
     ghostBtn.disabled = game.ghostLeft > 0 || !game.ghostReady;

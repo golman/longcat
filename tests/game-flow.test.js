@@ -13,27 +13,54 @@ function makeEl() {
     setAttribute() {},
     removeAttribute() {},
     addEventListener() {},
-    querySelector() { return null; },
+    querySelector() {
+      return null;
+    },
     focus() {},
-    contains() { return false; },
-    querySelectorAll() { return []; },
-    getContext() { return { fillRect() {}, clearRect() {} }; },
-    getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; },
+    contains() {
+      return false;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    getContext() {
+      return { fillRect() {}, clearRect() {} };
+    },
+    getBoundingClientRect() {
+      return { left: 0, top: 0, width: 0, height: 0 };
+    },
   };
 }
 
 globalThis.localStorage = {
-  getItem() { return null; },
+  getItem() {
+    return null;
+  },
   setItem() {},
   removeItem() {},
 };
 
 globalThis.document = {
-  body: { classList: { contains() { return false; }, add() {}, remove() {}, toggle() {} } },
-  getElementById() { return makeEl(); },
-  querySelectorAll() { return []; },
+  body: {
+    classList: {
+      contains() {
+        return false;
+      },
+      add() {},
+      remove() {},
+      toggle() {},
+    },
+  },
+  getElementById() {
+    return makeEl();
+  },
+  querySelectorAll() {
+    return [];
+  },
   addEventListener() {},
-  contains() { return false; },
+  contains() {
+    return false;
+  },
   hidden: false,
 };
 
@@ -41,14 +68,17 @@ globalThis.window = {
   devicePixelRatio: 1,
   addEventListener() {},
   removeEventListener() {},
-  matchMedia() { return { matches: false, addEventListener() {} }; },
+  matchMedia() {
+    return { matches: false, addEventListener() {} };
+  },
 };
 
 globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
-const { startNewRun, tick, checkLevel, inputDir, endRun, shareText, completeLevel } = await import('../src/game-flow.js');
+const { startNewRun, tick, checkLevel, inputDir, endRun, shareText, completeLevel } =
+  await import('../src/game-flow.js');
 const { uiHooks, hideBossBanner } = await import('../src/ui.js');
 const { coinsForRun, bossStepMsForCat } = await import('../src/rules.js');
 const { BOSS_TRAITS } = await import('../src/config.js');
@@ -56,7 +86,17 @@ const { BOSS_TRAITS } = await import('../src/config.js');
 uiHooks.checkLevel = checkLevel;
 
 /** Обычный забег, у которого только что пройден 5-й уровень: идёт бой с боссом. */
-function beginBossBattle(seed, { field = 'small', mode = 'classic', medals = {}, bests = {}, daily = false, difficulty = 'normal' } = {}) {
+function beginBossBattle(
+  seed,
+  {
+    field = 'small',
+    mode = 'classic',
+    medals = {},
+    bests = {},
+    daily = false,
+    difficulty = 'normal',
+  } = {},
+) {
   applyFieldSpec(game, field);
   game.rng = createRng(seed);
   game.mode = mode;
@@ -92,7 +132,10 @@ test('game flow: collision with wall ends run', () => {
   applyFieldSpec(game, 'small');
   game.rng = createRng(3);
   startNewRun();
-  game.segments = [{ x: 0, y: 1 }, { x: 1, y: 1 }];
+  game.segments = [
+    { x: 0, y: 1 },
+    { x: 1, y: 1 },
+  ];
   game.direction = { x: -1, y: 0 };
   game.turnQueue = [];
   game.food = { x: game.cols - 1, y: game.rows - 1 };
@@ -165,7 +208,9 @@ test('game flow: после 5-го и 10-го уровня в обычном р�
   startNewRun();
   assert.equal(game.boss, null, 'в начале забега босса нет');
   game.obstacles = [{ x: 2, y: 2, kind: 'box', seed: 0.5 }];
-  game.movers = [{ x: 6, y: 6, px: 6, py: 6, dx: 1, dy: 0, kind: 'vacuum', stepMs: 620, acc: 0, seed: 0.5 }];
+  game.movers = [
+    { x: 6, y: 6, px: 6, py: 6, dx: 1, dy: 0, kind: 'vacuum', stepMs: 620, acc: 0, seed: 0.5 },
+  ];
   game.level = 4;
   completeLevel();
   assert.equal(game.level, 5);
@@ -192,7 +237,11 @@ test('game flow: после 5-го и 10-го уровня в обычном р�
 
 test('game flow: щит спасает от босса, но забег становится с касанием', () => {
   beginBossBattle(7);
-  game.segments = [{ x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
+  game.segments = [
+    { x: 2, y: 2 },
+    { x: 1, y: 2 },
+    { x: 0, y: 2 },
+  ];
   game.direction = { x: 1, y: 0 };
   game.turnQueue = [];
   game.food = { x: game.cols - 1, y: game.rows - 1 };
@@ -238,7 +287,14 @@ test('game flow: победа над боссом даёт монеты, зна�
   assert.equal(game.bossWon, true);
   assert.equal(game.level, 6, 'забег идёт со следующего уровня');
   // Победа 150 + без касаний 100 + за время 120 + рекорд вида 50.
-  assert.deepEqual(game.bossRewards, { win: 150, noHit: 100, time: 120, total: 420, record: 50, effort: 0 });
+  assert.deepEqual(game.bossRewards, {
+    win: 150,
+    noHit: 100,
+    time: 120,
+    total: 420,
+    record: 50,
+    effort: 0,
+  });
   assert.equal(game.coins, coinsBefore + 420);
   assert.equal(game.bossMedal, kind);
   assert.equal(game.bossMedalNew, true);
@@ -266,7 +322,12 @@ test('game flow: повторная победа в том же забеге н�
   beginBossBattle(15, { bests: {}, medals: {}, difficulty: 'normal' });
   const kind = game.boss.kind;
   const winFight = (bossScore, touched) => {
-    game.segments = [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }, { x: 2, y: 5 }];
+    game.segments = [
+      { x: 5, y: 5 },
+      { x: 4, y: 5 },
+      { x: 3, y: 5 },
+      { x: 2, y: 5 },
+    ];
     game.direction = { x: 1, y: 0 };
     game.turnQueue = [];
     game.goldenFish = null;
@@ -332,7 +393,11 @@ test('game flow: статистика босса считает минималь
   game.movers = [];
   game.goldenFish = null;
   game.specialFood = null;
-  game.segments = [{ x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
+  game.segments = [
+    { x: 2, y: 2 },
+    { x: 1, y: 2 },
+    { x: 0, y: 2 },
+  ];
   game.direction = { x: 1, y: 0 };
   game.turnQueue = [];
   game.food = { x: game.cols - 1, y: game.rows - 1 };
@@ -370,7 +435,11 @@ test('game flow: 7-я рыбка боя даёт щит, 11-я открывае�
   game.movers = [];
   game.goldenFish = null;
   game.specialFood = null;
-  game.segments = [{ x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
+  game.segments = [
+    { x: 2, y: 2 },
+    { x: 1, y: 2 },
+    { x: 0, y: 2 },
+  ];
   game.direction = { x: 1, y: 0 };
   game.turnQueue = [];
   game.boss = {
@@ -428,7 +497,11 @@ test('game flow: утешительный приз за 10 рыбок боя б�
 });
 
 test('game flow: после четырёх значков босс становится королём мышей', () => {
-  beginBossBattle(12, { bests: {}, medals: { gray: 'silver', king: 'gold', bully: 'silver', night: 'silver' }, daily: false });
+  beginBossBattle(12, {
+    bests: {},
+    medals: { gray: 'silver', king: 'gold', bully: 'silver', night: 'silver' },
+    daily: false,
+  });
   assert.equal(game.boss.kind, 'bossking');
   // Пока значков не хватает, «Босс дня» даёт один и тот же обычный вид.
   beginBossBattle(12, { bests: {}, medals: {}, daily: true });
@@ -464,7 +537,15 @@ test('game flow: текст «Поделиться» честно говорит
   );
   // Поражение в бою: старый рекорд не называется новым.
   assert.equal(
-    shareText({ ...base, bossWon: false, score: 120, bossBests: { king: 350 }, bossBestNew: false, bossMinDistance: 1, bossRageMs: 2000 }),
+    shareText({
+      ...base,
+      bossWon: false,
+      score: 120,
+      bossBests: { king: 350 },
+      bossBestNew: false,
+      bossMinDistance: 1,
+      bossRageMs: 2000,
+    }),
     'Я набрал 120 очков в Longcat Snake! Не победил босса «Мыш-король»: лучший результат вида 350 не побит, дистанция 1 кл, ярость 2,0 с.',
   );
   // Победа, но рекорд остался прежним: он тоже не новый.

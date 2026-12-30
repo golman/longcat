@@ -1,6 +1,4 @@
-import {
-  LEVEL_GOALS,
-} from '../config.js';
+import { LEVEL_GOALS } from '../config.js';
 
 /* ---------- Уровни и цели ---------- */
 
@@ -16,8 +14,10 @@ function pluralForm(n, one, few, many) {
 export function levelGoalText(type, target) {
   const n = Math.max(1, Math.floor(Number(target) || 1));
   if (type === 'fish') return `Съешь ${n} ${pluralForm(n, 'рыбку', 'рыбки', 'рыбок')}.`;
-  if (type === 'golden') return `Съешь ${n} ${pluralForm(n, 'золотую рыбку', 'золотые рыбки', 'золотых рыбок')}.`;
-  if (type === 'special') return `Съешь ${n} ${pluralForm(n, 'лакомство', 'лакомства', 'лакомств')}.`;
+  if (type === 'golden')
+    return `Съешь ${n} ${pluralForm(n, 'золотую рыбку', 'золотые рыбки', 'золотых рыбок')}.`;
+  if (type === 'special')
+    return `Съешь ${n} ${pluralForm(n, 'лакомство', 'лакомства', 'лакомств')}.`;
   if (type === 'grow') return `Вырасти на ${n} ${pluralForm(n, 'клетку', 'клетки', 'клеток')}.`;
   if (type === 'maze') return 'Пройди лабиринт: съешь рыбку, открой ворота и пройди сквозь них.';
   return '';

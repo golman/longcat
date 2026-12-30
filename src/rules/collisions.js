@@ -1,6 +1,4 @@
-import {
-
-} from '../config.js';
+import {} from '../config.js';
 
 /* ---------- Столкновения ---------- */
 
@@ -17,7 +15,15 @@ export function eatsAt(x, y, { food = null, goldenFish = null, specialFood = nul
  * Возвращает 'wall', 'obstacle', 'self' или null, если шаг безопасен.
  * Если кот в этом шаге растёт (grows), хвост ещё не освобождается.
  */
-export function collisionReason({ segments, direction, cols, rows, obstacles = [], movers = [], grows = false }) {
+export function collisionReason({
+  segments,
+  direction,
+  cols,
+  rows,
+  obstacles = [],
+  movers = [],
+  grows = false,
+}) {
   const head = segments[0];
   const nx = head.x + direction.x;
   const ny = head.y + direction.y;

@@ -1,8 +1,4 @@
-import {
-  GOLD_POINTS,
-  POINTS,
-  SPECIAL_POINTS,
-} from '../config.js';
+import { GOLD_POINTS, POINTS, SPECIAL_POINTS } from '../config.js';
 
 /* ---------- Очки и комбо ---------- */
 

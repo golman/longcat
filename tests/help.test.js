@@ -81,8 +81,18 @@ test('разметка справки сворачивает все группы
 
 test('помощник разметки работает со своими группами', () => {
   const html = helpHTML(
-    [{ id: 'test', title: 'Тест', icon: 'fish', items: [{ icon: 'fish', title: 'Шаг', text: 'Текст шага' }] }],
+    [
+      {
+        id: 'test',
+        title: 'Тест',
+        icon: 'fish',
+        items: [{ icon: 'fish', title: 'Шаг', text: 'Текст шага' }],
+      },
+    ],
     { fish: '<svg></svg>' },
   );
-  assert.equal(html, '<details class="help-group"><summary class="help-summary"><span class="help-icon help-icon--group" aria-hidden="true"><svg></svg></span><span class="help-title">Тест</span></summary><ul class="help-items"><li class="help-item"><span class="help-icon" aria-hidden="true"><svg></svg></span><div><strong>Шаг</strong><span>Текст шага</span></div></li></ul></details>');
+  assert.equal(
+    html,
+    '<details class="help-group"><summary class="help-summary"><span class="help-icon help-icon--group" aria-hidden="true"><svg></svg></span><span class="help-title">Тест</span></summary><ul class="help-items"><li class="help-item"><span class="help-icon" aria-hidden="true"><svg></svg></span><div><strong>Шаг</strong><span>Текст шага</span></div></li></ul></details>',
+  );
 });

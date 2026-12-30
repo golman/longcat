@@ -2,13 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.localStorage = {
-  getItem() { return null; },
+  getItem() {
+    return null;
+  },
   setItem() {},
   removeItem() {},
 };
 
 if (!globalThis.document) {
-  globalThis.document = { body: { classList: { contains() { return false; } } } };
+  globalThis.document = {
+    body: {
+      classList: {
+        contains() {
+          return false;
+        },
+      },
+    },
+  };
 }
 
 const { overlayTemplate, popupTemplate, modePickerHTML } = await import('../src/overlay.js');
@@ -124,7 +134,10 @@ test('overlay: после победы над боссом итоги показ
     const html = overlayTemplate(g, type);
     assert.match(html, /Бой с боссом: победа/);
     assert.match(html, /Ты победил босса «Мыш-король»: съел 13 рыбок и ушёл от погони/);
-    assert.match(html, /Награда: \+360 монет \(победа \+150, без касаний \+100, за время боя \+60, рекорд вида \+50\)/);
+    assert.match(
+      html,
+      /Награда: \+360 монет \(победа \+150, без касаний \+100, за время боя \+60, рекорд вида \+50\)/,
+    );
     assert.match(html, /Значок «Корона короля» \(золото\) — новый!/);
     assert.match(html, /Король потерял корону и сдался/);
     assert.match(html, /Минимальная дистанция до босса: 2 кл/);

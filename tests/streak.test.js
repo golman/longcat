@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { claimStreakRewards, currentStreak, daysWord, nextStreak, nextStreakReward, previousDayKey } from '../src/rules.js';
+import {
+  claimStreakRewards,
+  currentStreak,
+  daysWord,
+  nextStreak,
+  nextStreakReward,
+  previousDayKey,
+} from '../src/rules.js';
 
 test('предыдущий день считается через месяцы, годы и високосный февраль', () => {
   assert.equal(previousDayKey('2026-03-01'), '2026-02-28');

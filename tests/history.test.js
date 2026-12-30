@@ -10,8 +10,20 @@ test('новый забег встаёт в начало истории', () => 
   const first = addRunToHistory([], run({ score: 10 }), '2026-12-24');
   const second = addRunToHistory(first, run({ mode: 'timed', score: 80 }), '2026-12-25');
   assert.equal(second.length, 2);
-  assert.deepEqual(second[0], { mode: 'timed', score: 80, length: 8, eaten: 4, date: '2026-12-25' });
-  assert.deepEqual(second[1], { mode: 'classic', score: 10, length: 8, eaten: 4, date: '2026-12-24' });
+  assert.deepEqual(second[0], {
+    mode: 'timed',
+    score: 80,
+    length: 8,
+    eaten: 4,
+    date: '2026-12-25',
+  });
+  assert.deepEqual(second[1], {
+    mode: 'classic',
+    score: 10,
+    length: 8,
+    eaten: 4,
+    date: '2026-12-24',
+  });
 });
 
 test('история хранит только последние 7 забегов', () => {
@@ -23,7 +35,10 @@ test('история хранит только последние 7 забего
   assert.equal(history.length, 7);
   assert.equal(history[0].score, 100);
   assert.equal(history[6].score, 40);
-  assert.equal(history.some((r) => r.score <= 30), false);
+  assert.equal(
+    history.some((r) => r.score <= 30),
+    false,
+  );
 });
 
 test('забеги разных режимов хранятся вместе со своим режимом', () => {
@@ -31,8 +46,14 @@ test('забеги разных режимов хранятся вместе с�
   history = addRunToHistory(history, run({ mode: 'classic', score: 30 }), '2026-12-23');
   history = addRunToHistory(history, run({ mode: 'relax', score: 20 }), '2026-12-24');
   history = addRunToHistory(history, run({ mode: 'timed', score: 110 }), '2026-12-25');
-  assert.deepEqual(history.map((r) => r.mode), ['timed', 'relax', 'classic']);
-  assert.deepEqual(history.map((r) => r.score), [110, 20, 30]);
+  assert.deepEqual(
+    history.map((r) => r.mode),
+    ['timed', 'relax', 'classic'],
+  );
+  assert.deepEqual(
+    history.map((r) => r.score),
+    [110, 20, 30],
+  );
 });
 
 test('пустая или битая история не мешает добавить забег', () => {
@@ -42,8 +63,18 @@ test('пустая или битая история не мешает добав
 });
 
 test('числа в записи приводятся к целым неотрицательным значениям', () => {
-  const history = addRunToHistory([], { mode: '', score: -15, length: 7.9, eaten: 'abc' }, '2026-12-25');
-  assert.deepEqual(history[0], { mode: 'classic', score: 0, length: 7, eaten: 0, date: '2026-12-25' });
+  const history = addRunToHistory(
+    [],
+    { mode: '', score: -15, length: 7.9, eaten: 'abc' },
+    '2026-12-25',
+  );
+  assert.deepEqual(history[0], {
+    mode: 'classic',
+    score: 0,
+    length: 7,
+    eaten: 0,
+    date: '2026-12-25',
+  });
 });
 
 test('дата забега показывается в формате ДД.ММ.ГГГГ', () => {

@@ -6,7 +6,12 @@ import { collisionReason, shieldEscape } from '../src/rules.js';
 const DIR = { right: { x: 1, y: 0 }, up: { x: 0, y: -1 }, down: { x: 0, y: 1 } };
 
 test('щит у стены уводит кота в свободную сторону', () => {
-  const segments = [{ x: 9, y: 5 }, { x: 8, y: 5 }, { x: 7, y: 5 }, { x: 6, y: 5 }];
+  const segments = [
+    { x: 9, y: 5 },
+    { x: 8, y: 5 },
+    { x: 7, y: 5 },
+    { x: 6, y: 5 },
+  ];
   const escape = shieldEscape({ segments, direction: DIR.right, cols: 10, rows: 10 });
   assert.ok(escape);
   assert.equal(escape.remove, null);
@@ -18,7 +23,11 @@ test('щит у стены уводит кота в свободную стор�
 });
 
 test('щит уважает буферный поворот', () => {
-  const segments = [{ x: 9, y: 5 }, { x: 8, y: 5 }, { x: 7, y: 5 }];
+  const segments = [
+    { x: 9, y: 5 },
+    { x: 8, y: 5 },
+    { x: 7, y: 5 },
+  ];
   const escape = shieldEscape({
     segments,
     direction: DIR.right,
@@ -31,7 +40,12 @@ test('щит уважает буферный поворот', () => {
 });
 
 test('щит ломает вещь, если свободного пути нет', () => {
-  const segments = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
+  const segments = [
+    { x: 9, y: 9 },
+    { x: 8, y: 9 },
+    { x: 7, y: 9 },
+    { x: 6, y: 9 },
+  ];
   const obstacles = [{ x: 9, y: 8, kind: 'box', seed: 0 }];
   const escape = shieldEscape({ segments, direction: DIR.right, cols: 10, rows: 10, obstacles });
   assert.ok(escape);
@@ -40,7 +54,11 @@ test('щит ломает вещь, если свободного пути не�
 });
 
 test('щит сначала ищет свободный поворот, а не ломает вещь', () => {
-  const segments = [{ x: 9, y: 5 }, { x: 8, y: 5 }, { x: 7, y: 5 }];
+  const segments = [
+    { x: 9, y: 5 },
+    { x: 8, y: 5 },
+    { x: 7, y: 5 },
+  ];
   const obstacles = [{ x: 9, y: 6, kind: 'box', seed: 0 }];
   const escape = shieldEscape({ segments, direction: DIR.right, cols: 10, rows: 10, obstacles });
   assert.ok(escape);

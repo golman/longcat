@@ -41,7 +41,18 @@ test('в магазине есть новые персонажи, шляпы и 
     assert.ok(chars.includes(id), `нет персонажа ${id}`);
   }
   const cosmetics = SHOP_ITEMS.filter((item) => !item.character && !item.perk);
-  for (const id of ['hat_pirate', 'hat_bowler', 'hat_halo', 'hat_glasses', 'hat_hood', 'trail_stars', 'trail_bubbles', 'trail_rainbow', 'trail_hearts', 'trail_snow']) {
+  for (const id of [
+    'hat_pirate',
+    'hat_bowler',
+    'hat_halo',
+    'hat_glasses',
+    'hat_hood',
+    'trail_stars',
+    'trail_bubbles',
+    'trail_rainbow',
+    'trail_hearts',
+    'trail_snow',
+  ]) {
     const item = cosmetics.find((entry) => entry.id === id);
     assert.ok(item, `нет косметики ${id}`);
     assert.ok(item.preview, `у ${id} нет preview`);

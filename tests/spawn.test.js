@@ -20,7 +20,10 @@ function seeded(seed = 1) {
 test('свободные клетки не заняты котом, вещами, рыбками и лакомствами', () => {
   const cols = 5;
   const rows = 4;
-  const segments = [{ x: 0, y: 0 }, { x: 1, y: 0 }];
+  const segments = [
+    { x: 0, y: 0 },
+    { x: 1, y: 0 },
+  ];
   const obstacles = [{ x: 2, y: 1, kind: 'box', seed: 0.1 }];
   const food = { x: 3, y: 1 };
   const goldenFish = { x: 4, y: 2 };
@@ -47,12 +50,13 @@ test('на пустом поле свободны все клетки', () => {
 test('спавн выбирает только свободную клетку', () => {
   const cols = 3;
   const rows = 2;
-  const segments = [{ x: 0, y: 0 }, { x: 1, y: 0 }];
+  const segments = [
+    { x: 0, y: 0 },
+    { x: 1, y: 0 },
+  ];
   const obstacles = [{ x: 2, y: 0, kind: 'box', seed: 0 }];
   const state = { cols, rows, segments, obstacles };
-  const free = new Set(
-    freeCells(state).map((p) => `${p.x},${p.y}`),
-  );
+  const free = new Set(freeCells(state).map((p) => `${p.x},${p.y}`));
 
   for (let i = 0; i < 20; i++) {
     const spot = pickFreeCell(state, seeded(i + 1));
@@ -64,21 +68,36 @@ test('спавн выбирает только свободную клетку',
 test('спавн возвращает null, если свободных клеток нет', () => {
   const cols = 2;
   const rows = 1;
-  const segments = [{ x: 0, y: 0 }, { x: 1, y: 0 }];
+  const segments = [
+    { x: 0, y: 0 },
+    { x: 1, y: 0 },
+  ];
   assert.equal(pickFreeCell({ cols, rows, segments }), null);
 });
 
 test('случайное число 0 выбирает первую свободную клетку, почти 1 — последнюю', () => {
   const state = { cols: 4, rows: 1, segments: [{ x: 1, y: 0 }] };
   const cells = freeCells(state);
-  assert.deepEqual(pickFreeCell(state, () => 0), cells[0]);
-  assert.deepEqual(pickFreeCell(state, () => 0.999999), cells[cells.length - 1]);
+  assert.deepEqual(
+    pickFreeCell(state, () => 0),
+    cells[0],
+  );
+  assert.deepEqual(
+    pickFreeCell(state, () => 0.999999),
+    cells[cells.length - 1],
+  );
 });
 
 test('спавн не зависит от границ случайного числа', () => {
   const state = { cols: 3, rows: 1, segments: [] };
-  assert.deepEqual(pickFreeCell(state, () => 1), { x: 2, y: 0 });
-  assert.deepEqual(pickFreeCell(state, () => -0.5), { x: 0, y: 0 });
+  assert.deepEqual(
+    pickFreeCell(state, () => 1),
+    { x: 2, y: 0 },
+  );
+  assert.deepEqual(
+    pickFreeCell(state, () => -0.5),
+    { x: 0, y: 0 },
+  );
 });
 
 test('вещи ставятся по правилам: границы, зазор, свободная стартовая строка', () => {
@@ -129,7 +148,13 @@ test('виды вещей сначала идут по порядку, пото�
 });
 
 test('при неудачном случайном числе спавн вещей всё равно завершается', () => {
-  const obstacles = placeObstacles({ cols: 20, rows: 20, count: 8, kinds: OBSTACLE_TYPES, random: () => 0 });
+  const obstacles = placeObstacles({
+    cols: 20,
+    rows: 20,
+    count: 8,
+    kinds: OBSTACLE_TYPES,
+    random: () => 0,
+  });
   assert.ok(Array.isArray(obstacles));
   assert.ok(obstacles.length <= 8);
   for (const o of obstacles) assert.deepEqual({ x: o.x, y: o.y }, { x: 0, y: 0 });

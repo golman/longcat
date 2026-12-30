@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BASE_INTERVAL, SHOP_ITEMS, SPECIAL_CHANCE, SPECIAL_GUARANTEE, SPECIAL_LIFETIME, SPECIAL_MIN_EATEN, SPECIAL_TASTY_CHANCE, SPECIAL_TASTY_GUARANTEE, SPECIAL_TASTY_LIFETIME_MULT, SPECIAL_TASTY_MIN_EATEN } from '../src/config.js';
+import {
+  BASE_INTERVAL,
+  SHOP_ITEMS,
+  SPECIAL_CHANCE,
+  SPECIAL_GUARANTEE,
+  SPECIAL_LIFETIME,
+  SPECIAL_MIN_EATEN,
+  SPECIAL_TASTY_CHANCE,
+  SPECIAL_TASTY_GUARANTEE,
+  SPECIAL_TASTY_LIFETIME_MULT,
+  SPECIAL_TASTY_MIN_EATEN,
+} from '../src/config.js';
 import { hasTasty, tastyLifetime, tastySpawnRules } from '../src/rules.js';
 
 function makeEl() {
@@ -17,26 +28,53 @@ function makeEl() {
     setAttribute() {},
     removeAttribute() {},
     addEventListener() {},
-    querySelector() { return null; },
-    contains() { return false; },
-    querySelectorAll() { return []; },
-    getContext() { return { fillRect() {}, clearRect() {} }; },
-    getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; },
+    querySelector() {
+      return null;
+    },
+    contains() {
+      return false;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    getContext() {
+      return { fillRect() {}, clearRect() {} };
+    },
+    getBoundingClientRect() {
+      return { left: 0, top: 0, width: 0, height: 0 };
+    },
   };
 }
 
 globalThis.localStorage = {
-  getItem() { return null; },
+  getItem() {
+    return null;
+  },
   setItem() {},
   removeItem() {},
 };
 
 globalThis.document = {
-  body: { classList: { contains() { return false; }, add() {}, remove() {}, toggle() {} } },
-  getElementById() { return makeEl(); },
-  querySelectorAll() { return []; },
+  body: {
+    classList: {
+      contains() {
+        return false;
+      },
+      add() {},
+      remove() {},
+      toggle() {},
+    },
+  },
+  getElementById() {
+    return makeEl();
+  },
+  querySelectorAll() {
+    return [];
+  },
   addEventListener() {},
-  contains() { return false; },
+  contains() {
+    return false;
+  },
   hidden: false,
 };
 
@@ -44,7 +82,9 @@ globalThis.window = {
   devicePixelRatio: 1,
   addEventListener() {},
   removeEventListener() {},
-  matchMedia() { return { matches: false, addEventListener() {} }; },
+  matchMedia() {
+    return { matches: false, addEventListener() {} };
+  },
 };
 
 globalThis.performance = { now: () => 0 };
@@ -52,7 +92,8 @@ globalThis.performance = { now: () => 0 };
 const { game, applyFieldSpec } = await import('../src/state.js');
 const { createRng } = await import('../src/rng.js');
 const { coachTip } = await import('../src/dom.js');
-const { startNewRun, tick, beginLevel, activateGhost, maybeSpawnSpecialFood } = await import('../src/game-flow.js');
+const { startNewRun, tick, beginLevel, activateGhost, maybeSpawnSpecialFood } =
+  await import('../src/game-flow.js');
 
 function freshRun(owned = []) {
   game.field = 'small';
@@ -83,7 +124,13 @@ function freshRun(owned = []) {
 }
 
 test('в магазине пять новых бонусов', () => {
-  for (const id of ['perk_steady', 'perk_second_wind', 'perk_magic_gates', 'perk_tasty', 'perk_ghost']) {
+  for (const id of [
+    'perk_steady',
+    'perk_second_wind',
+    'perk_magic_gates',
+    'perk_tasty',
+    'perk_ghost',
+  ]) {
     const item = SHOP_ITEMS.find((entry) => entry.id === id);
     assert.ok(item && item.perk, `нет бонуса ${id}`);
   }
@@ -93,7 +140,10 @@ test('лакомый кусочек: лакомства чаще и живут �
   assert.equal(hasTasty([]), false);
   assert.equal(hasTasty(['perk_tasty']), true);
   assert.equal(tastyLifetime([]), SPECIAL_LIFETIME);
-  assert.equal(tastyLifetime(['perk_tasty']), Math.round(SPECIAL_LIFETIME * SPECIAL_TASTY_LIFETIME_MULT));
+  assert.equal(
+    tastyLifetime(['perk_tasty']),
+    Math.round(SPECIAL_LIFETIME * SPECIAL_TASTY_LIFETIME_MULT),
+  );
   assert.deepEqual(tastySpawnRules([]), {
     minEaten: SPECIAL_MIN_EATEN,
     chance: SPECIAL_CHANCE,

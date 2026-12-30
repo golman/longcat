@@ -3,13 +3,63 @@
    Их проверяют тесты в папке tests/.
    ============================================================ */
 
-
 /* ---------- Монеты и золотая приманка ---------- */
-export { coinsForRun, bossWinBonus, bossNoHitBonus, bossTimeBonus, bossRewards, bossRewardParts, bossRecordBonus, bossEffortBonus, bossMedalLevel, isMedalUpgrade, hasGoldenLure, goldenLifetime, goldenSpawnRules, hasTasty, tastyLifetime, tastySpawnRules } from './rules/coins.js';
+export {
+  coinsForRun,
+  bossWinBonus,
+  bossNoHitBonus,
+  bossTimeBonus,
+  bossRewards,
+  bossRewardParts,
+  bossRecordBonus,
+  bossEffortBonus,
+  bossMedalLevel,
+  isMedalUpgrade,
+  hasGoldenLure,
+  goldenLifetime,
+  goldenSpawnRules,
+  hasTasty,
+  tastyLifetime,
+  tastySpawnRules,
+} from './rules/coins.js';
 
 /* ---------- Столкновения ---------- */
 export { eatsAt, collisionReason } from './rules/collisions.js';
-export { freeCells, reachableCells, isReachable, pickFreeCell, pickSpawnCell, placeObstacles, obstacleTarget, spawnObstacle, placeMaze, openGate, passedGate, removeMazeWalls, moverCountTarget, spawnMover, stepMover, spawnBoss, bossStepMsForCat, stepBoss, bossCells, bossDistance, bossSqueakDelay, startBossWindup, advanceBossWindup, advanceBossRest, startBossRage, advanceBossRage, bossRageStepMs, bossTarget, bossInterceptCells, bossNightVision, bossFinalUnlocked, bossOfDay, dropBossBox } from './rules/spawns.js';
+export {
+  freeCells,
+  reachableCells,
+  isReachable,
+  pickFreeCell,
+  pickSpawnCell,
+  placeObstacles,
+  obstacleTarget,
+  spawnObstacle,
+  placeMaze,
+  openGate,
+  passedGate,
+  removeMazeWalls,
+  moverCountTarget,
+  spawnMover,
+  stepMover,
+  spawnBoss,
+  bossStepMsForCat,
+  stepBoss,
+  bossCells,
+  bossDistance,
+  bossSqueakDelay,
+  startBossWindup,
+  advanceBossWindup,
+  advanceBossRest,
+  startBossRage,
+  advanceBossRage,
+  bossRageStepMs,
+  bossTarget,
+  bossInterceptCells,
+  bossNightVision,
+  bossFinalUnlocked,
+  bossOfDay,
+  dropBossBox,
+} from './rules/spawns.js';
 
 /* ---------- Спавн предметов и вещей ---------- */
 
@@ -26,7 +76,15 @@ export { levelGoalText, levelGoal, levelProgress, isLevelComplete } from './rule
 export { queueDirection, takeQueuedTurn, shieldEscape } from './rules/turns.js';
 
 /* ---------- Очки и комбо ---------- */
-export { goldenComboMultiplier, comboAfterGolden, comboAfterGoldenMiss, fishComboMultiplier, comboAfterFish, comboAfterFishMiss, eatReward } from './rules/combos.js';
+export {
+  goldenComboMultiplier,
+  comboAfterGolden,
+  comboAfterGoldenMiss,
+  fishComboMultiplier,
+  comboAfterFish,
+  comboAfterFishMiss,
+  eatReward,
+} from './rules/combos.js';
 
 /* ---------- Скорость ---------- */
 export { intervalAfterEat, stepInterval, speedLevel } from './rules/speed.js';
@@ -38,7 +96,14 @@ export { dailyRunSeed, pickDailyTask, dailyValueFor, isDailyComplete } from './r
 export { seasonOf, boardPalette } from './rules/season.js';
 
 /* ---------- Серия дней ---------- */
-export { previousDayKey, nextStreak, currentStreak, daysWord, claimStreakRewards, nextStreakReward } from './rules/streak.js';
+export {
+  previousDayKey,
+  nextStreak,
+  currentStreak,
+  daysWord,
+  claimStreakRewards,
+  nextStreakReward,
+} from './rules/streak.js';
 
 /* ---------- История забегов ---------- */
 export { addRunToHistory } from './rules/history.js';
@@ -60,4 +125,3 @@ export { snapshotRun, sanitizeSavedRun } from './rules/saved-run.js';
 
 /* ---------- Прогресс достижений ---------- */
 export { achievementProgress, formatRunDate } from './rules/achievements.js';
-

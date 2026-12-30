@@ -19,12 +19,18 @@ test('столкновение со стеной на всех четырёх к
     { segments: [cell(5, 9), cell(5, 8)], direction: DIRS.down },
   ];
   for (const c of cases) {
-    assert.equal(collisionReason({ segments: c.segments, direction: c.direction, cols: COLS, rows: ROWS }), 'wall');
+    assert.equal(
+      collisionReason({ segments: c.segments, direction: c.direction, cols: COLS, rows: ROWS }),
+      'wall',
+    );
   }
 });
 
 test('свободная клетка — столкновения нет', () => {
-  assert.equal(collisionReason({ segments: snake(), direction: DIRS.up, cols: COLS, rows: ROWS }), null);
+  assert.equal(
+    collisionReason({ segments: snake(), direction: DIRS.up, cols: COLS, rows: ROWS }),
+    null,
+  );
 });
 
 test('столкновение с вещью на поле', () => {
@@ -45,7 +51,10 @@ test('вещь в другой клетке не мешает', () => {
 
 test('столкновение с собственным телом', () => {
   // Голова идёт влево — прямо в шею.
-  assert.equal(collisionReason({ segments: snake(), direction: DIRS.left, cols: COLS, rows: ROWS }), 'self');
+  assert.equal(
+    collisionReason({ segments: snake(), direction: DIRS.left, cols: COLS, rows: ROWS }),
+    'self',
+  );
 });
 
 test('без роста клетка хвоста свободна', () => {

@@ -54,7 +54,9 @@ export function snapshotRun(g) {
       : null,
     mazePassed: Boolean(g.mazePassed),
     goldenFish: g.goldenFish ? { x: g.goldenFish.x, y: g.goldenFish.y } : null,
-    specialFood: g.specialFood ? { x: g.specialFood.x, y: g.specialFood.y, kind: g.specialFood.kind } : null,
+    specialFood: g.specialFood
+      ? { x: g.specialFood.x, y: g.specialFood.y, kind: g.specialFood.kind }
+      : null,
     specialRemaining: g.specialRemaining,
     specialStreak: g.specialStreak,
     slowRemaining: g.slowRemaining,
@@ -86,9 +88,13 @@ export function snapshotRun(g) {
     bossMedal: BOSS_KINDS.some((b) => b.id === g.bossMedal) ? g.bossMedal : null,
     bossMedalNew: Boolean(g.bossMedalNew),
     bossMedalUpgrade: Boolean(g.bossMedalUpgrade),
-    bossMedalLevel: g.bossMedalLevel === 'silver' || g.bossMedalLevel === 'gold' ? g.bossMedalLevel : null,
+    bossMedalLevel:
+      g.bossMedalLevel === 'silver' || g.bossMedalLevel === 'gold' ? g.bossMedalLevel : null,
     bossTouched: Boolean(g.bossTouched),
-    bossMinDistance: g.bossMinDistance === null || g.bossMinDistance === undefined ? null : cleanNumber(g.bossMinDistance, 0, 100000),
+    bossMinDistance:
+      g.bossMinDistance === null || g.bossMinDistance === undefined
+        ? null
+        : cleanNumber(g.bossMinDistance, 0, 100000),
     bossRageMs: cleanNumber(g.bossRageMs, 0, 10000000),
     ...(g.boss
       ? {
@@ -127,15 +133,28 @@ function cleanNumber(value, fallback = 0, max = Infinity) {
 function cleanBossRewards(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const keys = ['win', 'noHit', 'time', 'record', 'effort', 'total'];
-  return Object.fromEntries(keys.map((key) => [key, Math.floor(cleanNumber(raw[key], 0, 1000000))]));
+  return Object.fromEntries(
+    keys.map((key) => [key, Math.floor(cleanNumber(raw[key], 0, 1000000))]),
+  );
 }
 
 function isCell(point) {
-  return Boolean(point) && Number.isInteger(point.x) && Number.isInteger(point.y) && point.x >= 0 && point.y >= 0;
+  return (
+    Boolean(point) &&
+    Number.isInteger(point.x) &&
+    Number.isInteger(point.y) &&
+    point.x >= 0 &&
+    point.y >= 0
+  );
 }
 
 function isUnitDir(dir) {
-  return Boolean(dir) && Math.abs(dir.x) + Math.abs(dir.y) === 1 && Number.isInteger(dir.x) && Number.isInteger(dir.y);
+  return (
+    Boolean(dir) &&
+    Math.abs(dir.x) + Math.abs(dir.y) === 1 &&
+    Number.isInteger(dir.x) &&
+    Number.isInteger(dir.y)
+  );
 }
 
 /**
@@ -157,11 +176,16 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
   const segments = saved.segments.map((s) => ({ x: s.x, y: s.y }));
   const direction = { x: saved.direction.x, y: saved.direction.y };
   const turnQueue = Array.isArray(saved.turnQueue)
-    ? saved.turnQueue.filter(isUnitDir).slice(0, 2).map((d) => ({ x: d.x, y: d.y }))
+    ? saved.turnQueue
+        .filter(isUnitDir)
+        .slice(0, 2)
+        .map((d) => ({ x: d.x, y: d.y }))
     : [];
 
   const food = inBoard(saved.food) ? { x: saved.food.x, y: saved.food.y } : null;
-  const goldenFish = inBoard(saved.goldenFish) ? { x: saved.goldenFish.x, y: saved.goldenFish.y } : null;
+  const goldenFish = inBoard(saved.goldenFish)
+    ? { x: saved.goldenFish.x, y: saved.goldenFish.y }
+    : null;
   const specialFood =
     inBoard(saved.specialFood) && SPECIAL_TYPES.includes(saved.specialFood.kind)
       ? { x: saved.specialFood.x, y: saved.specialFood.y, kind: saved.specialFood.kind }
@@ -198,7 +222,10 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     : [];
 
   const maze =
-    saved.maze && typeof saved.maze === 'object' && inBoard(saved.maze.gate) && inBoard(saved.maze.passage)
+    saved.maze &&
+    typeof saved.maze === 'object' &&
+    inBoard(saved.maze.gate) &&
+    inBoard(saved.maze.passage)
       ? {
           gate: { x: saved.maze.gate.x, y: saved.maze.gate.y },
           passage: { x: saved.maze.passage.x, y: saved.maze.passage.y },
@@ -207,7 +234,9 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
       : null;
 
   const bossDir = (b) => isUnitDir({ x: b.dx, y: b.dy });
-  const bossKind = BOSS_KINDS.some((b) => b.id === saved.boss?.kind) ? saved.boss.kind : BOSS_KINDS[0].id;
+  const bossKind = BOSS_KINDS.some((b) => b.id === saved.boss?.kind)
+    ? saved.boss.kind
+    : BOSS_KINDS[0].id;
   let boss = null;
   if (saved.boss && typeof saved.boss === 'object') {
     const raw = saved.boss;
@@ -273,8 +302,10 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
       // Старый замах без поля dash: телеграф рывка смотрит в сторону босса.
       if (windup > 0 && rage === 0 && !dash) dash = { x: dirX, y: dirY };
       // Ярость и замах без рывка не хранят остаток рывка.
-      if (rage > 0) { dash = null; dashLeft = 0; }
-      else if (dash && !(dashLeft > 0)) dashLeft = 1;
+      if (rage > 0) {
+        dash = null;
+        dashLeft = 0;
+      } else if (dash && !(dashLeft > 0)) dashLeft = 1;
       boss = {
         kind: bossKind,
         difficulty: BOSS_DIFFICULTIES[raw.difficulty] ? raw.difficulty : 'normal',
@@ -299,7 +330,10 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
   }
 
   const timeMax = modes[mode].time || 0;
-  const interval = Math.min(BASE_INTERVAL, Math.max(MIN_INTERVAL, cleanNumber(saved.interval, BASE_INTERVAL)));
+  const interval = Math.min(
+    BASE_INTERVAL,
+    Math.max(MIN_INTERVAL, cleanNumber(saved.interval, BASE_INTERVAL)),
+  );
 
   return {
     mode,
@@ -327,10 +361,14 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     eaten: Math.floor(cleanNumber(saved.eaten)),
     bestAtStart: Math.floor(cleanNumber(saved.bestAtStart)),
     interval,
-    ...(saved.patternSeed !== null && saved.patternSeed !== undefined && Number.isFinite(Number(saved.patternSeed))
+    ...(saved.patternSeed !== null &&
+    saved.patternSeed !== undefined &&
+    Number.isFinite(Number(saved.patternSeed))
       ? { patternSeed: Math.floor(cleanNumber(saved.patternSeed, 0, 0x7fffffff)) }
       : {}),
-    ...(saved.rngState !== null && saved.rngState !== undefined && Number.isFinite(Number(saved.rngState))
+    ...(saved.rngState !== null &&
+    saved.rngState !== undefined &&
+    Number.isFinite(Number(saved.rngState))
       ? { rngState: Math.floor(Math.max(0, Math.min(0xffffffff, Number(saved.rngState)))) }
       : {}),
     timeRemaining: timeMax > 0 ? Math.min(timeMax, cleanNumber(saved.timeRemaining)) : 0,
@@ -351,7 +389,10 @@ export function sanitizeSavedRun(saved, { modes = MODES, fields = FIELDS } = {})
     bossMedal: BOSS_KINDS.some((b) => b.id === saved.bossMedal) ? saved.bossMedal : null,
     bossMedalNew: Boolean(saved.bossMedalNew),
     bossMedalUpgrade: Boolean(saved.bossMedalUpgrade),
-    bossMedalLevel: saved.bossMedalLevel === 'silver' || saved.bossMedalLevel === 'gold' ? saved.bossMedalLevel : null,
+    bossMedalLevel:
+      saved.bossMedalLevel === 'silver' || saved.bossMedalLevel === 'gold'
+        ? saved.bossMedalLevel
+        : null,
     bossTouched: Boolean(saved.bossTouched),
     bossMinDistance:
       saved.bossMinDistance === null || saved.bossMinDistance === undefined

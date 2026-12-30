@@ -18,8 +18,14 @@ function seeded(seed = 1) {
 
 test('рыбка появляется не у края поля', () => {
   const state = { cols: 10, rows: 10, segments: [{ x: 5, y: 5 }] };
-  assert.deepEqual(pickSpawnCell(state, () => 0), { x: 2, y: 2 });
-  assert.deepEqual(pickSpawnCell(state, () => 0.999999), { x: 7, y: 7 });
+  assert.deepEqual(
+    pickSpawnCell(state, () => 0),
+    { x: 2, y: 2 },
+  );
+  assert.deepEqual(
+    pickSpawnCell(state, () => 0.999999),
+    { x: 7, y: 7 },
+  );
 });
 
 test('если внутри занято, рыбка берёт клетку на шаг от края', () => {
@@ -86,7 +92,10 @@ test('на маленьком и большом поле вещи и пылес�
       );
       const mover = spawnMover({ ...state, random });
       assert.ok(mover, `${field.name}: пылесос не нашёлся`);
-      assert.ok(inside(mover, cols, rows, 2), `${field.name}: пылесос у стены ${mover.x},${mover.y}`);
+      assert.ok(
+        inside(mover, cols, rows, 2),
+        `${field.name}: пылесос у стены ${mover.x},${mover.y}`,
+      );
     }
   }
 });

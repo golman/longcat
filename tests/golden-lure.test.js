@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { GOLD_CHANCE, GOLD_GUARANTEE, GOLD_LIFETIME, GOLD_MIN_EATEN, SHOP_ITEMS } from '../src/config.js';
+import {
+  GOLD_CHANCE,
+  GOLD_GUARANTEE,
+  GOLD_LIFETIME,
+  GOLD_MIN_EATEN,
+  SHOP_ITEMS,
+} from '../src/config.js';
 import { goldenLifetime, goldenSpawnRules, hasGoldenLure } from '../src/rules.js';
 
 test('без приманки золотая рыбка живёт обычное время', () => {

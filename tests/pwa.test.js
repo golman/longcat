@@ -21,7 +21,9 @@ test('pwa: манифест содержит обязательные поля �
   assert.ok(manifest.name && manifest.short_name);
   assert.ok(Array.isArray(manifest.icons));
   for (const size of [192, 512]) {
-    const icon = manifest.icons.find((i) => i.sizes === `${size}x${size}` && i.type === 'image/png');
+    const icon = manifest.icons.find(
+      (i) => i.sizes === `${size}x${size}` && i.type === 'image/png',
+    );
     assert.ok(icon, `нет PNG-иконки ${size}`);
     const file = path.join(publicDir, icon.src.replace('./', ''));
     const dims = pngSize(file);
@@ -60,7 +62,7 @@ test('pwa: страница подключает манифест и apple-touch
 
 test('pwa: регистрация service worker и кнопка установки в main.js', () => {
   const main = read('src/main.js');
-  assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
+  assert.match(main, /navigator\.serviceWorker\s*\.register\('\.\/sw\.js'\)/);
   assert.match(main, /beforeinstallprompt/);
   assert.match(main, /SKIP_WAITING/);
 });

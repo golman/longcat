@@ -1,5 +1,5 @@
 /** Детерминированный генератор случайных чисел (mulberry32). */
-export function createRng(seed = (Date.now() >>> 0)) {
+export function createRng(seed = Date.now() >>> 0) {
   let state = seed >>> 0;
   function rng() {
     state = (state + 0x6d2b79f5) >>> 0;

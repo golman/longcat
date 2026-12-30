@@ -109,7 +109,12 @@ test('поле из сохранения задаёт границы', () => {
 
 test('мусор в полях и числах чистится', () => {
   const saved = sampleGame({
-    turnQueue: [{ x: 0, y: -1 }, { x: 5, y: 5 }, { x: -1, y: 0 }, { x: 0, y: 1 }],
+    turnQueue: [
+      { x: 0, y: -1 },
+      { x: 5, y: 5 },
+      { x: -1, y: 0 },
+      { x: 0, y: 1 },
+    ],
     food: { x: 99, y: 99 },
     goldenFish: 'нет',
     specialFood: { x: 1, y: 1, kind: 'торт' },
@@ -125,7 +130,10 @@ test('мусор в полях и числах чистится', () => {
     bestAtStart: -3,
   });
   const restored = sanitizeSavedRun(saved);
-  assert.deepEqual(restored.turnQueue, [{ x: 0, y: -1 }, { x: -1, y: 0 }]);
+  assert.deepEqual(restored.turnQueue, [
+    { x: 0, y: -1 },
+    { x: -1, y: 0 },
+  ]);
   assert.equal(restored.food, null);
   assert.equal(restored.goldenFish, null);
   assert.equal(restored.specialFood, null);
@@ -141,9 +149,15 @@ test('мусор в полях и числах чистится', () => {
 test('время в режиме «На время» не выходит за рамки', () => {
   const timed = sampleGame({ mode: 'timed', timeRemaining: 20000 });
   assert.equal(sanitizeSavedRun(timed).timeRemaining, 20000);
-  assert.equal(sanitizeSavedRun(sampleGame({ mode: 'timed', timeRemaining: 999999 })).timeRemaining, 58000);
+  assert.equal(
+    sanitizeSavedRun(sampleGame({ mode: 'timed', timeRemaining: 999999 })).timeRemaining,
+    58000,
+  );
   // В «Классике» таймера нет.
-  assert.equal(sanitizeSavedRun(sampleGame({ mode: 'classic', timeRemaining: 5000 })).timeRemaining, 0);
+  assert.equal(
+    sanitizeSavedRun(sampleGame({ mode: 'classic', timeRemaining: 5000 })).timeRemaining,
+    0,
+  );
 });
 
 test('старые режимы «Спокойный» и «Выживание» переносятся в существующие', () => {
@@ -234,9 +248,20 @@ test('бой с боссом сохраняется и в обычном реж�
   assert.equal(afterWin.bossMedalLevel, 'gold');
   // Мусор в наградах и значке чистится.
   const dirty = sanitizeSavedRun(
-    sampleGame({ bossRewards: { win: 'много', total: -5 }, bossMedal: 'чужой', bossMedalLevel: 'платина' }),
+    sampleGame({
+      bossRewards: { win: 'много', total: -5 },
+      bossMedal: 'чужой',
+      bossMedalLevel: 'платина',
+    }),
   );
-  assert.deepEqual(dirty.bossRewards, { win: 0, noHit: 0, time: 0, record: 0, effort: 0, total: 0 });
+  assert.deepEqual(dirty.bossRewards, {
+    win: 0,
+    noHit: 0,
+    time: 0,
+    record: 0,
+    effort: 0,
+    total: 0,
+  });
   assert.equal(dirty.bossMedal, null);
   assert.equal(dirty.bossMedalLevel, null);
 });

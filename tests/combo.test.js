@@ -26,10 +26,26 @@ test('обычная рыбка без серии даёт 10 очков', () =>
 });
 
 test('серия обычных рыбок даёт 10, 20 и 30 очков', () => {
-  assert.deepEqual(eatReward({ food: true, fishCombo: 0 }), { points: 10, goldenMult: 1, fishMult: 1 });
-  assert.deepEqual(eatReward({ food: true, fishCombo: 1 }), { points: 20, goldenMult: 1, fishMult: 2 });
-  assert.deepEqual(eatReward({ food: true, fishCombo: 2 }), { points: 30, goldenMult: 1, fishMult: 3 });
-  assert.deepEqual(eatReward({ food: true, fishCombo: 5 }), { points: 30, goldenMult: 1, fishMult: 3 });
+  assert.deepEqual(eatReward({ food: true, fishCombo: 0 }), {
+    points: 10,
+    goldenMult: 1,
+    fishMult: 1,
+  });
+  assert.deepEqual(eatReward({ food: true, fishCombo: 1 }), {
+    points: 20,
+    goldenMult: 1,
+    fishMult: 2,
+  });
+  assert.deepEqual(eatReward({ food: true, fishCombo: 2 }), {
+    points: 30,
+    goldenMult: 1,
+    fishMult: 3,
+  });
+  assert.deepEqual(eatReward({ food: true, fishCombo: 5 }), {
+    points: 30,
+    goldenMult: 1,
+    fishMult: 3,
+  });
 });
 
 test('серия обычных рыбок растёт после каждой рыбки', () => {
@@ -63,7 +79,11 @@ test('золотая рыбка и лакомство не меняют сери
   assert.equal(eatReward({ golden: true, goldenCombo: 0, fishCombo: combo }).points, 50);
   assert.equal(eatReward({ specialKind: 'mouse', fishCombo: combo }).points, 25);
   // Следующая обычная рыбка всё ещё даёт ×3.
-  assert.deepEqual(eatReward({ food: true, fishCombo: combo }), { points: 30, goldenMult: 1, fishMult: 3 });
+  assert.deepEqual(eatReward({ food: true, fishCombo: combo }), {
+    points: 30,
+    goldenMult: 1,
+    fishMult: 3,
+  });
 });
 
 test('золотые рыбки подряд дают 50, 100 и 150 очков', () => {
@@ -83,27 +103,47 @@ test('комбо растёт после золотой и сбрасывает�
   let combo = 0;
 
   // Первая золотая: комбо 0, множитель 1.
-  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), { points: 50, goldenMult: 1, fishMult: 1 });
+  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), {
+    points: 50,
+    goldenMult: 1,
+    fishMult: 1,
+  });
   combo = comboAfterGolden(combo);
   assert.equal(combo, 1);
 
   // Вторая золотая: комбо 1, множитель 2.
-  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), { points: 100, goldenMult: 2, fishMult: 1 });
+  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), {
+    points: 100,
+    goldenMult: 2,
+    fishMult: 1,
+  });
   combo = comboAfterGolden(combo);
   assert.equal(combo, 2);
 
   // Третья золотая: комбо 2, множитель 3.
-  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), { points: 150, goldenMult: 3, fishMult: 1 });
+  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), {
+    points: 150,
+    goldenMult: 3,
+    fishMult: 1,
+  });
   combo = comboAfterGolden(combo);
   assert.equal(combo, 3);
 
   // Четвёртая золотая: комбо не помогает больше, всё равно 150.
-  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), { points: 150, goldenMult: 3, fishMult: 1 });
+  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), {
+    points: 150,
+    goldenMult: 3,
+    fishMult: 1,
+  });
 
   // Золотая уплыла — комбо сбрасывается.
   combo = comboAfterGoldenMiss();
   assert.equal(combo, 0);
-  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), { points: 50, goldenMult: 1, fishMult: 1 });
+  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), {
+    points: 50,
+    goldenMult: 1,
+    fishMult: 1,
+  });
 });
 
 test('обычная рыбка не сбрасывает комбо золотых', () => {
@@ -117,5 +157,9 @@ test('обычная рыбка не сбрасывает комбо золот�
   assert.equal(combo, 2);
 
   // Следующая золотая всё ещё даёт множитель 3.
-  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), { points: 150, goldenMult: 3, fishMult: 1 });
+  assert.deepEqual(eatReward({ golden: true, goldenCombo: combo }), {
+    points: 150,
+    goldenMult: 3,
+    fishMult: 1,
+  });
 });

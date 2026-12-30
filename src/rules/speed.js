@@ -1,9 +1,4 @@
-import {
-  BASE_INTERVAL,
-  MIN_INTERVAL,
-  SLOW_FACTOR,
-  SPEED_STEP,
-} from '../config.js';
+import { BASE_INTERVAL, MIN_INTERVAL, SLOW_FACTOR, SPEED_STEP } from '../config.js';
 
 /* ---------- Скорость ---------- */
 

@@ -7,14 +7,14 @@ import { BOSS_VOICES } from './config.js';
 const MUSIC_STEP = 0.24;
 // Расширенный цикл мелодии и баса (было 32/16 шагов).
 const MUSIC_MELODY = [
-  523.25, 0, 659.25, 0, 783.99, 0, 659.25, 587.33, 523.25, 0, 440, 0, 523.25, 0, 0, 0,
-  440, 0, 523.25, 0, 659.25, 0, 587.33, 523.25, 392, 0, 440, 0, 523.25, 0, 0, 0,
-  659.25, 0, 783.99, 0, 880, 0, 783.99, 698.46, 659.25, 0, 523.25, 0, 659.25, 0, 0, 0,
-  523.25, 0, 659.25, 0, 783.99, 0, 698.46, 659.25, 493.88, 0, 523.25, 0, 659.25, 0, 0, 0,
+  523.25, 0, 659.25, 0, 783.99, 0, 659.25, 587.33, 523.25, 0, 440, 0, 523.25, 0, 0, 0, 440, 0,
+  523.25, 0, 659.25, 0, 587.33, 523.25, 392, 0, 440, 0, 523.25, 0, 0, 0, 659.25, 0, 783.99, 0, 880,
+  0, 783.99, 698.46, 659.25, 0, 523.25, 0, 659.25, 0, 0, 0, 523.25, 0, 659.25, 0, 783.99, 0, 698.46,
+  659.25, 493.88, 0, 523.25, 0, 659.25, 0, 0, 0,
 ];
 const MUSIC_BASS = [
-  130.81, 0, 98, 0, 110, 0, 82.41, 0, 87.31, 0, 98, 0, 130.81, 0, 98, 0,
-  110, 0, 82.41, 0, 98, 0, 130.81, 0, 87.31, 0, 110, 0, 98, 0, 82.41, 0,
+  130.81, 0, 98, 0, 110, 0, 82.41, 0, 87.31, 0, 98, 0, 130.81, 0, 98, 0, 110, 0, 82.41, 0, 98, 0,
+  130.81, 0, 87.31, 0, 110, 0, 98, 0, 82.41, 0,
 ];
 
 let audioCtx = null;
@@ -212,7 +212,12 @@ export function getAudioCtx() {
   return audioCtx;
 }
 
-export function tone(freq, delay, duration, { type = 'triangle', volume = 0.05, endFreq = freq } = {}) {
+export function tone(
+  freq,
+  delay,
+  duration,
+  { type = 'triangle', volume = 0.05, endFreq = freq } = {},
+) {
   const context = getAudioCtx();
   if (!context) return;
   const start = context.currentTime + delay;
@@ -364,7 +369,11 @@ export function soundBossSqueak(near = false, kind = 'gray') {
   const base = bossPitch(kind);
   const volume = near ? 0.055 : 0.028;
   tone(base, 0, 0.07, { endFreq: Math.round(base * 1.38), type: 'sine', volume });
-  tone(Math.round(base * 1.25), 0.075, 0.09, { endFreq: Math.round(base * 0.96), type: 'sine', volume: volume * 0.85 });
+  tone(Math.round(base * 1.25), 0.075, 0.09, {
+    endFreq: Math.round(base * 0.96),
+    type: 'sine',
+    volume: volume * 0.85,
+  });
 }
 
 /**
@@ -390,7 +399,11 @@ export function soundBossAlarm(kind = 'gray', stage = 'windup') {
 /** Короткий свист рывка: звучит, когда замах кончился и босс сорвался с места. */
 export function soundBossDash(kind = 'gray') {
   const base = bossPitch(kind);
-  tone(Math.round(base * 0.9), 0, 0.1, { endFreq: Math.round(base * 0.45), type: 'sawtooth', volume: 0.035 });
+  tone(Math.round(base * 0.9), 0, 0.1, {
+    endFreq: Math.round(base * 0.45),
+    type: 'sawtooth',
+    volume: 0.035,
+  });
 }
 
 /** Звонкая трель для новой медали за вид босса. */

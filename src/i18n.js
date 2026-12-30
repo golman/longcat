@@ -79,5 +79,5 @@ export function saveLang(value) {
 }
 
 export function t(key) {
-  return (dict[lang] && dict[lang][key]) || (dict.ru[key] || key);
+  return (dict[lang] && dict[lang][key]) || dict.ru[key] || key;
 }
