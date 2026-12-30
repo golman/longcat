@@ -433,6 +433,15 @@ export const SEASONS = {
   autumn: { name: 'Осень', board: '#3a2a24', light: 'rgba(255, 232, 205, 0.05)', mark: 'rgba(255, 226, 190, 0.075)' },
 };
 
+// Темы поля из магазина: важнее сезонной темы и не зависят от даты.
+export const FIELD_THEMES = {
+  theme_neon: { name: 'Неон', board: '#14002b', light: 'rgba(0, 255, 255, 0.08)', mark: 'rgba(255, 43, 214, 0.12)' },
+  theme_night: { name: 'Ночное поле', board: '#0b1224', light: 'rgba(170, 200, 255, 0.05)', mark: 'rgba(180, 205, 255, 0.08)' },
+  theme_picnic: { name: 'Пикник', board: '#2c5a3c', light: 'rgba(255, 250, 225, 0.07)', mark: 'rgba(255, 235, 180, 0.09)' },
+  theme_snow: { name: 'Снежная поляна', board: '#1d3a50', light: 'rgba(230, 246, 255, 0.07)', mark: 'rgba(240, 250, 255, 0.1)' },
+  theme_space: { name: 'Космос', board: '#17112e', light: 'rgba(200, 190, 255, 0.055)', mark: 'rgba(190, 170, 255, 0.085)' },
+};
+
 export const SHOP_ITEMS = [
   { id: 'cat_bow', name: 'Кот с бантом', desc: 'Кот с бантиком.', cost: 900, character: true },
   { id: 'dog', name: 'Такса', desc: 'Длинная такса с висячими ушами.', cost: 1200, character: true },
@@ -445,6 +454,10 @@ export const SHOP_ITEMS = [
   { id: 'trail_gold', name: 'Золотой след', desc: 'Хвост оставляет золотые искорки.', cost: 600, preview: 'gold' },
   { id: 'hat_crown', name: 'Корона', desc: 'Кот носит корону.', cost: 1400, preview: 'crown' },
   { id: 'theme_neon', name: 'Неон', desc: 'Яркая неоновая раскраска.', cost: 2400, preview: 'neon' },
+  { id: 'theme_night', name: 'Ночное поле', desc: 'Тёмное синее поле с прохладными клетками.', cost: 1500, preview: 'night' },
+  { id: 'theme_picnic', name: 'Пикник', desc: 'Зелёное поле, как летняя лужайка.', cost: 1500, preview: 'picnic' },
+  { id: 'theme_snow', name: 'Снежная поляна', desc: 'Зимнее поле с холодными бликами.', cost: 1500, preview: 'snowfield' },
+  { id: 'theme_space', name: 'Космос', desc: 'Фиолетовое поле с далёкими звёздами.', cost: 2000, preview: 'space' },
   { id: 'trail_leaves', name: 'Осенние листья', desc: 'Осенний след: тёплые искорки за хвостом.', cost: 900, preview: 'autumn', season: 'autumn' },
   { id: 'hat_santa', name: 'Колпак Деда Мороза', desc: 'Зимний колпак с помпоном.', cost: 1500, preview: 'santa', season: 'winter' },
   { id: 'hat_flower', name: 'Весенний цветок', desc: 'Цветок на ухе.', cost: 1200, preview: 'flower', season: 'spring' },

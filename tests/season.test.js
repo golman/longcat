@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { boardPalette, seasonOf } from '../src/rules.js';
-import { SEASONS, SHOP_ITEMS } from '../src/config.js';
+import { FIELD_THEMES, SEASONS, SHOP_ITEMS } from '../src/config.js';
 
 function brightness(hex) {
   const m = /^#([0-9a-f]{6})$/i.exec(hex);
@@ -44,6 +44,16 @@ test('все сезонные поля тёмные, чтобы кота и ры
   for (const [id, season] of Object.entries(SEASONS)) {
     assert.ok(brightness(season.board) < 0.4, `поле сезона ${id} слишком светлое`);
   }
+});
+
+test('темы поля из магазина важнее сезона и все тёмные', () => {
+  for (const [id, theme] of Object.entries(FIELD_THEMES)) {
+    const palette = boardPalette('winter', { theme: id });
+    assert.equal(palette.board, theme.board);
+    assert.ok(brightness(theme.board) < 0.4, `поле темы ${id} слишком светлое`);
+    assert.ok(SHOP_ITEMS.some((item) => item.id === id && item.preview), `нет товара для темы ${id}`);
+  }
+  assert.equal(boardPalette('autumn', { theme: 'theme_night' }).board, FIELD_THEMES.theme_night.board);
 });
 
 test('у каждого сезона есть своя косметика в магазине', () => {

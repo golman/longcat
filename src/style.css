@@ -2125,6 +2125,10 @@ body.control-buttons .touch-hint {
 .shop-preview--gold { background: #f4b63f; }
 .shop-preview--crown { background: #ffd45e; }
 .shop-preview--neon { background: #5cffb0; }
+.shop-preview--night { background: #0b1224; }
+.shop-preview--picnic { background: #2c5a3c; }
+.shop-preview--snowfield { background: #1d3a50; }
+.shop-preview--space { background: #17112e; }
 .shop-preview--autumn { background: #d97a3a; }
 .shop-preview--santa { background: #e9553c; }
 .shop-preview--flower { background: #f3b2ad; }

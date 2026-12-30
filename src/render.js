@@ -120,9 +120,10 @@ function drawPawMark(cx, cy, s, rot) {
 }
 
 function drawBoard() {
-  const neon = game.activeCosmetic === 'theme_neon';
+  const theme = game.activeCosmetic;
+  const neon = theme === 'theme_neon';
   const dark = document.body.classList.contains('theme-dark');
-  const palette = boardPalette(game.season, { neon, dark });
+  const palette = boardPalette(game.season, { theme, neon, dark });
   ctx.fillStyle = palette.board;
   ctx.fillRect(0, 0, game.size, game.size);
 

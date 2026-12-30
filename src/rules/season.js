@@ -1,4 +1,4 @@
-import { COLORS, SEASONS } from '../config.js';
+import { COLORS, FIELD_THEMES, SEASONS } from '../config.js';
 
 /* ---------- Сезонная тема ---------- */
 
@@ -14,11 +14,13 @@ export function seasonOf(dateKey) {
 
 /**
  * Цвета игрового поля.
- * Неоновая косметика важнее сезона. Без сезона — обычная доска (с тёмной темой).
+ * Тема из магазина (в том числе неон) важнее сезона. Без сезона — обычная доска.
  */
-export function boardPalette(seasonId, { neon = false, dark = false } = {}) {
-  if (neon) {
-    return { board: '#14002b', light: 'rgba(0, 255, 255, 0.08)', mark: 'rgba(255, 43, 214, 0.12)' };
+export function boardPalette(seasonId, { neon = false, theme = null, dark = false } = {}) {
+  const themeId = theme || (neon ? 'theme_neon' : null);
+  const fieldTheme = themeId && FIELD_THEMES[themeId];
+  if (fieldTheme) {
+    return { board: fieldTheme.board, light: fieldTheme.light, mark: fieldTheme.mark };
   }
   const season = SEASONS[seasonId];
   if (season) return { board: season.board, light: season.light, mark: season.mark };
