@@ -19,14 +19,10 @@ import {
   tastyLifetime,
 } from './rules.js';
 import { game } from './state.js';
+import { ctx } from './render-context.js';
 
 export { MAX_PARTICLES, spawnBurst, spawnFadeSparkles, updateEffects } from './render-effects.js';
-
-let ctx = null;
-
-export function initRender(canvas) {
-  ctx = canvas.getContext('2d');
-}
+export { initRender } from './render-context.js';
 
 const PAW_SPOTS = [
   [0.1, 0.15, 0.24],
