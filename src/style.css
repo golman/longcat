@@ -395,7 +395,7 @@ canvas {
 }
 
 .stage-frame {
-  padding: 10px;
+  padding: 12px;
   border-radius: 30px;
   background: var(--ink);
   box-shadow:
@@ -426,28 +426,26 @@ canvas {
 }
 
 .stage-frame.frame-flowers {
-  background-color: #265c3d;
+  background-color: #1b3f2a;
   background-image:
-    radial-gradient(circle at 50% 50%, #ffe27a 0 2px, transparent 2.6px),
-    radial-gradient(circle at 30% 50%, #f58fa8 0 3.2px, transparent 3.8px),
-    radial-gradient(circle at 70% 50%, #f58fa8 0 3.2px, transparent 3.8px),
-    radial-gradient(circle at 50% 30%, #f58fa8 0 3.2px, transparent 3.8px),
-    radial-gradient(circle at 50% 70%, #f58fa8 0 3.2px, transparent 3.8px),
-    radial-gradient(circle at 20% 24%, #fff3c4 0 2px, transparent 2.6px),
-    radial-gradient(circle at 10% 24%, #f7d774 0 2.8px, transparent 3.4px),
-    radial-gradient(circle at 30% 24%, #f7d774 0 2.8px, transparent 3.4px),
-    radial-gradient(circle at 20% 14%, #f7d774 0 2.8px, transparent 3.4px),
-    radial-gradient(circle at 20% 34%, #f7d774 0 2.8px, transparent 3.4px);
-  background-size: 44px 44px;
+    radial-gradient(circle at 50% 40%, #ffe680 0 4px, transparent 4.8px),
+    radial-gradient(circle at 32% 28%, #ff6f9c 0 5px, transparent 5.8px),
+    radial-gradient(circle at 68% 28%, #ff6f9c 0 5px, transparent 5.8px),
+    radial-gradient(circle at 32% 56%, #ff6f9c 0 5px, transparent 5.8px),
+    radial-gradient(circle at 68% 56%, #ff6f9c 0 5px, transparent 5.8px),
+    radial-gradient(circle at 16% 76%, #ffd36b 0 3px, transparent 3.6px),
+    radial-gradient(circle at 84% 20%, #ffd36b 0 3px, transparent 3.6px),
+    repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 10px);
+  background-size: 32px 32px, 32px 32px, 32px 32px, 32px 32px, 32px 32px, 32px 32px, 32px 32px, 16px 16px;
 }
 
 .stage-frame.frame-waves {
-  background-color: #144761;
+  background-color: #0c334d;
   background-image:
-    radial-gradient(circle at 50% 100%, transparent 7px, rgba(190, 236, 255, 0.5) 7.5px 8.5px, transparent 9px),
-    radial-gradient(circle at 0% 0%, transparent 7px, rgba(255, 255, 255, 0.28) 7.5px 8.5px, transparent 9px),
-    repeating-linear-gradient(135deg, rgba(190, 236, 255, 0.1) 0 2px, transparent 2px 10px);
-  background-size: 24px 16px, 24px 16px, 16px 16px;
+    repeating-radial-gradient(circle at 50% 100%, transparent 0 5px, rgba(190, 236, 255, 0.7) 5.5px 7px, transparent 7.5px 14px),
+    repeating-radial-gradient(circle at 0% 0%, transparent 0 5px, rgba(255, 255, 255, 0.45) 5.5px 7px, transparent 7.5px 14px),
+    repeating-linear-gradient(135deg, rgba(190, 236, 255, 0.22) 0 2px, transparent 2px 10px);
+  background-size: 28px 20px, 28px 20px, 12px 12px;
 }
 
 .canvas-wrap {
