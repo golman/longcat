@@ -1,4 +1,5 @@
 import { BOSS_DIFFICULTIES, BOSS_KINDS, BOSS_MEDALS, BOSS_MEDAL_LEVELS, BOSS_RAGE_AT, BOSS_RAGE_OFFSETS, BOSS_WIN_AT, MODES, SPEED_WORDS } from './config.js';
+import { nextStreakReward } from './rules.js';
 import { game } from './state.js';
 import {
   bossDistance,
@@ -121,7 +122,9 @@ export function updateDailyUI() {
   dailyProgress.textContent = game.dailyDone ? 'Засчитано сегодня' : `${value} / ${game.dailyTask.target}`;
   dailyCard.classList.toggle('is-done', game.dailyDone);
   const streak = currentStreak(game.streak, todayKey());
-  dailyStreak.textContent = `Серия: ${streak} ${daysWord(streak)}`;
+  const nextReward = streak > 0 ? nextStreakReward(streak, game.streakClaimed) : null;
+  const rewardHint = nextReward ? ` · награда через ${nextReward.days - streak} дн.` : '';
+  dailyStreak.textContent = `Серия: ${streak} ${daysWord(streak)}${rewardHint}`;
   dailyStreak.classList.toggle('is-active', streak > 0);
 }
 

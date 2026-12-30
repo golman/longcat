@@ -48,6 +48,7 @@ import { applyFieldSpec, game } from './state.js';import { createRng } from './r
   isMedalUpgrade,
   comboAfterFishMiss,
   comboAfterGolden,
+  claimStreakRewards,
   comboAfterGoldenMiss,
   currentStreak,
   dailyRunSeed,
@@ -93,6 +94,7 @@ import {
   saveRecords,
   saveSavedRun,
   saveStreak,
+  saveStreakClaimed,
   todayKey,
 } from './storage.js';
 import {
@@ -497,8 +499,14 @@ export function resetRound() {
 export function completeDaily() {
   if (game.dailyDone) return;
   game.dailyDone = true;
-  saveDailyDone(todayKey(), game.dailyDone);
-  game.streak = nextStreak(game.streak, todayKey());
+  const today = todayKey();
+  saveDailyDone(today, game.dailyDone);
+  game.streak = nextStreak(game.streak, today);
+  // При сбросе серии полученные награды тоже сбрасываются.
+  if (game.streak.streak <= 1) game.streakClaimed = [];
+  const streakReward = claimStreakRewards(game.streak.streak, game.streakClaimed);
+  game.streakClaimed = streakReward.claimed;
+  saveStreakClaimed(game.streakClaimed);
   saveStreak(game.streak);
   const head = game.segments[0];
   game.floaters.push({
@@ -509,10 +517,23 @@ export function completeDaily() {
     text: 'Задача дня!',
     big: true,
   });
+  if (streakReward.coins > 0) {
+    game.coins += streakReward.coins;
+    saveCoins(game.coins);
+    game.floaters.push({
+      x: (head.x + 0.5) * CELL,
+      y: (head.y + 0.5) * CELL - 62,
+      life: 0,
+      max: 1.8,
+      text: `Награда за серию: +${streakReward.coins} монет!`,
+      big: true,
+    });
+    recordEvent('streak_reward', { coins: streakReward.coins, days: streakReward.days });
+  }
   soundDaily();
   updateDailyUI();
   recordEvent('daily_complete');
-  if (currentStreak(game.streak, todayKey()) >= 3) unlock('streak3');
+  if (currentStreak(game.streak, today) >= 3) unlock('streak3');
   unlock('daily');
 }
 

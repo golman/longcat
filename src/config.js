@@ -77,6 +77,13 @@ export const ACHIEVEMENTS = [
   { id: 'boss', name: 'Победитель босса', desc: 'Победи босса в бою: съешь 13 рыбок.' },
 ];
 
+// Награды за серию дней: монеты за достигнутый рубеж.
+export const STREAK_REWARDS = [
+  { days: 3, coins: 150 },
+  { days: 7, coins: 400 },
+  { days: 14, coins: 900 },
+];
+
 export const DAILY_TASKS = [
   { type: 'score', target: 60, text: 'Набери 60 очков за один забег.' },
   { type: 'eaten', target: 6, text: 'Съешь 6 рыбок и лакомств за один забег.' },

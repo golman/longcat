@@ -35,7 +35,7 @@ export { intervalAfterEat, stepInterval, speedLevel } from './rules/speed.js';
 export { dailyRunSeed, pickDailyTask, dailyValueFor, isDailyComplete } from './rules/daily.js';
 
 /* ---------- Серия дней ---------- */
-export { previousDayKey, nextStreak, currentStreak, daysWord } from './rules/streak.js';
+export { previousDayKey, nextStreak, currentStreak, daysWord, claimStreakRewards, nextStreakReward } from './rules/streak.js';
 
 /* ---------- История забегов ---------- */
 export { addRunToHistory } from './rules/history.js';

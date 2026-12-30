@@ -63,6 +63,7 @@ import {
   loadSavedRun,
   loadSound,
   loadStreak,
+  loadStreakClaimed,
   loadTipsSeen,
   loadVibration,
   saveActiveCosmetic,
@@ -85,6 +86,7 @@ import {
   saveReducedMotion,
   saveSound,
   saveStreak,
+  saveStreakClaimed,
   saveVibration,
   todayKey,
 } from './storage.js';
@@ -1059,9 +1061,14 @@ const today = todayKey();
 game.dailyTask = pickDailyTask(today);
 game.dailyDone = loadDailyDone(today);
 game.streak = loadStreak();
+game.streakClaimed = loadStreakClaimed();
 if (game.dailyDone) {
   // Совместимость: задача дня могла быть выполнена до появления серии.
   game.streak = nextStreak(game.streak, today);
+  if (game.streak.streak <= 1 && game.streakClaimed.length > 0) {
+    game.streakClaimed = [];
+    saveStreakClaimed(game.streakClaimed);
+  }
   saveStreak(game.streak);
 }
 

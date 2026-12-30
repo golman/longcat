@@ -1,6 +1,4 @@
-import {
-
-} from '../config.js';
+import { STREAK_REWARDS } from '../config.js';
 
 /* ---------- Серия дней ---------- */
 
@@ -39,6 +37,26 @@ export function currentStreak(progress, today) {
     return Math.max(0, progress.streak || 0);
   }
   return 0;
+}
+
+/**
+ * Награды за достигнутые рубежи серии.
+ * claimed — уже выданные рубежи текущей серии.
+ * Возвращает { coins, claimed, days } — новые рубежи и сумму монет.
+ */
+export function claimStreakRewards(streak, claimed = [], rewards = STREAK_REWARDS) {
+  const owned = Array.isArray(claimed) ? claimed.filter((d) => Number.isFinite(d)) : [];
+  const reached = rewards.filter((r) => streak >= r.days && !owned.includes(r.days));
+  if (reached.length === 0) return { coins: 0, claimed: owned, days: [] };
+  const days = reached.map((r) => r.days);
+  const coins = reached.reduce((sum, r) => sum + r.coins, 0);
+  return { coins, claimed: [...owned, ...days], days };
+}
+
+/** Следующий рубеж серии, который ещё не получен. */
+export function nextStreakReward(streak, claimed = [], rewards = STREAK_REWARDS) {
+  const owned = Array.isArray(claimed) ? claimed : [];
+  return rewards.find((r) => r.days > streak && !owned.includes(r.days)) || null;
 }
 
 /** Слово «день» в правильной форме для числа. */

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { currentStreak, daysWord, nextStreak, previousDayKey } from '../src/rules.js';
+import { claimStreakRewards, currentStreak, daysWord, nextStreak, nextStreakReward, previousDayKey } from '../src/rules.js';
 
 test('предыдущий день считается через месяцы, годы и високосный февраль', () => {
   assert.equal(previousDayKey('2026-03-01'), '2026-02-28');
@@ -57,6 +57,24 @@ test('серия растёт по дням, потом рвётся и начи
 
   s = nextStreak(s, '2026-03-03');
   assert.deepEqual(s, { lastDoneDate: '2026-03-03', streak: 1 });
+});
+
+test('награды за серию выдаются один раз за рубеж', () => {
+  assert.deepEqual(claimStreakRewards(2, []), { coins: 0, claimed: [], days: [] });
+  assert.deepEqual(claimStreakRewards(3, []), { coins: 150, claimed: [3], days: [3] });
+  // Повторно за тот же рубеж монеты не дают.
+  assert.deepEqual(claimStreakRewards(3, [3]), { coins: 0, claimed: [3], days: [] });
+  // На 7-й день выдаётся только новая награда.
+  assert.deepEqual(claimStreakRewards(7, [3]), { coins: 400, claimed: [3, 7], days: [7] });
+  // На 14-й день — награда за две недели.
+  assert.deepEqual(claimStreakRewards(14, [3, 7]), { coins: 900, claimed: [3, 7, 14], days: [14] });
+});
+
+test('следующая награда серии подсказывает ближайший рубеж', () => {
+  assert.deepEqual(nextStreakReward(2, []), { days: 3, coins: 150 });
+  assert.deepEqual(nextStreakReward(3, [3]), { days: 7, coins: 400 });
+  assert.deepEqual(nextStreakReward(7, [3, 7]), { days: 14, coins: 900 });
+  assert.equal(nextStreakReward(14, [3, 7, 14]), null);
 });
 
 test('слово «день» согласуется с числом', () => {
