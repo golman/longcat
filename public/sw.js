@@ -1,5 +1,14 @@
-const CACHE = 'longcat-v2';
-const ASSETS = ['./', './index.html', './favicon.svg', './manifest.json'];
+const CACHE = 'longcat-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './favicon.svg',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png',
+  './apple-touch-icon.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
