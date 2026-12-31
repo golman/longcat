@@ -181,9 +181,9 @@ export function saveBow(on) {
   }
 }
 
-export function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** Ключ даты по UTC, чтобы у всех игроков был один и тот же день. */
+export function todayKey(now = new Date()) {
+  return now.toISOString().slice(0, 10);
 }
 
 export function loadDailyDone(dateKey) {

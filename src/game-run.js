@@ -21,11 +21,13 @@ import {
   currentStreak,
   dailyRunSeed,
   nextStreak,
+  pickDailyTask,
   snapshotRun,
   stepInterval,
 } from './rules.js';
 import {
   clearSavedRun,
+  loadDailyDone,
   saveBossBests,
   saveCoins,
   saveDailyDone,
@@ -144,6 +146,15 @@ export function resetRound() {
   game.food = spawnFood();
   beginLevel();
 }
+/** Обновляет задачу дня при смене даты, если вкладка открыта через полночь UTC. */
+export function refreshDailyDay(today = todayKey()) {
+  if (game.dayKey === today) return false;
+  game.dayKey = today;
+  game.dailyTask = pickDailyTask(today);
+  game.dailyDone = loadDailyDone(today);
+  return true;
+}
+
 export function completeDaily() {
   if (game.dailyDone) return;
   game.dailyDone = true;

@@ -40,6 +40,7 @@ export const game = {
   tipsSeen: [],
   dailyTask: DAILY_TASKS[0],
   dailyDone: false,
+  dayKey: '',
   streak: { lastDoneDate: null, streak: 0 },
   streakClaimed: [],
 

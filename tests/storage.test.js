@@ -37,7 +37,14 @@ const {
   loadActiveFrame,
   saveActiveFrame,
   clearAllProgress,
+  todayKey,
 } = await import('../src/storage.js');
+
+test('storage: ключ дня считается по UTC, а не по местным часам', () => {
+  assert.equal(todayKey(new Date('2026-12-31T23:30:00-05:00')), '2027-01-01');
+  assert.equal(todayKey(new Date('2026-12-31T22:59:59Z')), '2026-12-31');
+  assert.equal(todayKey(new Date('2027-01-01T00:00:00Z')), '2027-01-01');
+});
 
 test('storage: история сохраняется и загружается', () => {
   store.clear();

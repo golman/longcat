@@ -78,12 +78,27 @@ globalThis.window = {
 globalThis.performance = { now: () => 0 };
 
 const { game, applyFieldSpec } = await import('../src/state.js');
-const { resetRound } = await import('../src/game-run.js');
+const { resetRound, refreshDailyDay } = await import('../src/game-run.js');
+const { pickDailyTask } = await import('../src/rules.js');
 
 test('seed забега дня одинаков для одной даты и разный для разных дат', () => {
   assert.equal(dailyRunSeed('2026-12-30'), dailyRunSeed('2026-12-30'));
   assert.notEqual(dailyRunSeed('2026-12-30'), dailyRunSeed('2026-12-31'));
   assert.ok(dailyRunSeed('2026-12-30') > 0);
+});
+
+test('при смене даты задача дня и отметка выполнения обновляются', () => {
+  game.dayKey = '2026-12-30';
+  game.dailyTask = pickDailyTask('2026-12-30');
+  game.dailyDone = true;
+
+  assert.equal(refreshDailyDay('2026-12-30'), false);
+  assert.equal(game.dailyDone, true);
+
+  assert.equal(refreshDailyDay('2026-12-31'), true);
+  assert.equal(game.dayKey, '2026-12-31');
+  assert.deepEqual(game.dailyTask, pickDailyTask('2026-12-31'));
+  assert.equal(game.dailyDone, false);
 });
 
 test('в «Забеге дня» новый забег всегда даёт ту же раскладку', () => {

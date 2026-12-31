@@ -30,7 +30,6 @@ import {
   dailyRunSeed,
   hasBow,
   nextStreak,
-  pickDailyTask,
   sanitizeSavedRun,
   seasonOf,
   stepInterval,
@@ -50,7 +49,6 @@ import {
   loadOwned,
   loadControlMode,
   loadCharacter,
-  loadDailyDone,
   loadField,
   loadHistory,
   loadMode,
@@ -154,6 +152,7 @@ import {
   pauseGame,
   endRun,
   activateGhost,
+  refreshDailyDay,
   shareText,
 } from './game-run.js';
 import {
@@ -647,9 +646,16 @@ overlay.addEventListener('keydown', (event) => {
 
 /* ---------- Main loop ---------- */
 
+let lastDayCheck = 0;
+
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - game.lastTime) / 1000));
   game.lastTime = now;
+  // Раз в секунду проверяем, не наступил ли новый день по UTC.
+  if (now - lastDayCheck >= 1000) {
+    lastDayCheck = now;
+    if (refreshDailyDay()) updateUI();
+  }
 
   if (game.state === 'running') {
     game.runTime += dt * 1000;
@@ -1163,10 +1169,9 @@ loadTelemetry();
 if (!game.savedRun) clearSavedRun();
 
 const today = todayKey();
+refreshDailyDay(today);
 game.season = seasonOf(today);
 applySeason(game.season);
-game.dailyTask = pickDailyTask(today);
-game.dailyDone = loadDailyDone(today);
 game.streak = loadStreak();
 game.streakClaimed = loadStreakClaimed();
 if (game.dailyDone) {
