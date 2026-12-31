@@ -116,7 +116,7 @@ import { draw } from './render.js';
 import { initRender } from './render-context.js';
 import { updateEffects } from './render-effects.js';
 import { popupTemplate, syncModePicker } from './overlay.js';
-import { getLang, setLang, loadLang, saveLang } from './i18n.js';
+import { getLang, setLang, loadLang, saveLang, t, translatePage } from './i18n.js';
 import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
 /* ---------- DOM ---------- */
 
@@ -137,7 +137,7 @@ import {
   infoTabs,
   infoPanels,
 } from './dom.js';
-import { showOverlay } from './overlay-ui.js';
+import { showOverlay, refreshOverlay } from './overlay-ui.js';
 import { setupCanvas } from './canvas-setup.js';
 import { expireSpecialFood } from './game-food.js';
 import { bumpBest, checkLevel } from './game-levels.js';
@@ -447,9 +447,9 @@ async function handleClick(event) {
     if (navigator.clipboard) {
       try {
         await navigator.clipboard.writeText(`${text} ${url}`);
-        button.textContent = 'Скопировано!';
+        button.textContent = t('copied');
         setTimeout(() => {
-          button.textContent = 'Поделиться';
+          button.textContent = t('share');
         }, 2000);
       } catch {
         /* ignore */
@@ -467,7 +467,7 @@ async function handleClick(event) {
     link.click();
     URL.revokeObjectURL(url);
   } else if (action === 'reset-progress') {
-    if (confirm('Сбросить весь прогресс и настройки?')) {
+    if (confirm(t('resetConfirm'))) {
       clearAllProgress();
       window.location.reload();
     }
@@ -569,18 +569,26 @@ function setControlMode(next) {
 }
 
 const CONTROL_HINTS = {
-  joystick: 'Веди пальцем по полю — как джойстиком',
-  swipe: 'Свайпай по полю в нужную сторону',
-  buttons: 'Нажимай кнопки под полем или стрелки клавиатуры',
+  joystick: 'controlJoystickHint',
+  swipe: 'controlSwipeHint',
+  buttons: 'controlButtonsHint',
 };
 
 function applyControlUI() {
   document.body.classList.toggle('control-buttons', game.controlMode === 'buttons');
-  if (touchHint) touchHint.textContent = CONTROL_HINTS[game.controlMode];
+  if (touchHint) touchHint.textContent = t(CONTROL_HINTS[game.controlMode]);
 }
 
 function applyLangUI() {
   document.documentElement.lang = getLang();
+  translatePage();
+  renderAchievements();
+  renderHistory();
+  renderLeaderboard();
+  renderHelp();
+  refreshOverlay();
+  applyControlUI();
+  updateUI();
 }
 
 function syncToggle(kind, on) {
@@ -1064,8 +1072,7 @@ function showUpdatePrompt() {
   const banner = document.createElement('div');
   banner.id = 'updateBanner';
   banner.className = 'update-banner';
-  banner.innerHTML =
-    '<span>Доступна новая версия игры.</span><button type="button" class="btn btn--primary btn--compact" data-action="update-app">Обновить</button>';
+  banner.innerHTML = `<span>${t('updateAvailable')}</span><button type="button" class="btn btn--primary btn--compact" data-action="update-app">${t('updateButton')}</button>`;
   document.body.appendChild(banner);
   const button = banner.querySelector('[data-action="update-app"]');
   if (button) {
@@ -1200,7 +1207,8 @@ updateLessFlash();
 if (motionQuery && motionQuery.addEventListener)
   motionQuery.addEventListener('change', updateReducedMotion);
 loadLang();
-applyLangUI();
+document.documentElement.lang = getLang();
+translatePage();
 applyControlUI();
 renderAchievements();
 checkShopAchievements();

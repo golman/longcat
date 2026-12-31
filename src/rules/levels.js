@@ -10,17 +10,29 @@ function pluralForm(n, one, few, many) {
   return many;
 }
 
+const GOAL_TEXT = {
+  ru: {
+    fish: (n) => `Съешь ${n} ${pluralForm(n, 'рыбку', 'рыбки', 'рыбок')}.`,
+    golden: (n) =>
+      `Съешь ${n} ${pluralForm(n, 'золотую рыбку', 'золотые рыбки', 'золотых рыбок')}.`,
+    special: (n) => `Съешь ${n} ${pluralForm(n, 'лакомство', 'лакомства', 'лакомств')}.`,
+    grow: (n) => `Вырасти на ${n} ${pluralForm(n, 'клетку', 'клетки', 'клеток')}.`,
+    maze: () => 'Пройди лабиринт: съешь рыбку, открой ворота и пройди сквозь них.',
+  },
+  en: {
+    fish: (n) => `Eat ${n} fish.`,
+    golden: (n) => `Eat ${n} golden fish.`,
+    special: (n) => `Eat ${n} ${n === 1 ? 'treat' : 'treats'}.`,
+    grow: (n) => `Grow by ${n} ${n === 1 ? 'cell' : 'cells'}.`,
+    maze: () => 'Pass the maze: eat a fish, open the gate and go through it.',
+  },
+};
+
 /** Текст цели уровня. */
-export function levelGoalText(type, target) {
+export function levelGoalText(type, target, lang = 'ru') {
   const n = Math.max(1, Math.floor(Number(target) || 1));
-  if (type === 'fish') return `Съешь ${n} ${pluralForm(n, 'рыбку', 'рыбки', 'рыбок')}.`;
-  if (type === 'golden')
-    return `Съешь ${n} ${pluralForm(n, 'золотую рыбку', 'золотые рыбки', 'золотых рыбок')}.`;
-  if (type === 'special')
-    return `Съешь ${n} ${pluralForm(n, 'лакомство', 'лакомства', 'лакомств')}.`;
-  if (type === 'grow') return `Вырасти на ${n} ${pluralForm(n, 'клетку', 'клетки', 'клеток')}.`;
-  if (type === 'maze') return 'Пройди лабиринт: съешь рыбку, открой ворота и пройди сквозь них.';
-  return '';
+  const format = GOAL_TEXT[lang]?.[type];
+  return format ? format(n) : '';
 }
 
 /**
@@ -33,7 +45,12 @@ export function levelGoal(level) {
   const cycle = Math.floor((lvl - 1) / LEVEL_GOALS.length);
   const base = LEVEL_GOALS[index];
   const target = base.target + cycle * (base.step ?? 0);
-  return { type: base.type, target, text: levelGoalText(base.type, target) };
+  return {
+    type: base.type,
+    target,
+    text: levelGoalText(base.type, target),
+    textEn: levelGoalText(base.type, target, 'en'),
+  };
 }
 
 /** Прогресс цели уровня по счётчикам забега. */

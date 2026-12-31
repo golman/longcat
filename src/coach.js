@@ -1,6 +1,6 @@
 import { game } from './state.js';
 import { coachTip } from './dom.js';
-import { tipFor, markTipSeen } from './tips.js';
+import { tipFor, markTipSeen, tipText } from './tips.js';
 import { saveTipsSeen } from './storage.js';
 
 let coachTimer = null;
@@ -23,7 +23,7 @@ export function showCoachTip(id) {
   if (!tip) return;
   game.tipsSeen = markTipSeen(game.tipsSeen, id);
   saveTipsSeen(game.tipsSeen);
-  showCoachText(tip.text);
+  showCoachText(tipText(tip));
 }
 
 /** Разовое сообщение в подсказке, без запоминания как «просмотренной» подсказки. */

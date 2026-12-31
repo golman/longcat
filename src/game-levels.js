@@ -24,6 +24,7 @@ import { recordEvent } from './telemetry.js';
 import { spawnFadeSparkles } from './render-effects.js';
 import { bestEl } from './dom.js';
 import { startBossFight } from './game-boss.js';
+import { t } from './i18n.js';
 
 export function currentGoal() {
   return levelGoal(game.level);
@@ -111,7 +112,7 @@ export function completeLevel() {
     y: (head.y + 0.5) * CELL - 44,
     life: 0,
     max: 1.8,
-    text: `Уровень ${passed}!`,
+    text: t('levelUpFloater', { passed }),
     big: true,
   });
   game.floaters.push({
@@ -147,7 +148,7 @@ export function openMazeGate() {
     y: (game.maze.gate.y + 0.5) * CELL - 30,
     life: 0,
     max: 1.4,
-    text: 'Ворота открыты!',
+    text: t('gatesOpenFloater'),
     big: false,
   });
   tone(740, 0, 0.09, { volume: 0.045 });
@@ -197,7 +198,7 @@ export function growWorld() {
       y: (mover.y + 0.5) * CELL - 32,
       life: 0,
       max: 1.4,
-      text: 'Пылесос!',
+      text: t('vacuumFloater'),
       big: false,
     });
     soundSpecialAppear();

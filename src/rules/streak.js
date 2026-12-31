@@ -59,11 +59,18 @@ export function nextStreakReward(streak, claimed = [], rewards = STREAK_REWARDS)
   return rewards.find((r) => r.days > streak && !owned.includes(r.days)) || null;
 }
 
+const DAY_WORDS = {
+  ru(count) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'день';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
+    return 'дней';
+  },
+  en: (count) => (count === 1 ? 'day' : 'days'),
+};
+
 /** Слово «день» в правильной форме для числа. */
-export function daysWord(count) {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'день';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
-  return 'дней';
+export function daysWord(count, lang = 'ru') {
+  return (DAY_WORDS[lang] || DAY_WORDS.ru)(count);
 }

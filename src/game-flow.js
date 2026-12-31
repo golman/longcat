@@ -56,6 +56,7 @@ import { spawnBurst, spawnFadeSparkles } from './render-effects.js';
 
 import { showCoachTip } from './coach.js';
 import { unlock } from './achievements-ui.js';
+import { t, loc } from './i18n.js';
 export function maybeSpawnGoldenFish() {
   if (game.goldenFish) return;
   game.goldenStreak += 1;
@@ -155,7 +156,7 @@ export function tick() {
       y: (head.y + 0.5) * CELL - 30,
       life: 0,
       max: 1.2,
-      text: 'Щит!',
+      text: t('shieldFloater'),
       big: false,
     });
     soundShield();
@@ -207,7 +208,7 @@ export function tick() {
         y: (ny + 0.5) * CELL + 16,
         life: 0,
         max: 1.4,
-        text: 'Второе дыхание: щит!',
+        text: t('secondWind'),
         big: false,
       });
       soundShield();
@@ -223,7 +224,7 @@ export function tick() {
           y: (ny + 0.5) * CELL + 16,
           life: 0,
           max: 1.2,
-          text: 'Щит на 7-й!',
+          text: t('shieldAtSeven'),
           big: false,
         });
         soundShield();
@@ -239,7 +240,7 @@ export function tick() {
           y: (ny + 0.5) * CELL - 6,
           life: 0,
           max: 1.2,
-          text: voice.stage2 || 'Вторая стадия!',
+          text: loc(voice, 'stage2') || t('stageTwo'),
           big: true,
         });
         if (kind === 'bully') {
@@ -338,7 +339,7 @@ export function tick() {
           y: (bh.y + 0.5) * CELL - 6,
           life: 0,
           max: 1.0,
-          text: voice.windup,
+          text: loc(voice, 'windup'),
           big: true,
         });
       }
@@ -365,7 +366,7 @@ export function tick() {
           y: (bh.y + 0.5) * CELL - 6,
           life: 0,
           max: 1.2,
-          text: voice.rage,
+          text: loc(voice, 'rage'),
           big: true,
         });
       }
@@ -407,7 +408,7 @@ export function tick() {
         y: (ny + 0.5) * CELL + 16,
         life: 0,
         max: 1.2,
-        text: `Комбо ×${comboMult}`,
+        text: t('comboFloater', { n: comboMult }),
         big: false,
       });
     }
@@ -419,12 +420,12 @@ export function tick() {
         max: 1.2,
         text:
           specialKind === 'mouse'
-            ? 'Мышка!'
+            ? t('mouseFloater')
             : specialKind === 'milk'
-              ? 'Замедление'
+              ? t('slowdownFloater')
               : specialKind === 'shield'
-                ? 'Щит!'
-                : 'Мята!',
+                ? t('shieldFloater')
+                : t('mintFloater'),
         big: false,
       });
     }

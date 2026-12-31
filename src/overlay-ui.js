@@ -3,9 +3,11 @@ import { overlay, overlayContent } from './dom.js';
 import { overlayTemplate } from './overlay.js';
 
 let lastOverlayFocus = null;
+let lastOverlay = null;
 
 export function showOverlay(type, delay = 0, data = {}) {
   clearTimeout(game.overlayTimer);
+  lastOverlay = { type, data };
   const reveal = () => {
     overlayContent.innerHTML = overlayTemplate(game, type, data);
     overlay.inert = false;
@@ -28,8 +30,15 @@ export function showOverlay(type, delay = 0, data = {}) {
   }
 }
 
+/** Перерисовывает открытое окно после смены языка. */
+export function refreshOverlay() {
+  if (!lastOverlay || !overlay.classList.contains('is-visible')) return;
+  overlayContent.innerHTML = overlayTemplate(game, lastOverlay.type, lastOverlay.data);
+}
+
 export function hideOverlay() {
   clearTimeout(game.overlayTimer);
+  lastOverlay = null;
   overlay.classList.remove('is-visible');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.removeAttribute('role');

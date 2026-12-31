@@ -13,6 +13,7 @@
     <meta
       property="og:description"
       content="Классическая «Змейка», только вместо змеи — самый длинный кот."
+      data-i18n-content="ogDescription"
     />
     <meta property="og:image" content="https://golman.github.io/longcat/og.svg" />
     <meta property="og:url" content="https://golman.github.io/longcat/" />
@@ -21,6 +22,7 @@
     <meta
       name="description"
       content="Классическая «Змейка», только вместо змеи самый длинный кот в интернете. Собирай рыбок, расти и не запутайся в хвосте."
+      data-i18n-content="description"
     />
     <title>Longcat Snake</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -50,6 +52,8 @@
             type="button"
             aria-label="Установить"
             title="Установить"
+            data-i18n-aria="install"
+            data-i18n-title="install"
             hidden
           >
             <svg
@@ -71,6 +75,8 @@
             type="button"
             aria-label="Магазин"
             title="Магазин"
+            data-i18n-aria="shop"
+            data-i18n-title="shop"
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
@@ -80,7 +86,7 @@
                 />
               </svg>
             </svg>
-            <span>Магазин</span>
+            <span data-i18n="shop">Магазин</span>
             <span class="shop-coins" id="shopCoins">0</span>
           </button>
           <button
@@ -89,6 +95,8 @@
             type="button"
             aria-label="Настройки"
             title="Настройки"
+            data-i18n-aria="settings"
+            data-i18n-title="settings"
           >
             <svg
               viewBox="0 0 24 24"
@@ -105,7 +113,7 @@
               <line x1="5" y1="18" x2="19" y2="18" />
               <circle cx="11" cy="18" r="1.6" fill="currentColor" />
             </svg>
-            <span>Настройки</span>
+            <span data-i18n="settings">Настройки</span>
           </button>
         </div>
       </header>
@@ -114,22 +122,23 @@
         <div class="panel">
           <section class="intro" aria-labelledby="gameTitle">
             <p class="eyebrow">
-              <span class="eyebrow-dot" aria-hidden="true"></span>мем-аркада • 2006
+              <span class="eyebrow-dot" aria-hidden="true"></span
+              ><span data-i18n="eyebrow">мем-аркада • 2006</span>
             </p>
             <div class="logo-block">
               <h1 class="logo" id="gameTitle">LONG<span>CAT</span></h1>
-              <p class="tagline">
+              <p class="tagline" data-i18n-html="taglineHtml">
                 от <span class="squiggle">носа до хвоста</span> — вечность,<br />до стены — секунда
               </p>
             </div>
-            <p class="lead">
+            <p class="lead" data-i18n="lead">
               Классическая «Змейка», только вместо змеи — самый длинный кот в интернете. Собирай
               рыбок, становись длиннее и не врезайся в стены, вещи или в себя.
             </p>
           </section>
 
-          <section class="stage-wrap" aria-label="Игровое поле">
-            <div class="stage-sticker" aria-hidden="true">9 жизней • 1 кот</div>
+          <section class="stage-wrap" aria-label="Игровое поле" data-i18n-aria="stageAria">
+            <div class="stage-sticker" aria-hidden="true" data-i18n="sticker">9 жизней • 1 кот</div>
             <div class="stage-frame" id="stageFrame">
               <div class="canvas-wrap" id="canvasWrap">
                 <canvas
@@ -138,6 +147,7 @@
                   height="600"
                   role="img"
                   aria-label="Игровое поле: длинный кот собирает рыбок"
+                  data-i18n-aria="canvasAria"
                 ></canvas>
                 <button
                   class="pause-fab"
@@ -145,6 +155,8 @@
                   type="button"
                   aria-label="Пауза"
                   title="Пауза (пробел)"
+                  data-i18n-aria="pause"
+                  data-i18n-title="pauseTitle"
                   hidden
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -158,6 +170,8 @@
                   type="button"
                   aria-label="Призрак"
                   title="Призрак (G)"
+                  data-i18n-aria="ghost"
+                  data-i18n-title="ghostTitle"
                   hidden
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -176,12 +190,13 @@
               </div>
             </div>
 
-            <div class="dpad" role="group" aria-label="Кнопки управления">
+            <div class="dpad" role="group" aria-label="Кнопки управления" data-i18n-aria="dpadAria">
               <button
                 type="button"
                 class="dpad-btn dpad-up"
                 data-dir="up"
                 aria-label="Вверх"
+                data-i18n-aria="dirUp"
                 tabindex="-1"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -200,6 +215,7 @@
                 class="dpad-btn dpad-left"
                 data-dir="left"
                 aria-label="Влево"
+                data-i18n-aria="dirLeft"
                 tabindex="-1"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -218,6 +234,7 @@
                 class="dpad-btn dpad-down"
                 data-dir="down"
                 aria-label="Вниз"
+                data-i18n-aria="dirDown"
                 tabindex="-1"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -236,6 +253,7 @@
                 class="dpad-btn dpad-right"
                 data-dir="right"
                 aria-label="Вправо"
+                data-i18n-aria="dirRight"
                 tabindex="-1"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -250,65 +268,68 @@
                 </svg>
               </button>
             </div>
-            <p class="touch-hint" id="touchHint">Веди пальцем по полю — как джойстиком</p>
+            <p class="touch-hint" id="touchHint" data-i18n="controlJoystickHint">
+              Веди пальцем по полю — как джойстиком
+            </p>
           </section>
 
-          <section class="stats-wrap" aria-label="Статистика">
+          <section class="stats-wrap" aria-label="Статистика" data-i18n-aria="statsAria">
             <div class="boss-banner" id="bossBanner" role="status" aria-live="polite" hidden>
               <strong class="boss-banner-title" id="bossBannerTitle"></strong>
               <span class="boss-banner-text" id="bossBannerText"></span>
             </div>
             <div class="stats" id="statsEl">
               <div class="stat stat--score">
-                <span class="stat-label">Счёт</span>
+                <span class="stat-label" data-i18n="score">Счёт</span>
                 <span
                   class="stat-badge"
                   id="doubleBadge"
                   title="Бонус «Двойной счёт»: очки умножаются на 2"
+                  data-i18n-title="doubleBadgeTitle"
                   hidden
                   >×2</span
                 >
                 <strong id="scoreEl" aria-live="polite" aria-atomic="true">0</strong>
               </div>
               <div class="stat">
-                <span class="stat-label">Рекорд</span>
+                <span class="stat-label" data-i18n="best">Рекорд</span>
                 <strong id="bestEl" aria-live="polite">0</strong>
               </div>
               <div class="stat">
-                <span class="stat-label">Длина</span>
+                <span class="stat-label" data-i18n="length">Длина</span>
                 <strong id="lengthEl">4</strong>
               </div>
               <div class="stat" id="timerStat" hidden>
-                <span class="stat-label">Время</span>
+                <span class="stat-label" data-i18n="time">Время</span>
                 <strong id="timerEl">58</strong>
               </div>
             </div>
             <div class="speed-row">
-              <span class="speed-label">Скорость</span>
+              <span class="speed-label" data-i18n="speed">Скорость</span>
               <div class="speed-bars" id="speedBars" aria-hidden="true">
                 <i></i><i></i><i></i><i></i><i></i>
               </div>
-              <span class="speed-text" id="speedText">спокойная</span>
+              <span class="speed-text" id="speedText" data-i18n="speedWord1">спокойная</span>
             </div>
             <div class="daily" id="bossHud" hidden>
               <div class="daily-head">
-                <span class="daily-title" id="bossHudTitle">Босс</span>
-                <span class="daily-status" id="bossHudStatus">Спокоен</span>
+                <span class="daily-title" id="bossHudTitle" data-i18n="boss">Босс</span>
+                <span class="daily-status" id="bossHudStatus" data-i18n="bossCalm">Спокоен</span>
               </div>
-              <p class="daily-text" id="bossHudText">Дистанция: —</p>
+              <p class="daily-text" id="bossHudText">—</p>
             </div>
             <div class="daily level" id="levelCard">
               <div class="daily-head">
                 <span class="daily-title" id="levelTitle">Уровень 1</span>
-                <span class="daily-status" id="levelStatus">Цель</span>
+                <span class="daily-status" id="levelStatus" data-i18n="goal">Цель</span>
               </div>
               <p class="daily-text" id="levelText">Съешь 3 рыбки.</p>
               <span class="daily-progress" id="levelProgress" aria-live="polite">0 / 3</span>
             </div>
             <div class="daily" id="dailyCard">
               <div class="daily-head">
-                <span class="daily-title">Задача дня</span>
-                <span class="daily-status" id="dailyStatus">В процессе</span>
+                <span class="daily-title" data-i18n="daily">Задача дня</span>
+                <span class="daily-status" id="dailyStatus" data-i18n="inProgress">В процессе</span>
               </div>
               <p class="daily-text" id="dailyText">Набери 60 очков за один забег.</p>
               <span class="daily-progress" id="dailyProgress" aria-live="polite">0 / 60</span>
@@ -316,14 +337,15 @@
             </div>
           </section>
 
-          <section class="info" aria-label="Разделы">
-            <div class="info-tabs" role="tablist" aria-label="Разделы">
+          <section class="info" aria-label="Разделы" data-i18n-aria="infoAria">
+            <div class="info-tabs" role="tablist" aria-label="Разделы" data-i18n-aria="infoAria">
               <button
                 class="info-tab is-active"
                 type="button"
                 role="tab"
                 data-info-tab="records"
                 aria-selected="true"
+                data-i18n="tabRecords"
               >
                 Рекорды
               </button>
@@ -334,7 +356,8 @@
                 data-info-tab="achievements"
                 aria-selected="false"
               >
-                Достижения <span class="ach-count" id="achCount">0 / 43</span>
+                <span data-i18n="tabAchievements">Достижения</span>
+                <span class="ach-count" id="achCount">0 / 43</span>
               </button>
               <button
                 class="info-tab"
@@ -342,6 +365,7 @@
                 role="tab"
                 data-info-tab="history"
                 aria-selected="false"
+                data-i18n="tabHistory"
               >
                 История
               </button>
@@ -351,6 +375,7 @@
                 role="tab"
                 data-info-tab="leaderboard"
                 aria-selected="false"
+                data-i18n="tabLeaderboard"
               >
                 Лидеры
               </button>
@@ -360,6 +385,7 @@
                 role="tab"
                 data-info-tab="help"
                 aria-selected="false"
+                data-i18n="tabHelp"
               >
                 Как играть
               </button>
@@ -367,51 +393,51 @@
             <div class="info-panel is-active" role="tabpanel" data-info-panel="records">
               <dl class="records">
                 <div class="record">
-                  <dt>Классика</dt>
+                  <dt data-i18n="modeClassic">Классика</dt>
                   <dd id="recClassic">0</dd>
                 </div>
                 <div class="record">
-                  <dt>Без спешки</dt>
+                  <dt data-i18n="modeRelax">Без спешки</dt>
                   <dd id="recRelax">0</dd>
                 </div>
                 <div class="record">
-                  <dt>На время</dt>
+                  <dt data-i18n="modeTimed">На время</dt>
                   <dd id="recTimed">0</dd>
                 </div>
                 <div class="record">
-                  <dt>Самое длинное животное</dt>
+                  <dt data-i18n="recLongest">Самое длинное животное</dt>
                   <dd id="recLongest">4</dd>
                 </div>
                 <div class="record">
-                  <dt>Рыбок за забег</dt>
+                  <dt data-i18n="recEaten">Рыбок за забег</dt>
                   <dd id="recEaten">0</dd>
                 </div>
                 <div class="record">
-                  <dt>Значки боссов</dt>
+                  <dt data-i18n="recBossMedals">Значки боссов</dt>
                   <dd id="recBossMedals">0 / 4</dd>
                 </div>
                 <div class="record">
-                  <dt>Босс: серый мыш</dt>
+                  <dt data-i18n="recBossGray">Босс: серый мыш</dt>
                   <dd id="recBossGray">0</dd>
                 </div>
                 <div class="record">
-                  <dt>Босс: мыш-король</dt>
+                  <dt data-i18n="recBossKing">Босс: мыш-король</dt>
                   <dd id="recBossKing">0</dd>
                 </div>
                 <div class="record">
-                  <dt>Босс: мыш-хулиган</dt>
+                  <dt data-i18n="recBossBully">Босс: мыш-хулиган</dt>
                   <dd id="recBossBully">0</dd>
                 </div>
                 <div class="record">
-                  <dt>Босс: ночной мыш</dt>
+                  <dt data-i18n="recBossNight">Босс: ночной мыш</dt>
                   <dd id="recBossNight">0</dd>
                 </div>
                 <div class="record">
-                  <dt>Босс: король мышей</dt>
+                  <dt data-i18n="recBossFinal">Босс: король мышей</dt>
                   <dd id="recBossFinal">0</dd>
                 </div>
                 <div class="record">
-                  <dt>Босс дня</dt>
+                  <dt data-i18n="recBossDaily">Босс дня</dt>
                   <dd id="recBossDaily">—</dd>
                 </div>
               </dl>
@@ -424,7 +450,9 @@
             </div>
             <div class="info-panel" role="tabpanel" data-info-panel="leaderboard">
               <ol class="history" id="leaderboardList"></ol>
-              <p class="mode-hint">Лучшие результаты по видам босса</p>
+              <p class="mode-hint" data-i18n="leaderboardBossHint">
+                Лучшие результаты по видам босса
+              </p>
               <ol class="history" id="leaderboardBossList"></ol>
             </div>
             <div class="info-panel" role="tabpanel" data-info-panel="help">
@@ -434,7 +462,7 @@
         </div>
       </main>
 
-      <footer class="footer">
+      <footer class="footer" data-i18n-html="footerHtml">
         Мяу-аркада по мотивам мема Longcat и классической «Змейки».
         <span>Сделано с любовью к котам.</span>
       </footer>

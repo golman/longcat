@@ -66,19 +66,37 @@ export function bossRewards({ won = false, touched = false, runTimeMs = 0, repea
   return { win, noHit, time, total: win + noHit + time };
 }
 
+const BOSS_REWARD_LABELS = {
+  ru: {
+    win: 'победа',
+    noHit: 'без касаний',
+    time: 'за время боя',
+    record: 'рекорд вида',
+    effort: 'за старание',
+  },
+  en: {
+    win: 'win',
+    noHit: 'no touches',
+    time: 'fight time',
+    record: 'kind record',
+    effort: 'effort',
+  },
+};
+
 /** Разбор наград за бой по статьям: победа, чистая победа, время, рекорд, старание. */
-export function bossRewardParts(rewards = {}) {
+export function bossRewardParts(rewards = {}, lang = 'ru') {
   const source = rewards && typeof rewards === 'object' ? rewards : {};
+  const labels = BOSS_REWARD_LABELS[lang] || BOSS_REWARD_LABELS.ru;
   const parts = [];
   const add = (value, text) => {
     const num = Math.max(0, Math.floor(Number(value) || 0));
     if (num > 0) parts.push(`${text} +${num}`);
   };
-  add(source.win, 'победа');
-  add(source.noHit, 'без касаний');
-  add(source.time, 'за время боя');
-  add(source.record, 'рекорд вида');
-  add(source.effort, 'за старание');
+  add(source.win, labels.win);
+  add(source.noHit, labels.noHit);
+  add(source.time, labels.time);
+  add(source.record, labels.record);
+  add(source.effort, labels.effort);
   return parts;
 }
 

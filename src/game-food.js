@@ -16,6 +16,7 @@ import {
 import { soundGoldenAppear, soundSpecialAppear } from './audio.js';
 import { showCoachTip } from './coach.js';
 import { spawnBurst, spawnFadeSparkles } from './render-effects.js';
+import { t } from './i18n.js';
 
 export function spawnFood() {
   return pickSpawnCell(
@@ -87,7 +88,7 @@ export function maybeSpawnSpecialFood() {
       y: (spot.y + 0.5) * CELL - 22,
       life: 0,
       max: 1.4,
-      text: 'Лакомый кусочек!',
+      text: t('tastyFloater'),
       big: false,
     });
   }
@@ -112,7 +113,7 @@ export function announceGoldenLure(spot) {
     y: (spot.y + 0.5) * CELL - 14,
     life: 0,
     max: 1.5,
-    text: 'Золотая приманка!',
+    text: t('lureFloater'),
     big: false,
   });
 }

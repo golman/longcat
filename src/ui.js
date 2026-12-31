@@ -2,14 +2,13 @@ import {
   BOSS_DIFFICULTIES,
   BOSS_KINDS,
   BOSS_MEDALS,
-  BOSS_MEDAL_LEVELS,
   BOSS_RAGE_AT,
   BOSS_RAGE_OFFSETS,
   BOSS_WIN_AT,
   FIELD_FRAMES,
   MODES,
-  SPEED_WORDS,
 } from './config.js';
+import { t, getLang, loc, cellUnit, medalLevelName } from './i18n.js';
 import { fieldFrameEffect, nextStreakReward } from './rules.js';
 import { game } from './state.js';
 import {
@@ -132,16 +131,17 @@ export function dailyValue() {
 
 export function updateDailyUI() {
   const value = Math.min(game.dailyTask.target, dailyValue());
-  dailyText.textContent = game.dailyTask.text;
-  dailyStatus.textContent = game.dailyDone ? 'Готово!' : 'В процессе';
+  dailyText.textContent = loc(game.dailyTask, 'text');
+  dailyStatus.textContent = game.dailyDone ? t('done') : t('inProgress');
   dailyProgress.textContent = game.dailyDone
-    ? 'Засчитано сегодня'
+    ? t('dailyDone')
     : `${value} / ${game.dailyTask.target}`;
   dailyCard.classList.toggle('is-done', game.dailyDone);
   const streak = currentStreak(game.streak, todayKey());
   const nextReward = streak > 0 ? nextStreakReward(streak, game.streakClaimed) : null;
-  const rewardHint = nextReward ? ` · награда через ${nextReward.days - streak} дн.` : '';
-  dailyStreak.textContent = `Серия: ${streak} ${daysWord(streak)}${rewardHint}`;
+  const rewardHint = nextReward ? t('streakRewardHint', { n: nextReward.days - streak }) : '';
+  dailyStreak.textContent =
+    t('streakLine', { n: streak, word: daysWord(streak, getLang()) }) + rewardHint;
   dailyStreak.classList.toggle('is-active', streak > 0);
 }
 
@@ -150,9 +150,9 @@ export function updateLevelUI() {
     // Во время боя цель уровня ждёт, а на карточке — цель боя с боссом.
     const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
     const eaten = Math.max(0, Math.floor(Number(game.bossEaten) || 0));
-    levelTitle.textContent = `Босс: ${kind.name}`;
-    levelStatus.textContent = 'Бой';
-    levelText.textContent = `Съешь ${BOSS_WIN_AT} рыбок и не врезайся в босса.`;
+    levelTitle.textContent = t('bossCardTitle', { name: loc(kind, 'name') });
+    levelStatus.textContent = t('bossFight');
+    levelText.textContent = t('bossCardGoal', { n: BOSS_WIN_AT });
     levelProgressEl.textContent = `${Math.min(BOSS_WIN_AT, eaten)} / ${BOSS_WIN_AT}`;
     levelCard.classList.toggle('is-done', eaten >= BOSS_WIN_AT);
     return;
@@ -164,15 +164,15 @@ export function updateLevelUI() {
     levelSpecial: game.levelSpecial,
     mazePassed: game.mazePassed,
   });
-  levelTitle.textContent = `Уровень ${game.level}`;
-  levelText.textContent = goal.text;
-  levelStatus.textContent = 'Цель';
+  levelTitle.textContent = t('levelTitle', { n: game.level });
+  levelText.textContent = loc(goal, 'text');
+  levelStatus.textContent = t('goal');
   if (goal.type === 'maze') {
     levelProgressEl.textContent = !game.maze
-      ? 'Лабиринт'
+      ? t('mazeDefault')
       : game.maze.opened
-        ? 'Ворота открыты — проходи!'
-        : 'Съешь рыбку — ворота откроются';
+        ? t('mazeOpen')
+        : t('mazeClosed');
   } else {
     levelProgressEl.textContent = `${Math.min(goal.target, value)} / ${goal.target}`;
   }
@@ -190,7 +190,7 @@ export function updateUI() {
   lengthEl.textContent = String(game.segments.length);
   const level = speedLevel(game.interval);
   speedBars.forEach((bar, index) => bar.classList.toggle('is-on', index < level));
-  speedText.textContent = SPEED_WORDS[level - 1];
+  speedText.textContent = t(`speedWord${level}`);
   updateTimerUI();
   recClassic.textContent = String(game.bests.classic);
   recRelax.textContent = String(game.bests.relax);
@@ -210,7 +210,7 @@ export function updateUI() {
     recBossMedals.title = earned
       .map(
         (kind) =>
-          `${BOSS_MEDALS[kind.id]?.name || kind.name} (${(BOSS_MEDAL_LEVELS[medalMap[kind.id]] || '').toLowerCase()})`,
+          `${loc(BOSS_MEDALS[kind.id], 'name') || loc(kind, 'name')} (${medalLevelName(medalMap[kind.id])})`,
       )
       .join(', ');
   }
@@ -222,7 +222,7 @@ export function updateUI() {
   if (recBossFinal) recBossFinal.textContent = String(Number(bossBests.bossking) || 0);
   if (recBossDaily) {
     const dailyKind = BOSS_KINDS.find((kind) => kind.id === bossOfDay(todayKey()));
-    recBossDaily.textContent = dailyKind ? dailyKind.name : '—';
+    recBossDaily.textContent = dailyKind ? loc(dailyKind, 'name') : '—';
   }
   if (bossHud) {
     const showHud = Boolean(game.boss) && game.state === 'running';
@@ -231,10 +231,11 @@ export function updateUI() {
       const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
       const eaten = Math.min(BOSS_WIN_AT, Math.max(0, Math.floor(Number(game.bossEaten) || 0)));
       const dist = bossDistance(game.boss, game.segments);
-      if (bossHudTitle) bossHudTitle.textContent = kind.name;
+      if (bossHudTitle) bossHudTitle.textContent = loc(kind, 'name');
       const stage2 = game.boss.stage >= 2;
-      if (game.boss.rage > 0) bossHudStatus.textContent = stage2 ? 'Ярость! · стадия 2' : 'Ярость!';
-      else bossHudStatus.textContent = stage2 ? 'Стадия 2' : 'Спокоен';
+      if (game.boss.rage > 0)
+        bossHudStatus.textContent = stage2 ? t('bossRageStage2') : t('bossRage');
+      else bossHudStatus.textContent = stage2 ? t('bossStage2') : t('bossCalm');
       const diff = BOSS_DIFFICULTIES[game.boss.difficulty] || BOSS_DIFFICULTIES.normal;
       const baseRageAt = diff.rageAt || BOSS_RAGE_AT;
       const kindOffset = BOSS_RAGE_OFFSETS[game.boss.kind] || 0;
@@ -242,11 +243,17 @@ export function updateUI() {
       const rageAt = Math.max(1, Math.min(BOSS_WIN_AT - 1, baseRageAt + kindOffset + levelOffset));
       const rageHint =
         game.boss.rage > 0
-          ? 'Ярость!'
+          ? t('bossRage')
           : eaten < rageAt
-            ? `До ярости: ${rageAt - eaten}`
-            : 'Ярость скоро';
-      bossHudText.textContent = `Рыбок: ${eaten} / ${BOSS_WIN_AT} · Дистанция: ${Number.isFinite(dist) ? dist : '—'} кл · ${rageHint}`;
+            ? t('bossRageIn', { n: rageAt - eaten })
+            : t('bossRageSoon');
+      const distText = `${Number.isFinite(dist) ? dist : '—'} ${cellUnit(dist)}`;
+      bossHudText.textContent = t('bossHudLine', {
+        eaten,
+        need: BOSS_WIN_AT,
+        dist: distText,
+        rage: rageHint,
+      });
     }
   }
   if (ghostBtn) {

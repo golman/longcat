@@ -6,7 +6,6 @@ import {
   BOSS_FINAL_ID,
   BOSS_KINDS,
   BOSS_MEDALS,
-  BOSS_MEDAL_LEVELS,
   BOSS_VOICES,
   BOSS_WIN_AT,
   CELL,
@@ -30,6 +29,7 @@ import { unlock, checkShopAchievements } from './achievements-ui.js';
 import { soundBossMedal, soundBossWin, soundCoins } from './audio.js';
 import { recordEvent } from './telemetry.js';
 import { beginLevel } from './game-levels.js';
+import { t, getLang, loc, formatSeconds, cellUnit, medalLevelName } from './i18n.js';
 
 export function startBossFight() {
   hideBossBanner();
@@ -165,18 +165,28 @@ export function winBossFight() {
     game.bossMinDistance === null || game.bossMinDistance === undefined
       ? '—'
       : `${game.bossMinDistance}`;
-  const rage = ((Number(game.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
+  const unit = cellUnit(game.bossMinDistance);
+  const rage = formatSeconds(game.bossRageMs);
   let medalInfo = '';
   if (BOSS_MEDALS[kind] && game.bossMedalLevel) {
-    const medalName = BOSS_MEDALS[kind].name;
-    const levelName = (BOSS_MEDAL_LEVELS[game.bossMedalLevel] || '').toLowerCase();
-    if (game.bossMedalNew) medalInfo = ` · ${medalName}: ${levelName} — новый!`;
-    else if (game.bossMedalUpgrade) medalInfo = ` · ${medalName}: ${levelName} — улучшен!`;
-    else medalInfo = ` · ${medalName}: ${levelName}`;
+    const medalName = loc(BOSS_MEDALS[kind], 'name');
+    const levelName = medalLevelName(game.bossMedalLevel);
+    if (game.bossMedalNew)
+      medalInfo = t('bossBannerNewMedal', { name: medalName, level: levelName });
+    else if (game.bossMedalUpgrade)
+      medalInfo = t('bossBannerUpMedal', { name: medalName, level: levelName });
+    else medalInfo = t('bossBannerMedal', { name: medalName, level: levelName });
   }
   showBossBanner(
-    `Босс побеждён! +${rewards.total} монет`,
-    `${bossRewardParts(rewards).join(' · ')}${medalInfo} · Дистанция ${dist} кл · Ярость ${rage} с · Счёт боя ${game.bossScore} · Забег продолжается`,
+    t('bossDefeatedTitle', { coins: rewards.total }),
+    t('bossBannerLine', {
+      parts: bossRewardParts(rewards, getLang()).join(' · '),
+      medal: medalInfo,
+      dist,
+      unit,
+      rage,
+      score: game.bossScore,
+    }),
   );
   beginLevel();
   const head = game.segments[0];
@@ -186,7 +196,7 @@ export function winBossFight() {
     y: (head.y + 0.5) * CELL - 46,
     life: 0,
     max: 2.2,
-    text: 'Босс побеждён!',
+    text: t('bossDefeated'),
     big: true,
   });
   game.floaters.push({
@@ -194,10 +204,11 @@ export function winBossFight() {
     y: (head.y + 0.5) * CELL - 20,
     life: 0,
     max: 1.8,
-    text: `+${rewards.total} монет`,
+    text: t('bossCoinFloater', { n: rewards.total }),
     big: false,
   });
-  if (!game.maze) showCoachMessage(`${voice.defeat} +${rewards.total} монет.`);
+  if (!game.maze)
+    showCoachMessage(`${loc(voice, 'defeat')} ${t('bossCoinFloater', { n: rewards.total })}.`);
 }
 
 /** Имя босса, его реплика и напоминание о цели в начале боя. */
@@ -205,18 +216,24 @@ export function announceBoss() {
   if (!game.boss) return;
   const kind = BOSS_KINDS.find((b) => b.id === game.boss.kind) || BOSS_KINDS[0];
   const voice = BOSS_VOICES[kind.id] || BOSS_VOICES.gray;
-  const prefix = kind.final ? 'Финальный босс! ' : 'Босс: ';
+  const prefix = kind.final ? t('bossAnnounceFinal') : t('bossAnnouncePrefix');
+  const name = loc(kind, 'name');
   showCoachMessage(
-    `${prefix}${kind.name}. ${voice.start} Съешь ${BOSS_WIN_AT} рыбок и не врезайся в него!`,
+    t('bossAnnounceCoach', {
+      prefix,
+      name,
+      start: loc(voice, 'start'),
+      n: BOSS_WIN_AT,
+    }),
   );
-  showBossBanner(`Босс: ${kind.name}`, voice.start);
+  showBossBanner(t('bossTitle', { name }), loc(voice, 'start'));
   const head = game.segments[0];
   game.floaters.push({
     x: (head.x + 0.5) * CELL,
     y: (head.y + 0.5) * CELL - 46,
     life: 0,
     max: 2.2,
-    text: `Босс: ${kind.name}`,
+    text: t('bossTitle', { name }),
     big: true,
   });
 }

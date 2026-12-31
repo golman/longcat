@@ -62,6 +62,7 @@ import { setupCanvas } from './canvas-setup.js';
 import { showCoachTip, hideCoachTip } from './coach.js';
 import { checkShopAchievements, unlock } from './achievements-ui.js';
 import { renderHistory, renderLeaderboard } from './history-ui.js';
+import { t, loc, formatSeconds, cellUnit } from './i18n.js';
 export function resetRound() {
   hideCoachTip();
   hideBossBanner();
@@ -173,7 +174,7 @@ export function completeDaily() {
     y: (head.y + 0.5) * CELL - 34,
     life: 0,
     max: 1.5,
-    text: 'Задача дня!',
+    text: t('dailyDoneFloater'),
     big: true,
   });
   if (streakReward.coins > 0) {
@@ -184,7 +185,7 @@ export function completeDaily() {
       y: (head.y + 0.5) * CELL - 62,
       life: 0,
       max: 1.8,
-      text: `Награда за серию: +${streakReward.coins} монет!`,
+      text: t('streakRewardFloater', { coins: streakReward.coins }),
       big: true,
     });
     recordEvent('streak_reward', { coins: streakReward.coins, days: streakReward.days });
@@ -205,23 +206,25 @@ export function completeDaily() {
  * победил ли кот, и честно называет рекорд вида: новый или прежний.
  */
 export function shareText(g = game) {
-  const base = `Я набрал ${g.score} очков в Longcat Snake!`;
+  const base = t('shareBase', { score: g.score });
   const kindId = (g.boss && g.boss.kind) || g.bossBestKind;
   if (!kindId) return base;
   const kind = BOSS_KINDS.find((b) => b.id === kindId);
-  const name = kind ? kind.name : kindId;
+  const name = kind ? loc(kind, 'name') : kindId;
   const won = Boolean(g.bossWon);
   const best = Number((g.bossBests || {})[kindId]) || 0;
   const record = g.bossBestNew
-    ? `новый рекорд вида ${best}`
+    ? t('shareRecordNew', { best })
     : best > 0
-      ? `лучший результат вида ${best} не побит`
-      : 'рекорда вида пока нет';
+      ? t('shareRecordOld', { best })
+      : t('shareRecordNone');
   const dist =
-    g.bossMinDistance === null || g.bossMinDistance === undefined ? '—' : `${g.bossMinDistance} кл`;
-  const rage = ((Number(g.bossRageMs) || 0) / 1000).toFixed(1).replace('.', ',');
-  const result = won ? `Победил босса «${name}»` : `Не победил босса «${name}»`;
-  return `${base} ${result}: ${record}, дистанция ${dist}, ярость ${rage} с.`;
+    g.bossMinDistance === null || g.bossMinDistance === undefined
+      ? '—'
+      : `${g.bossMinDistance} ${cellUnit(g.bossMinDistance)}`;
+  const rage = formatSeconds(g.bossRageMs);
+  const result = won ? t('shareBossWon', { name }) : t('shareBossLost', { name });
+  return `${base} ${t('shareBossLine', { result, record, dist, rage })}`;
 }
 
 /** Начинает бой с боссом: чистит поле от вещей и ставит босса. */
@@ -240,7 +243,7 @@ export function startNewRun() {
       y: (head.y + 0.5) * CELL - 34,
       life: 0,
       max: 1.5,
-      text: 'Спокойный старт',
+      text: t('steadyStart'),
       big: false,
     });
   }
@@ -518,7 +521,7 @@ export function activateGhost() {
       y: (head.y + 0.5) * CELL - 34,
       life: 0,
       max: 1.2,
-      text: 'Призрак!',
+      text: t('ghostFloater'),
       big: false,
     });
   }

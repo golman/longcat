@@ -7,11 +7,12 @@ import { todayKey } from './storage.js';
 import { saveAch } from './storage.js';
 import { soundAchievement } from './audio.js';
 import { achList, achCount } from './dom.js';
+import { t, loc } from './i18n.js';
 
 export function renderAchievements() {
   achList.innerHTML = ACHIEVEMENTS.map(
     (a) =>
-      `<li class="ach" data-ach="${a.id}"><span class="ach-mark" aria-hidden="true"></span><div><strong>${escapeHtml(a.name)}</strong><span>${escapeHtml(a.desc)}</span><em class="ach-progress" data-progress="${a.id}"></em></div></li>`,
+      `<li class="ach" data-ach="${a.id}"><span class="ach-mark" aria-hidden="true"></span><div><strong>${escapeHtml(loc(a, 'name'))}</strong><span>${escapeHtml(loc(a, 'desc'))}</span><em class="ach-progress" data-progress="${a.id}"></em></div></li>`,
   ).join('');
   updateAchievementsUI();
 }
@@ -93,7 +94,7 @@ export function unlock(id) {
       y: (head.y + 0.5) * CELL - 52,
       life: 0,
       max: 1.6,
-      text: `Достижение: ${ach.name}`,
+      text: t('achievementUnlocked', { name: loc(ach, 'name') }),
       big: false,
     });
   }

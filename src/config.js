@@ -493,7 +493,6 @@ export const BOSS_MEDALS = {
   bully: { name: 'Значок хулигана' },
   night: { name: 'Звёздочка ночи' },
 };
-export const BOSS_MEDAL_LEVELS = { silver: 'Серебро', gold: 'Золото' };
 // Щит в подарок на 7-й рыбке боя с боссом: один шанс спастись.
 export const BOSS_SHIELD_AT = 7;
 // Ярость в конце: когда до победы осталось пять рыбок (после 8-й из 13),
@@ -535,8 +534,6 @@ export const KEY_DIRS = {
   ArrowRight: DIRS.right,
   KeyD: DIRS.right,
 };
-
-export const SPEED_WORDS = ['спокойная', 'бодрая', 'шустрая', 'кошачья', 'ураганная'];
 
 // Сезонные темы поля: выбираются по текущей дате.
 export const SEASONS = {
@@ -881,3 +878,246 @@ export const SHOP_ITEMS = [
     perk: true,
   },
 ];
+
+// Английские названия и описания: UI выбирает их через loc(obj, 'name' | 'desc').
+const ACHIEVEMENTS_EN = {
+  first: ['First fish', 'Eat your first fish.'],
+  golden: ['Golden fish', 'Eat a golden fish.'],
+  gourmet: ['Gourmet', 'Try every treat over all time.'],
+  length15: ['Long cat', 'Grow to 15 cells.'],
+  relax50: ['No rush', 'Score 50 points in "No rush" mode.'],
+  sprint100: ['Sprinter', 'Score 100 points in "Timed" mode.'],
+  daily: ['Plans for the day', 'Complete the daily task.'],
+  record: ['Record breaker', 'Beat your own record.'],
+  length20: ['Twenty cells', 'Grow to 20 cells.'],
+  streak3: ['Three days in a row', 'Complete the daily task 3 days in a row.'],
+  combos: ['Combo master', 'Get a streak of 3 fish and 3 golden fish.'],
+  level2: ['First level', 'Reach level 2.'],
+  gold5: ['Gold digger', 'Eat 5 golden fish in one run.'],
+  survivor60: ['One minute alive', 'Survive 60 seconds in one run.'],
+  boss: ['Boss winner', 'Beat the boss in a fight: eat 13 fish.'],
+  eaten50: ['Fifty fish', 'Eat 50 fish and treats in one run.'],
+  score200: ['Two hundred points', 'Score 200 points in one run.'],
+  level3: ['Third level', 'Reach level 3.'],
+  level5: ['Fifth level', 'Reach level 5.'],
+  maze: ['Through the gate', 'Pass the box maze.'],
+  streak7: ['A week in a row', 'Complete the daily task 7 days in a row.'],
+  bossmedals: ['Mouse expert', 'Get medals for all four regular bosses.'],
+  bossgold: ['Without a single touch', 'Beat a boss and get a gold medal.'],
+  coins1000: ['Piggy bank', 'Save up 1000 coins.'],
+  coins5000: ['Rich cat', 'Save up 5000 coins.'],
+  modnik: ['Fashionable', 'Buy 3 items in the shop.'],
+  collector: ['Collector', 'Unlock all shop characters.'],
+  faststart: ['Fast start', 'Eat the first fish in under 3 seconds after the start.'],
+  quiet: ['Quiet hour', 'Survive 30 seconds in "No rush" mode.'],
+  goldrush: ['Gold rush', 'Eat 3 golden fish in 15 seconds.'],
+  cleanlevel: ['Clean sheet', 'Pass a level without touching any item or wall.'],
+  shieldmaster: ['Shield master', 'Use a shield and stay in the game.'],
+  bossking: ['Mouse king', 'Beat the final boss — the king of mice.'],
+  allbosses: ['All kinds', 'Beat every boss at least once.'],
+  streak14: ['Two weeks in a row', 'Complete the daily task 14 days in a row.'],
+  veteran: ['Veteran', 'Eat 500 fish and treats over all time.'],
+  fullset: ['Full set', 'Get gold medals for all four regular bosses.'],
+  marathon: ['Marathoner', 'Finish 20 runs.'],
+  perkghost: ['Ghost cat', 'Use the "Ghost cat" perk.'],
+  perkwind: ['Second wind', 'Get a shield from the "Second wind" perk.'],
+  perkgates: ['Magic passage', 'Pass a maze with the "Magic gates" perk.'],
+  perktasty: ['Gourmand', 'Eat a treat with the "Tasty bite" perk.'],
+  perksteady: ['Slow and steady', 'Survive 10 seconds with the "Steady start" perk.'],
+};
+for (const item of ACHIEVEMENTS) {
+  const en = ACHIEVEMENTS_EN[item.id];
+  if (en) Object.assign(item, { nameEn: en[0], descEn: en[1] });
+}
+
+const DAILY_TASKS_EN = {
+  score: 'Score 60 points in one run.',
+  eaten: 'Eat 6 fish and treats in one run.',
+  length: 'Grow to 9 cells in one run.',
+  golden: 'Eat a golden fish in one run.',
+  special: 'Eat 2 treats in one run.',
+  time: 'Survive 30 seconds in one run.',
+};
+for (const task of DAILY_TASKS) {
+  if (DAILY_TASKS_EN[task.type]) task.textEn = DAILY_TASKS_EN[task.type];
+}
+
+const CHARACTERS_EN = {
+  cat: ['Cat', 'The one and only long cat.'],
+  dog: ['Dachshund', 'Long dachshund with floppy ears.'],
+  panda: ['Panda', 'Panda with black ears and patches.'],
+  space: ['Space cat', 'Cat in a space color scheme.'],
+  fox: ['Fox', 'Red fox with a white tail tip.'],
+  rabbit: ['Rabbit', 'White rabbit with long ears.'],
+  ghost: ['Ghost cat', 'Translucent ghost cat.'],
+  robot: ['Robot', 'Metal robot cat with an antenna.'],
+  cat_bow: ['Cat with a bow', 'The same cat, but with a bow.'],
+};
+for (const [id, [nameEn, hintEn]] of Object.entries(CHARACTERS_EN)) {
+  if (CHARACTERS[id]) Object.assign(CHARACTERS[id], { nameEn, hintEn });
+}
+
+const FIELDS_EN = {
+  small: ['Small', 'Field 14\u00A0×\u00A014 and 5 items. Tight, but fast.'],
+  normal: ['Normal', 'Field 20\u00A0×\u00A020 and 8 items. A happy medium.'],
+  large: ['Large', 'Field 26\u00A0×\u00A026 and 12 items. Lots of room.'],
+};
+for (const [id, [nameEn, hintEn]] of Object.entries(FIELDS_EN)) {
+  if (FIELDS[id]) Object.assign(FIELDS[id], { nameEn, hintEn });
+}
+
+const MODES_EN = {
+  classic: ['Classic', 'Speed grows with every fish. Your record is saved.'],
+  relax: ['No rush', 'Speed stays the same — you can think calmly.'],
+  timed: ['Timed', '58 seconds to hunt. Score as many points as you can!'],
+  daily: ['Daily run', 'Everyone gets the same field: the layout depends on the date.'],
+};
+for (const [id, [nameEn, hintEn]] of Object.entries(MODES_EN)) {
+  if (MODES[id]) Object.assign(MODES[id], { nameEn, hintEn });
+}
+
+const BOSS_KINDS_EN = {
+  gray: 'Classic grey mouse',
+  king: 'Mouse king',
+  bully: 'Bully mouse',
+  night: 'Night mouse',
+  bossking: 'King of mice',
+};
+for (const kind of BOSS_KINDS) {
+  if (BOSS_KINDS_EN[kind.id]) kind.nameEn = BOSS_KINDS_EN[kind.id];
+}
+
+const BOSS_VOICES_EN = {
+  gray: [
+    'The grey mouse goes hunting.',
+    'Dash!',
+    'Rage!',
+    'The grey mouse zigzags twice as cleverly!',
+    'The grey mouse crawled away with its tail between its legs.',
+  ],
+  king: [
+    'Mouse king: "Out of my way, I am the king!"',
+    'Royal dash!',
+    "The king's wrath!",
+    'King: double dash!',
+    'The king lost his crown and gave up.',
+  ],
+  bully: [
+    'Bully mouse: "Hey, striped one!"',
+    'Hold on!',
+    'I am angry!',
+    'The bully dropped a box!',
+    'The bully got hit on the whiskers and ran away.',
+  ],
+  night: [
+    'Night mouse: "Darkness is my home."',
+    'Silent dash!',
+    'Total darkness!',
+    'The darkness grows thicker!',
+    'The night mouse melted into the dark.',
+  ],
+  bossking: [
+    'King of mice: "I will eat you all!"',
+    'Royal jump!',
+    'Wrath of kings!',
+    'The king of mice strikes twice as hard!',
+    'The king of mice has fallen. All mice are afraid!',
+  ],
+};
+for (const [id, lines] of Object.entries(BOSS_VOICES_EN)) {
+  const voice = BOSS_VOICES[id];
+  if (!voice) continue;
+  [voice.startEn, voice.windupEn, voice.rageEn, voice.stage2En, voice.defeatEn] = lines;
+}
+
+Object.assign(BOSS_DIFFICULTIES.easy, { nameEn: 'Easy' });
+Object.assign(BOSS_DIFFICULTIES.normal, { nameEn: 'Normal' });
+Object.assign(BOSS_DIFFICULTIES.evil, { nameEn: 'Evil' });
+
+const BOSS_MEDALS_EN = {
+  gray: 'Grey medal',
+  king: "King's crown",
+  bully: "Bully's medal",
+  night: 'Night star',
+};
+for (const [id, nameEn] of Object.entries(BOSS_MEDALS_EN)) {
+  if (BOSS_MEDALS[id]) BOSS_MEDALS[id].nameEn = nameEn;
+}
+
+const SEASONS_EN = { winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' };
+const THEMES_EN = {
+  theme_neon: 'Neon',
+  theme_night: 'Night field',
+  theme_picnic: 'Picnic',
+  theme_snow: 'Snowy meadow',
+  theme_space: 'Space',
+};
+const FRAMES_EN = {
+  frame_fir: 'Fir branches',
+  frame_leaves: 'Autumn leaves',
+  frame_flowers: 'Spring flowers',
+  frame_waves: 'Sea waves',
+};
+for (const [id, nameEn] of Object.entries(SEASONS_EN)) {
+  if (SEASONS[id]) SEASONS[id].nameEn = nameEn;
+}
+for (const [id, nameEn] of Object.entries(THEMES_EN)) {
+  if (FIELD_THEMES[id]) FIELD_THEMES[id].nameEn = nameEn;
+}
+for (const [id, nameEn] of Object.entries(FRAMES_EN)) {
+  if (FIELD_FRAMES[id]) FIELD_FRAMES[id].nameEn = nameEn;
+}
+
+const SHOP_ITEMS_EN = {
+  cat_bow: ['Cat with a bow', 'A cat with a little bow.'],
+  dog: ['Dachshund', 'Long dachshund with floppy ears.'],
+  panda: ['Panda', 'Panda with black ears and patches.'],
+  space: ['Space cat', 'Cat in a space color scheme.'],
+  fox: ['Fox', 'Red fox with a white tail tip.'],
+  rabbit: ['Rabbit', 'White rabbit with long ears.'],
+  ghost: ['Ghost cat', 'Translucent ghost cat.'],
+  robot: ['Robot', 'Metal robot cat with an antenna.'],
+  trail_gold: ['Golden trail', 'The tail leaves golden sparks.'],
+  hat_crown: ['Crown', 'The cat wears a crown.'],
+  theme_neon: ['Neon', 'Bright neon colors.'],
+  theme_night: ['Night field', 'Dark blue field with cool cells.'],
+  theme_picnic: ['Picnic', 'Green field like a summer lawn.'],
+  theme_snow: ['Snowy meadow', 'Winter field with cold highlights.'],
+  theme_space: ['Space', 'Purple field with distant stars.'],
+  trail_leaves: ['Autumn leaves', 'Autumn trail: warm sparks behind the tail.'],
+  hat_santa: ['Santa hat', 'Winter hat with a pom-pom.'],
+  hat_flower: ['Spring flower', 'A flower on the ear.'],
+  trail_sun: ['Sun trail', 'Summer trail: sunny sparks behind the tail.'],
+  hat_pirate: ['Pirate tricorn', 'Black tricorn with gold trim.'],
+  hat_bowler: ['Bowler hat', 'Strict black bowler hat.'],
+  hat_halo: ['Halo', 'A shining halo above the head.'],
+  hat_glasses: ['Glasses', 'Round glasses with dark frames.'],
+  hat_hood: ['Hood with ears', 'Warm hood with cat ears.'],
+  trail_stars: ['Stardust', 'Blue stars behind the tail.'],
+  trail_bubbles: ['Soap bubbles', 'Clear bubbles behind the tail.'],
+  trail_rainbow: ['Rainbow trail', 'Multicolored sparks behind the tail.'],
+  trail_hearts: ['Hearts', 'Pink hearts behind the tail.'],
+  trail_snow: ['Snowflakes', 'Light snowflakes behind the tail.'],
+  frame_fir: ['Fir branches', 'Green field frame with needles and red berries.'],
+  frame_leaves: ['Autumn leaves', 'Warm field frame with autumn leaves.'],
+  frame_flowers: ['Spring flowers', 'Spring field frame with flowers.'],
+  frame_waves: ['Sea waves', 'Blue field frame with sea waves.'],
+  start_shield: ['Start shield', 'Every new run starts with a shield.'],
+  golden_lure: [
+    'Golden lure',
+    'Golden fish appears more often, stays longer and shines with a lure ring.',
+  ],
+  double_points: ['Double score', 'Every fish and treat gives twice as many points.'],
+  perk_steady: ['Steady start', 'Speed does not grow in the first 10 seconds of a run.'],
+  perk_second_wind: ['Second wind', 'A shield appears after 20 fish eaten in a run.'],
+  perk_magic_gates: ['Magic gates', 'Maze gates are open from the start.'],
+  perk_tasty: ['Tasty bite', 'Treats appear more often and stay longer.'],
+  perk_ghost: [
+    'Ghost cat',
+    'Once per run become a ghost: pass through items and walls for 2.5 seconds. Button or G key.',
+  ],
+};
+for (const item of SHOP_ITEMS) {
+  const en = SHOP_ITEMS_EN[item.id];
+  if (en) Object.assign(item, { nameEn: en[0], descEn: en[1] });
+}
