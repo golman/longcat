@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { injectServiceWorkerVersion } from '../vite.config.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const publicDir = path.join(root, 'public');
@@ -40,7 +41,9 @@ test('pwa: service worker кэширует оболочку и обрабаты�
   assert.match(sw, /addEventListener\('install'/);
   assert.match(sw, /addEventListener\('activate'/);
   assert.match(sw, /addEventListener\('fetch'/);
-  assert.match(sw, /caches\.match\('\.\/index\.html'\)/);
+  assert.match(sw, /request\.mode === 'navigate'/);
+  assert.match(sw, /const SHELL = '\.\/index\.html'/);
+  assert.match(sw, /caches\.match\(SHELL\)/);
   const assetsMatch = sw.match(/const ASSETS = \[([\s\S]*?)\];/);
   assert.ok(assetsMatch, 'нет списка ASSETS');
   const assets = [...assetsMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
@@ -60,9 +63,18 @@ test('pwa: страница подключает манифест и apple-touch
   assert.match(html, /apple-touch-icon\.png/);
 });
 
+test('pwa: сборка подставляет версию кэша в sw.js', () => {
+  const sw = read('public/sw.js');
+  const stamped = injectServiceWorkerVersion(sw, 'abc123');
+  assert.match(stamped, /const CACHE = 'longcat-abc123';/);
+  assert.doesNotMatch(stamped, /const CACHE = 'longcat-v\d+';/);
+  assert.match(stamped, /addEventListener\('fetch'/);
+});
+
 test('pwa: регистрация service worker и кнопка установки в main.js', () => {
   const main = read('src/main.js');
   assert.match(main, /navigator\.serviceWorker\s*\.register\('\.\/sw\.js'\)/);
   assert.match(main, /beforeinstallprompt/);
   assert.match(main, /SKIP_WAITING/);
+  assert.match(main, /swRegistration\.update\(\)/);
 });

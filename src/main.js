@@ -1043,6 +1043,15 @@ window.addEventListener('pagehide', persistRun);
 
 // Регистрация service worker для офлайн-режима (PWA) и обновления приложения.
 let swRegistration = null;
+let reloading = false;
+const UPDATE_CHECK_MS = 60_000;
+let lastUpdateCheck = 0;
+
+function reloadOnce() {
+  if (reloading) return;
+  reloading = true;
+  window.location.reload();
+}
 
 function showUpdatePrompt() {
   if (document.getElementById('updateBanner')) return;
@@ -1055,15 +1064,26 @@ function showUpdatePrompt() {
   const button = banner.querySelector('[data-action="update-app"]');
   if (button) {
     button.addEventListener('click', () => {
-      if (swRegistration && swRegistration.waiting) {
-        swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      button.disabled = true;
+      const waiting = swRegistration && swRegistration.waiting;
+      if (!waiting) {
+        reloadOnce();
+        return;
       }
-      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
-        once: true,
-      });
-      setTimeout(() => window.location.reload(), 500);
+      navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
+      waiting.postMessage({ type: 'SKIP_WAITING' });
+      // Если событие controllerchange не пришло, всё равно перезагружаемся.
+      setTimeout(reloadOnce, 3000);
     });
   }
+}
+
+function checkForUpdate() {
+  if (!swRegistration) return;
+  const now = Date.now();
+  if (now - lastUpdateCheck < UPDATE_CHECK_MS) return;
+  lastUpdateCheck = now;
+  swRegistration.update().catch(() => {});
 }
 
 if ('serviceWorker' in navigator) {
@@ -1072,6 +1092,7 @@ if ('serviceWorker' in navigator) {
       .register('./sw.js')
       .then((registration) => {
         swRegistration = registration;
+        lastUpdateCheck = Date.now();
         if (registration.waiting) showUpdatePrompt();
         registration.addEventListener('updatefound', () => {
           const newWorker = registration.installing;
@@ -1082,6 +1103,10 @@ if ('serviceWorker' in navigator) {
             }
           });
         });
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) checkForUpdate();
+        });
+        window.addEventListener('online', checkForUpdate);
       })
       .catch(() => {});
   });

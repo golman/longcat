@@ -101,10 +101,10 @@ src/style.css           стили
 tests/                  тесты правил игры (node --test)
 public/favicon.svg      иконка
 public/manifest.json    манифест PWA (установка на экран)
-public/sw.js            service worker для офлайн-режима
+public/sw.js            service worker для офлайн-режима (версия кэша подставляется при сборке)
 public/icon-*.png       иконки приложения (192, 512, maskable)
 public/apple-touch-icon.png  иконка для iOS
 docs/screenshots/       скриншоты для README
 .github/workflows/      сборка и деплой на GitHub Pages
-vite.config.js          конфигурация Vite
+vite.config.js          конфигурация Vite и подстановка версии кэша в sw.js
 ```

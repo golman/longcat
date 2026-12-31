@@ -1,4 +1,6 @@
-const CACHE = 'longcat-v3';
+// Версию кэша подставляет сборка: см. плагин в vite.config.js.
+const CACHE = 'longcat-v4';
+const SHELL = './index.html';
 const ASSETS = [
   './',
   './index.html',
@@ -17,9 +19,7 @@ self.addEventListener('install', (event) => {
       .then((cache) => cache.addAll(ASSETS))
       .then(() => {
         // Первая установка активируется сразу, обновление ждёт команды.
-        return self.clients.matchAll().then((clients) => {
-          if (clients.length === 0) self.skipWaiting();
-        });
+        if (!self.registration.active) return self.skipWaiting();
       }),
   );
 });
@@ -37,21 +37,57 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function storeResponse(request, response, alsoAsShell) {
+  if (!response.ok) return;
+  const requestCopy = response.clone();
+  const shellCopy = alsoAsShell ? response.clone() : null;
+  caches
+    .open(CACHE)
+    .then((cache) => {
+      const writes = [cache.put(request, requestCopy)];
+      if (shellCopy) writes.push(cache.put(SHELL, shellCopy));
+      return Promise.all(writes);
+    })
+    .catch(() => {});
+}
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  if (new URL(request.url).origin !== self.location.origin) return;
+
+  // Оболочка всегда берётся из сети: новая сборка сразу видна после активации.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches
-            .open(CACHE)
-            .then((cache) => cache.put(event.request, copy))
-            .catch(() => {});
+          storeResponse(request, response, true);
           return response;
         })
-        .catch(() => caches.match('./index.html'));
+        .catch(() =>
+          caches
+            .match(request)
+            .then((cached) => cached || caches.match(SHELL))
+            .then((cached) => cached || Response.error()),
+        ),
+    );
+    return;
+  }
+
+  // Статика: отдаём из кэша сразу и обновляем в фоне.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const network = fetch(request)
+        .then((response) => {
+          storeResponse(request, response);
+          return response;
+        })
+        .catch(() => null);
+      if (cached) {
+        event.waitUntil(network);
+        return cached;
+      }
+      return network.then((response) => response || Response.error());
     }),
   );
 });
