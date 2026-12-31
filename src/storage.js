@@ -24,6 +24,7 @@ const BOW_KEY = 'longcat-snake-bow';
 const MUSIC_KEY = 'longcat-snake-music';
 const MASTER_VOL_KEY = 'longcat-snake-master-volume';
 const MUSIC_VOL_KEY = 'longcat-snake-music-volume';
+const MUSIC_TRACK_KEY = 'longcat-snake-music-track';
 const SFX_VOL_KEY = 'longcat-snake-sfx-volume';
 const VIB_KEY = 'longcat-snake-vibration';
 const CONTRAST_KEY = 'longcat-snake-contrast';
@@ -487,6 +488,23 @@ export function saveSfxVolume(value) {
   saveVolume(SFX_VOL_KEY, value);
 }
 
+export function loadActiveMusic() {
+  try {
+    return localStorage.getItem(MUSIC_TRACK_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveActiveMusic(id) {
+  try {
+    if (id) localStorage.setItem(MUSIC_TRACK_KEY, id);
+    else localStorage.removeItem(MUSIC_TRACK_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function loadVibration() {
   try {
     return localStorage.getItem(VIB_KEY) !== 'off';
@@ -704,6 +722,7 @@ const STORAGE_KEYS = [
   MODE_KEY,
   MUSIC_KEY,
   MUSIC_VOL_KEY,
+  MUSIC_TRACK_KEY,
   OWNED_KEY,
   RECORDS_KEY,
   REDUCE_KEY,

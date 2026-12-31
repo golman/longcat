@@ -41,6 +41,7 @@ import {
   clearSavedRun,
   loadAch,
   loadActiveCosmetic,
+  loadActiveMusic,
   loadActiveFrame,
   loadBests,
   loadBow,
@@ -72,6 +73,7 @@ import {
   loadVibration,
   saveActiveCosmetic,
   saveActiveFrame,
+  saveActiveMusic,
   saveBossDaily,
   saveBossDifficulty,
   saveBow,
@@ -103,6 +105,7 @@ import {
   setMusicOn,
   setRunningCheck,
   setSoundOn,
+  setMusicTrack,
   setVibrationOn,
   setMasterVolume,
   setMusicVolume,
@@ -328,6 +331,8 @@ async function handleClick(event) {
       } else if (item.frame) {
         game.activeFrame = id;
         saveActiveFrame(id);
+      } else if (item.music) {
+        setActiveMusic(id);
       } else {
         game.activeCosmetic = id;
         saveActiveCosmetic(id);
@@ -363,6 +368,8 @@ async function handleClick(event) {
       if (item && item.frame) {
         game.activeFrame = game.activeFrame === id ? null : id;
         saveActiveFrame(game.activeFrame);
+      } else if (item && item.music) {
+        setActiveMusic(game.activeMusic === id ? null : id);
       } else {
         game.activeCosmetic = game.activeCosmetic === id ? null : id;
         saveActiveCosmetic(game.activeCosmetic);
@@ -371,6 +378,17 @@ async function handleClick(event) {
       openPopup('shop');
     }
     equipButton.blur();
+    return;
+  }
+
+  const selectMusicButton = event.target.closest('[data-select-music]');
+  if (selectMusicButton) {
+    if (selectMusicButton.dataset.selectMusic === 'default') {
+      setActiveMusic(null);
+      updateUI();
+      openPopup('shop');
+    }
+    selectMusicButton.blur();
     return;
   }
 
@@ -555,6 +573,12 @@ function setCharacter(next) {
   saveBow(game.bow);
   syncModePicker(popupContent, game);
   tone(700, 0, 0.08, { volume: 0.035 });
+}
+
+function setActiveMusic(id) {
+  game.activeMusic = id || null;
+  saveActiveMusic(game.activeMusic);
+  setMusicTrack(game.activeMusic);
 }
 
 function setControlMode(next) {
@@ -1166,6 +1190,9 @@ game.activeCosmetic = loadActiveCosmetic();
 if (game.activeCosmetic && !game.owned.includes(game.activeCosmetic)) game.activeCosmetic = null;
 game.activeFrame = loadActiveFrame();
 if (game.activeFrame && !game.owned.includes(game.activeFrame)) game.activeFrame = null;
+game.activeMusic = loadActiveMusic();
+if (game.activeMusic && !game.owned.includes(game.activeMusic)) game.activeMusic = null;
+setMusicTrack(game.activeMusic);
 if (game.character !== 'cat' && !game.owned.includes(game.character)) {
   game.character = 'cat';
   game.bow = false;

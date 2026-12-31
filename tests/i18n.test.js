@@ -217,7 +217,7 @@ test('i18n: меню, настройки, магазин и справка пе�
   for (const type of ['ready', 'paused', 'won', 'time', 'over']) {
     assertNoCyrillic(overlayTemplate(g, type), `overlay ${type}`);
   }
-  for (const tab of ['characters', 'cosmetics', 'frames', 'perks']) {
+  for (const tab of ['characters', 'cosmetics', 'frames', 'music', 'perks']) {
     assertNoCyrillic(popupTemplate({ ...g, shopTab: tab }, 'shop'), `shop ${tab}`);
   }
 

@@ -33,6 +33,7 @@ export const game = {
   owned: [],
   activeCosmetic: null,
   activeFrame: null,
+  activeMusic: null,
   shopTab: 'characters',
   records: { longest: 4, mostEaten: 0, totalEaten: 0, totalRuns: 0 },
   history: [],

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { FIELD_FRAMES, SHOP_ITEMS } from '../src/config.js';
+import { MUSIC_TRACK_IDS, getMusicTrack, setMusicTrack } from '../src/audio.js';
 
 test('в магазине уникальные предметы с ценными ценами', () => {
   const ids = SHOP_ITEMS.map((item) => item.id);
@@ -40,7 +41,9 @@ test('в магазине есть новые персонажи, шляпы и 
   for (const id of ['fox', 'rabbit', 'ghost', 'robot']) {
     assert.ok(chars.includes(id), `нет персонажа ${id}`);
   }
-  const cosmetics = SHOP_ITEMS.filter((item) => !item.character && !item.perk);
+  const cosmetics = SHOP_ITEMS.filter(
+    (item) => !item.character && !item.perk && !item.frame && !item.music,
+  );
   for (const id of [
     'hat_pirate',
     'hat_bowler',
@@ -57,4 +60,27 @@ test('в магазине есть новые персонажи, шляпы и 
     assert.ok(item, `нет косметики ${id}`);
     assert.ok(item.preview, `у ${id} нет preview`);
   }
+});
+
+test('в магазине есть музыка: восьмибитные и новогодние мелодии', () => {
+  const tracks = SHOP_ITEMS.filter((item) => item.music);
+  assert.ok(tracks.length >= 3, 'нужно несколько мелодий');
+  assert.ok(
+    tracks.some((item) => item.id.includes('chip')),
+    'нужна восьмибитная мелодия',
+  );
+  assert.ok(
+    tracks.some((item) => item.id.includes('new_year')),
+    'нужна новогодняя мелодия',
+  );
+  for (const item of tracks) {
+    assert.ok(MUSIC_TRACK_IDS.includes(item.id), `у ${item.id} нет мелодии`);
+  }
+});
+
+test('звук: выбор мелодии переключает трек и сбрасывает неизвестный на классику', () => {
+  setMusicTrack('music_chip_chase');
+  assert.equal(getMusicTrack(), 'music_chip_chase');
+  setMusicTrack('нет-такой');
+  assert.equal(getMusicTrack(), 'default');
 });

@@ -37,6 +37,7 @@ test('overlay: магазин содержит табы категорий', () 
   assert.match(html, /data-shop-tab="characters"/);
   assert.match(html, /data-shop-tab="cosmetics"/);
   assert.match(html, /data-shop-tab="frames"/);
+  assert.match(html, /data-shop-tab="music"/);
   assert.match(html, /data-shop-tab="perks"/);
 });
 
@@ -60,6 +61,34 @@ test('overlay: во вкладке «Рамки» есть покупка и в�
   const active = popupTemplate({ ...g, owned: ['frame_fir'], activeFrame: 'frame_fir' }, 'shop');
   assert.match(active, /data-equip="frame_fir"/);
   assert.match(active, /Активно ✓/);
+  assert.match(active, /shop-item is-active/);
+});
+
+test('overlay: во вкладке «Музыка» есть классика и покупка мелодий', () => {
+  const g = {
+    coins: 5000,
+    owned: [],
+    activeCosmetic: null,
+    activeFrame: null,
+    activeMusic: null,
+    character: 'cat',
+    bow: false,
+    shopTab: 'music',
+  };
+  const html = popupTemplate(g, 'shop');
+  assert.match(html, /data-buy="music_chip_chase"/);
+  assert.match(html, /data-buy="music_new_year_bells"/);
+  assert.match(html, /Классическая/);
+  assert.match(html, /8-бит: Погоня/);
+  assert.match(html, /Новогодняя: Ёлочка/);
+  assert.doesNotMatch(html, /data-buy="hat_crown"/);
+
+  const active = popupTemplate(
+    { ...g, owned: ['music_chip_chase'], activeMusic: 'music_chip_chase' },
+    'shop',
+  );
+  assert.match(active, /data-equip="music_chip_chase"/);
+  assert.match(active, /data-select-music="default"/);
   assert.match(active, /shop-item is-active/);
 });
 

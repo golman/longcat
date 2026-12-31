@@ -177,10 +177,16 @@ function settingsHTML(g) {
     <p class="overlay-hint">${escapeHtml(t('escClose'))}</p>`;
 }
 
+function isItemActive(g, item) {
+  if (item.frame) return g.activeFrame === item.id;
+  if (item.music) return g.activeMusic === item.id;
+  return g.activeCosmetic === item.id;
+}
+
 function shopHTML(g) {
   const renderItem = (item) => {
     const owned = g.owned.includes(item.id);
-    const active = item.frame ? g.activeFrame === item.id : g.activeCosmetic === item.id;
+    const active = isItemActive(g, item);
     const selectedCharacter = item.character && g.character === item.id;
     let action;
     if (!owned) {
@@ -197,7 +203,7 @@ function shopHTML(g) {
       action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">${escapeHtml(t('equip'))}</button>`;
     }
     const preview =
-      item.character || item.perk
+      item.character || item.perk || item.music
         ? ''
         : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
     return `
@@ -217,6 +223,14 @@ function shopHTML(g) {
       </div>
       ${g.character === 'cat' ? `<span class="shop-owned">${escapeHtml(t('selected'))}</span>` : `<button class="btn btn--primary" type="button" data-select-character="cat">${escapeHtml(t('choose'))}</button>`}
     </div>`;
+  const defaultMusic = `
+    <div class="shop-item${g.activeMusic ? '' : ' is-active'}">
+      <div class="shop-item__info">
+        <div class="shop-item__head"><strong>${escapeHtml(t('defaultMusicName'))}</strong></div>
+        <span>${escapeHtml(t('defaultMusicDesc'))}</span>
+      </div>
+      ${g.activeMusic ? `<button class="btn btn--primary" type="button" data-select-music="default">${escapeHtml(t('choose'))}</button>` : `<span class="shop-owned">${escapeHtml(t('selected'))}</span>`}
+    </div>`;
   const tabs = [
     {
       id: 'characters',
@@ -230,7 +244,7 @@ function shopHTML(g) {
     {
       id: 'cosmetics',
       title: t('tabCosmetics'),
-      html: SHOP_ITEMS.filter((i) => !i.character && !i.perk && !i.frame)
+      html: SHOP_ITEMS.filter((i) => !i.character && !i.perk && !i.frame && !i.music)
         .map(renderItem)
         .join(''),
     },
@@ -240,6 +254,15 @@ function shopHTML(g) {
       html: SHOP_ITEMS.filter((i) => i.frame)
         .map(renderItem)
         .join(''),
+    },
+    {
+      id: 'music',
+      title: t('tabMusic'),
+      html:
+        defaultMusic +
+        SHOP_ITEMS.filter((i) => i.music)
+          .map(renderItem)
+          .join(''),
     },
     {
       id: 'perks',

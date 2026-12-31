@@ -4,18 +4,92 @@
 
 import { BOSS_VOICES } from './config.js';
 
-const MUSIC_STEP = 0.24;
-// Расширенный цикл мелодии и баса (было 32/16 шагов).
-const MUSIC_MELODY = [
-  523.25, 0, 659.25, 0, 783.99, 0, 659.25, 587.33, 523.25, 0, 440, 0, 523.25, 0, 0, 0, 440, 0,
-  523.25, 0, 659.25, 0, 587.33, 523.25, 392, 0, 440, 0, 523.25, 0, 0, 0, 659.25, 0, 783.99, 0, 880,
-  0, 783.99, 698.46, 659.25, 0, 523.25, 0, 659.25, 0, 0, 0, 523.25, 0, 659.25, 0, 783.99, 0, 698.46,
-  659.25, 493.88, 0, 523.25, 0, 659.25, 0, 0, 0,
-];
-const MUSIC_BASS = [
-  130.81, 0, 98, 0, 110, 0, 82.41, 0, 87.31, 0, 98, 0, 130.81, 0, 98, 0, 110, 0, 82.41, 0, 98, 0,
-  130.81, 0, 87.31, 0, 110, 0, 98, 0, 82.41, 0,
-];
+// Мелодии для музыкальных товаров магазина. stepMs — шаг сетки,
+// melody и bass — частоты в герцах через шаг (0 — пауза).
+const MUSIC_TRACKS = {
+  default: {
+    stepMs: 0.24,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melodyVol: 0.05,
+    bassVol: 0.07,
+    melody: [
+      523.25, 0, 659.25, 0, 783.99, 0, 659.25, 587.33, 523.25, 0, 440, 0, 523.25, 0, 0, 0, 440, 0,
+      523.25, 0, 659.25, 0, 587.33, 523.25, 392, 0, 440, 0, 523.25, 0, 0, 0, 659.25, 0, 783.99, 0,
+      880, 0, 783.99, 698.46, 659.25, 0, 523.25, 0, 659.25, 0, 0, 0, 523.25, 0, 659.25, 0, 783.99,
+      0, 698.46, 659.25, 493.88, 0, 523.25, 0, 659.25, 0, 0, 0,
+    ],
+    bass: [
+      130.81, 0, 98, 0, 110, 0, 82.41, 0, 87.31, 0, 98, 0, 130.81, 0, 98, 0, 110, 0, 82.41, 0, 98,
+      0, 130.81, 0, 87.31, 0, 110, 0, 98, 0, 82.41, 0,
+    ],
+  },
+  music_chip_chase: {
+    stepMs: 0.14,
+    melodyWave: 'square',
+    bassWave: 'triangle',
+    melodyVol: 0.032,
+    bassVol: 0.06,
+    melody: [
+      440, 0, 523.25, 0, 659.25, 0, 523.25, 440, 392, 0, 493.88, 0, 587.33, 0, 493.88, 392, 349.23,
+      0, 440, 0, 523.25, 0, 440, 349.23, 329.63, 0, 392, 0, 493.88, 0, 392, 329.63,
+    ],
+    bass: [
+      110, 110, 110, 110, 98, 98, 98, 98, 87.31, 87.31, 87.31, 87.31, 82.41, 82.41, 82.41, 82.41,
+    ],
+  },
+  music_chip_flight: {
+    stepMs: 0.19,
+    melodyWave: 'square',
+    bassWave: 'triangle',
+    melodyVol: 0.03,
+    bassVol: 0.055,
+    melody: [
+      659.25, 0, 493.88, 0, 392, 0, 493.88, 659.25, 587.33, 0, 440, 0, 369.99, 0, 440, 587.33,
+      523.25, 0, 392, 0, 329.63, 0, 392, 523.25, 493.88, 0, 369.99, 0, 293.66, 0, 369.99, 493.88,
+    ],
+    bass: [
+      82.41, 82.41, 98, 98, 73.42, 73.42, 92.5, 92.5, 65.41, 65.41, 82.41, 82.41, 123.47, 123.47,
+      73.42, 73.42,
+    ],
+  },
+  music_new_year_tree: {
+    stepMs: 0.27,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melodyVol: 0.055,
+    bassVol: 0.065,
+    melody: [
+      329.63, 329.63, 392, 329.63, 329.63, 392, 440, 392, 349.23, 329.63, 329.63, 349.23, 293.66,
+      329.63, 329.63, 329.63, 392, 329.63, 329.63, 392, 440, 392, 349.23, 329.63, 329.63, 349.23,
+      293.66, 329.63,
+    ],
+    bass: [
+      130.81, 130.81, 98, 98, 146.83, 146.83, 98, 98, 174.61, 174.61, 146.83, 146.83, 196, 196,
+    ],
+  },
+  music_new_year_bells: {
+    stepMs: 0.2,
+    melodyWave: 'square',
+    bassWave: 'sine',
+    melodyVol: 0.03,
+    bassVol: 0.055,
+    melody: [
+      329.63, 329.63, 329.63, 0, 329.63, 329.63, 329.63, 0, 329.63, 392, 261.63, 293.66, 329.63, 0,
+      0, 0, 349.23, 349.23, 349.23, 349.23, 349.23, 329.63, 329.63, 329.63, 329.63, 293.66, 293.66,
+      329.63, 293.66, 392, 0, 0, 329.63, 329.63, 329.63, 0, 329.63, 329.63, 329.63, 0, 329.63, 392,
+      261.63, 293.66, 329.63, 0, 0, 0, 349.23, 349.23, 349.23, 349.23, 349.23, 329.63, 329.63,
+      329.63, 392, 392, 349.23, 293.66, 261.63, 0, 0,
+    ],
+    bass: [
+      130.81, 130.81, 130.81, 98, 98, 98, 98, 98, 146.83, 146.83, 98, 98, 130.81, 130.81, 98, 98,
+    ],
+  },
+};
+
+export const MUSIC_TRACK_IDS = Object.keys(MUSIC_TRACKS);
+
+let musicTrackId = 'default';
 
 let audioCtx = null;
 let masterGain = null;
@@ -102,6 +176,15 @@ export function setSfxVolume(value) {
   applyVolumes();
 }
 
+export function getMusicTrack() {
+  return musicTrackId;
+}
+
+export function setMusicTrack(id) {
+  musicTrackId = MUSIC_TRACKS[id] ? id : 'default';
+  musicStep = 0;
+}
+
 function clamp01(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return 0;
@@ -142,26 +225,26 @@ export function startMusic() {
   if (!musicOn || !soundOn || musicTimer) return;
   const context = getAudioCtx();
   if (!context) return;
-  if (!musicGain) {
-    // getAudioCtx creates gains; ensure they exist.
-    getAudioCtx();
-  }
   musicNextTime = Math.max(musicNextTime, context.currentTime + 0.06);
   musicTimer = setInterval(() => {
     if (!runningCheck() || !musicOn || !soundOn) {
       stopMusic();
       return;
     }
+    const track = MUSIC_TRACKS[musicTrackId];
+    const stepMs = track.stepMs;
     const now = context.currentTime;
     while (musicNextTime < now + 0.3) {
-      const i = musicStep % MUSIC_MELODY.length;
-      const melody = MUSIC_MELODY[i];
-      if (melody) musicNote(melody, musicNextTime, MUSIC_STEP * 0.9, 'triangle', 0.05);
-      if (i % 2 === 0) {
-        const bass = MUSIC_BASS[Math.floor(i / 2) % MUSIC_BASS.length];
-        if (bass) musicNote(bass, musicNextTime, MUSIC_STEP * 1.8, 'sine', 0.07);
+      const i = musicStep % track.melody.length;
+      const melody = track.melody[i];
+      if (melody) {
+        musicNote(melody, musicNextTime, stepMs * 0.9, track.melodyWave, track.melodyVol);
       }
-      musicNextTime += MUSIC_STEP;
+      if (i % 2 === 0) {
+        const bass = track.bass[Math.floor(i / 2) % track.bass.length];
+        if (bass) musicNote(bass, musicNextTime, stepMs * 1.8, track.bassWave, track.bassVol);
+      }
+      musicNextTime += stepMs;
       musicStep += 1;
     }
   }, 60);
