@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { injectServiceWorkerVersion } from '../vite.config.js';
+import { injectServiceWorkerBuild } from '../vite.config.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const publicDir = path.join(root, 'public');
@@ -63,11 +63,20 @@ test('pwa: страница подключает манифест и apple-touch
   assert.match(html, /apple-touch-icon\.png/);
 });
 
-test('pwa: сборка подставляет версию кэша в sw.js', () => {
+test('pwa: сборка подставляет версию кэша и файлы в sw.js', () => {
   const sw = read('public/sw.js');
-  const stamped = injectServiceWorkerVersion(sw, 'abc123');
+  const stamped = injectServiceWorkerBuild(sw, {
+    version: 'abc123',
+    assets: ['./', './index.html', './assets/index-123.js'],
+  });
   assert.match(stamped, /const CACHE = 'longcat-abc123';/);
   assert.doesNotMatch(stamped, /const CACHE = 'longcat-v\d+';/);
+  assert.match(
+    stamped,
+    /const ASSETS = \[\n {2}"\.\/",\n {2}"\.\/index\.html",\n {2}"\.\/assets\/index-123\.js",\n\];/,
+  );
+  assert.doesNotMatch(stamped, /\.\/favicon\.svg/);
+  assert.throws(() => injectServiceWorkerBuild('const X = 1;', { version: 'a', assets: [] }));
   assert.match(stamped, /addEventListener\('fetch'/);
 });
 

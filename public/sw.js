@@ -1,4 +1,4 @@
-// Версию кэша подставляет сборка: см. плагин в vite.config.js.
+// Версию кэша и список файлов подставляет сборка: см. плагин в vite.config.js.
 const CACHE = 'longcat-v4';
 const SHELL = './index.html';
 const ASSETS = [
