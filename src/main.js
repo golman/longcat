@@ -438,19 +438,24 @@ async function handleClick(event) {
     const id = equipButton.dataset.equip;
     if (game.owned.includes(id)) {
       const item = SHOP_ITEMS.find((i) => i.id === id);
-      if (item && item.frame) {
+      if (!item) return;
+      let equipped;
+      if (item.frame) {
         game.activeFrame = game.activeFrame === id ? null : id;
         saveActiveFrame(game.activeFrame);
-      } else if (item && item.music) {
+        equipped = game.activeFrame === id;
+      } else if (item.music) {
         setActiveMusic(game.activeMusic === id ? null : id);
+        equipped = game.activeMusic === id;
       } else {
         game.activeCosmetic = game.activeCosmetic === id ? null : id;
         saveActiveCosmetic(game.activeCosmetic);
+        equipped = game.activeCosmetic === id;
       }
       updateUI();
       openPopup('shop');
       restoreShopFocus(event, focusTarget);
-      announceShopStatus(t('chosen'));
+      announceShopStatus(t(equipped ? 'equipped' : 'unequipped'));
     }
     return;
   }

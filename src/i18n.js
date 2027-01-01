@@ -205,6 +205,8 @@ const dict = {
     bought: 'Куплено',
     chosen: 'Выбрано',
     active: 'Активно ✓',
+    equipped: 'Надето',
+    unequipped: 'Снято',
     equip: 'Надеть',
     close: 'Закрыть',
 
@@ -465,6 +467,8 @@ const dict = {
     bought: 'Purchased',
     chosen: 'Selected',
     active: 'Active ✓',
+    equipped: 'Equipped',
+    unequipped: 'Unequipped',
     equip: 'Equip',
     close: 'Close',
 

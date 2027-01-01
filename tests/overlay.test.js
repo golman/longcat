@@ -206,14 +206,14 @@ test('overlay: недоступная покупка имеет aria-disabled и
     html,
     /data-buy="trail_gold" aria-disabled="true" aria-describedby="shopHint-trail_gold"/,
   );
-  assert.match(html, /<span class="shop-hint" id="shopHint-trail_gold">Не хватает \d+ монет<\/span>/);
+  assert.match(
+    html,
+    /<span class="shop-hint" id="shopHint-trail_gold">Не хватает \d+ монет<\/span>/,
+  );
 
   const affordable = popupTemplate({ ...g, coins: 10000 }, 'shop');
   assert.match(affordable, /data-buy="trail_gold"/);
-  assert.doesNotMatch(
-    affordable,
-    /data-buy="trail_gold" aria-disabled="true"/,
-  );
+  assert.doesNotMatch(affordable, /data-buy="trail_gold" aria-disabled="true"/);
 });
 
 test('overlay: магазин содержит скрытую область aria-live для объявлений', () => {
@@ -237,9 +237,10 @@ test('main.js: объявления aria-live вызываются после д
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /announceShopStatus\(t\('bought'\)\)/);
   assert.ok(
-    (main.match(/announceShopStatus\(t\('chosen'\)\)/g) || []).length >= 3,
-    'выбор персонажа, экипировка и мелодия должны объявлять «Выбрано»',
+    (main.match(/announceShopStatus\(t\('chosen'\)\)/g) || []).length >= 2,
+    'выбор персонажа и мелодии по умолчанию должны объявлять «Выбрано»',
   );
+  assert.match(main, /announceShopStatus\(t\(equipped \? 'equipped' : 'unequipped'\)\)/);
   assert.match(
     main,
     /announceShopStatus\(t\('buyNotEnough', \{ coins: item\.cost - game\.coins \}\)\)/,
