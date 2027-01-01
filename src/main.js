@@ -185,10 +185,42 @@ function stopMusicPreview() {
   stopPreviewMusic();
 }
 
+const SHOP_ACTION_SELECTOR =
+  '[data-buy], [data-select-character], [data-equip], [data-select-music]';
+
+// Запоминает товар и вид кнопки, чтобы вернуть фокус после перерисовки.
+function shopFocusTarget(button) {
+  const item = button.closest('[data-shop-item]');
+  if (!item) return null;
+  return {
+    item: item.dataset.shopItem,
+    selector: button.matches('[data-preview-music]')
+      ? '[data-preview-music]'
+      : SHOP_ACTION_SELECTOR,
+  };
+}
+
+// Возвращает фокус только при активации с клавиатуры (detail === 0).
+function restoreShopFocus(event, target) {
+  if (event.detail !== 0 || !target) return;
+  const item = [...popupContent.querySelectorAll('[data-shop-item]')].find(
+    (el) => el.dataset.shopItem === target.item,
+  );
+  const button =
+    item?.querySelector(`${target.selector}:not([disabled])`) ||
+    item?.querySelector('button:not([disabled])');
+  if (button) button.focus();
+  else focusShopTab(game.shopTab);
+}
+
+function focusShopTab(tab) {
+  popupContent.querySelector(`[data-shop-tab="${tab}"]`)?.focus();
+}
+
 function openPopup(type) {
   if (type !== 'shop') stopMusicPreview();
   if (game.state === 'running') pauseGame();
-  lastPopupFocus = document.activeElement;
+  if (!popup.open) lastPopupFocus = document.activeElement;
   popupContent.innerHTML = popupTemplate(game, type);
   if (!popup.open) popup.showModal();
 }
@@ -332,18 +364,16 @@ async function handleClick(event) {
   }
   const previewButton = event.target.closest('[data-preview-music]');
   if (previewButton) {
-    const id = previewButton.dataset.previewMusic;
-    game.musicPreview = previewMusic(id);
+    const focusTarget = shopFocusTarget(previewButton);
+    game.musicPreview = previewMusic(previewButton.dataset.previewMusic);
     openPopup('shop');
-    if (event.detail === 0) {
-      const next = popupContent.querySelector(`[data-preview-music="${id}"]`);
-      if (next) next.focus();
-    }
+    restoreShopFocus(event, focusTarget);
     return;
   }
 
   const buyButton = event.target.closest('[data-buy]');
   if (buyButton) {
+    const focusTarget = shopFocusTarget(buyButton);
     const id = buyButton.dataset.buy;
     const item = SHOP_ITEMS.find((i) => i.id === id);
     if (item && !game.owned.includes(id) && game.coins >= item.cost) {
@@ -369,13 +399,14 @@ async function handleClick(event) {
       checkShopAchievements();
       updateUI();
       openPopup('shop');
+      restoreShopFocus(event, focusTarget);
     }
-    buyButton.blur();
     return;
   }
 
   const selectCharacterButton = event.target.closest('[data-select-character]');
   if (selectCharacterButton) {
+    const focusTarget = shopFocusTarget(selectCharacterButton);
     const id = selectCharacterButton.dataset.selectCharacter;
     if ((id === 'cat' || game.owned.includes(id)) && CHARACTERS[id]) {
       game.character = id;
@@ -383,13 +414,14 @@ async function handleClick(event) {
       saveCharacter(id);
       saveBow(game.bow);
       openPopup('shop');
+      restoreShopFocus(event, focusTarget);
     }
-    selectCharacterButton.blur();
     return;
   }
 
   const equipButton = event.target.closest('[data-equip]');
   if (equipButton) {
+    const focusTarget = shopFocusTarget(equipButton);
     const id = equipButton.dataset.equip;
     if (game.owned.includes(id)) {
       const item = SHOP_ITEMS.find((i) => i.id === id);
@@ -404,19 +436,20 @@ async function handleClick(event) {
       }
       updateUI();
       openPopup('shop');
+      restoreShopFocus(event, focusTarget);
     }
-    equipButton.blur();
     return;
   }
 
   const selectMusicButton = event.target.closest('[data-select-music]');
   if (selectMusicButton) {
+    const focusTarget = shopFocusTarget(selectMusicButton);
     if (selectMusicButton.dataset.selectMusic === 'default') {
       setActiveMusic(null);
       updateUI();
       openPopup('shop');
+      restoreShopFocus(event, focusTarget);
     }
-    selectMusicButton.blur();
     return;
   }
 
@@ -424,10 +457,7 @@ async function handleClick(event) {
   if (shopTabButton) {
     const tab = shopTabButton.dataset.shopTab;
     setShopTab(tab);
-    if (event.detail === 0) {
-      const next = popupContent.querySelector(`[data-shop-tab="${tab}"]`);
-      if (next) next.focus();
-    }
+    if (event.detail === 0) focusShopTab(tab);
     return;
   }
 
@@ -538,10 +568,7 @@ popupContent.addEventListener('keydown', (event) => {
       ? (index + 1) % tabs.length
       : (index - 1 + tabs.length) % tabs.length;
   setShopTab(tabs[nextIndex].dataset.shopTab);
-  requestAnimationFrame(() => {
-    const nextTab = popupContent.querySelector(`[data-shop-tab="${game.shopTab}"]`);
-    if (nextTab) nextTab.focus();
-  });
+  focusShopTab(game.shopTab);
   event.preventDefault();
 });
 

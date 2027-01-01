@@ -214,7 +214,7 @@ function shopHTML(g) {
       ? `<div class="shop-item__actions">${listenButton(item.id)}${action}</div>`
       : action;
     return `
-      <div class="shop-item${active ? ' is-active' : ''}">
+      <div class="shop-item${active ? ' is-active' : ''}" data-shop-item="${item.id}">
         <div class="shop-item__info">
           <div class="shop-item__head"><strong>${escapeHtml(loc(item, 'name'))}</strong>${preview}</div>
           <span>${escapeHtml(loc(item, 'desc'))}</span>
@@ -223,7 +223,7 @@ function shopHTML(g) {
       </div>`;
   };
   const defaultCharacter = `
-    <div class="shop-item${g.character === 'cat' ? ' is-active' : ''}">
+    <div class="shop-item${g.character === 'cat' ? ' is-active' : ''}" data-shop-item="cat">
       <div class="shop-item__info">
         <div class="shop-item__head"><strong>${escapeHtml(t('defaultCatName'))}</strong></div>
         <span>${escapeHtml(t('defaultCatDesc'))}</span>
@@ -231,7 +231,7 @@ function shopHTML(g) {
       ${g.character === 'cat' ? `<span class="shop-owned">${escapeHtml(t('selected'))}</span>` : `<button class="btn btn--primary" type="button" data-select-character="cat">${escapeHtml(t('choose'))}</button>`}
     </div>`;
   const defaultMusic = `
-    <div class="shop-item${g.activeMusic ? '' : ' is-active'}">
+    <div class="shop-item${g.activeMusic ? '' : ' is-active'}" data-shop-item="default">
       <div class="shop-item__info">
         <div class="shop-item__head"><strong>${escapeHtml(t('defaultMusicName'))}</strong></div>
         <span>${escapeHtml(t('defaultMusicDesc'))}</span>
