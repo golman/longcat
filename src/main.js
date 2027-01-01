@@ -332,9 +332,13 @@ async function handleClick(event) {
   }
   const previewButton = event.target.closest('[data-preview-music]');
   if (previewButton) {
-    game.musicPreview = previewMusic(previewButton.dataset.previewMusic);
+    const id = previewButton.dataset.previewMusic;
+    game.musicPreview = previewMusic(id);
     openPopup('shop');
-    previewButton.blur();
+    if (event.detail === 0) {
+      const next = popupContent.querySelector(`[data-preview-music="${id}"]`);
+      if (next) next.focus();
+    }
     return;
   }
 
@@ -418,8 +422,12 @@ async function handleClick(event) {
 
   const shopTabButton = event.target.closest('[data-shop-tab]');
   if (shopTabButton) {
-    setShopTab(shopTabButton.dataset.shopTab);
-    shopTabButton.blur();
+    const tab = shopTabButton.dataset.shopTab;
+    setShopTab(tab);
+    if (event.detail === 0) {
+      const next = popupContent.querySelector(`[data-shop-tab="${tab}"]`);
+      if (next) next.focus();
+    }
     return;
   }
 
