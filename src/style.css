@@ -2450,6 +2450,54 @@ body.control-buttons .touch-hint {
   flex: none;
 }
 
+.shop-item__actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex: none;
+}
+
+.shop-item__actions .btn,
+.shop-item__actions .shop-owned {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  margin: 0;
+  box-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.shop-item__actions .shop-owned {
+  min-height: 38px;
+  padding: 8px 14px;
+  border-width: 2px;
+  font-size: 0.64rem;
+}
+
+.shop-item__actions .btn:hover,
+.shop-item__actions .btn:active {
+  transform: none;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .shop-item__actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .shop-item__actions .btn,
+  .shop-item__actions .shop-owned {
+    flex: 1;
+    width: auto;
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.7rem;
+  }
+}
+
 .shop-list + .btn {
   margin-top: 16px;
 }

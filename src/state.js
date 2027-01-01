@@ -34,6 +34,7 @@ export const game = {
   activeCosmetic: null,
   activeFrame: null,
   activeMusic: null,
+  musicPreview: null,
   shopTab: 'characters',
   records: { longest: 4, mostEaten: 0, totalEaten: 0, totalRuns: 0 },
   history: [],

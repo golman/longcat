@@ -78,6 +78,10 @@ test('overlay: во вкладке «Музыка» есть классика и
   const html = popupTemplate(g, 'shop');
   assert.match(html, /data-buy="music_chip_chase"/);
   assert.match(html, /data-buy="music_new_year_bells"/);
+  assert.match(html, /data-preview-music="default"/);
+  assert.match(html, /data-preview-music="music_chip_chase"/);
+  assert.match(html, /data-preview-music="music_new_year_bells"/);
+  assert.match(html, /Слушать/);
   assert.match(html, /Классическая/);
   assert.match(html, /8-бит: Погоня/);
   assert.match(html, /Новогодняя: Ёлочка/);
@@ -90,6 +94,10 @@ test('overlay: во вкладке «Музыка» есть классика и
   assert.match(active, /data-equip="music_chip_chase"/);
   assert.match(active, /data-select-music="default"/);
   assert.match(active, /shop-item is-active/);
+
+  const previewing = popupTemplate({ ...g, musicPreview: 'music_chip_chase' }, 'shop');
+  assert.match(previewing, /data-preview-music="music_chip_chase" aria-pressed="true"/);
+  assert.match(previewing, /Стоп/);
 });
 
 test('overlay: в выборе режимов четыре режима и нет отдельного «Босса»', () => {

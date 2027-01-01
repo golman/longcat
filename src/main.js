@@ -100,6 +100,7 @@ import {
 import {
   getAudioCtx,
   isSoundOn,
+  previewMusic,
   soundBossDash,
   soundBossSqueak,
   setMusicOn,
@@ -112,6 +113,7 @@ import {
   setSfxVolume,
   startMusic,
   stopMusic,
+  stopPreviewMusic,
   tone,
   vibrate,
 } from './audio.js';
@@ -177,11 +179,24 @@ window.addEventListener('resize', setupCanvas);
 
 let lastPopupFocus = null;
 
+function stopMusicPreview() {
+  if (!game.musicPreview) return;
+  game.musicPreview = null;
+  stopPreviewMusic();
+}
+
 function openPopup(type) {
+  if (type !== 'shop') stopMusicPreview();
   if (game.state === 'running') pauseGame();
   lastPopupFocus = document.activeElement;
   popupContent.innerHTML = popupTemplate(game, type);
   if (!popup.open) popup.showModal();
+}
+
+function setShopTab(tab) {
+  stopMusicPreview();
+  game.shopTab = tab;
+  openPopup('shop');
 }
 
 function closePopup() {
@@ -189,6 +204,7 @@ function closePopup() {
 }
 
 popup.addEventListener('close', () => {
+  stopMusicPreview();
   popupContent.innerHTML = '';
   if (lastPopupFocus && document.contains(lastPopupFocus)) {
     lastPopupFocus.focus({ preventScroll: true });
@@ -314,6 +330,14 @@ async function handleClick(event) {
     controlButton.blur();
     return;
   }
+  const previewButton = event.target.closest('[data-preview-music]');
+  if (previewButton) {
+    game.musicPreview = previewMusic(previewButton.dataset.previewMusic);
+    openPopup('shop');
+    previewButton.blur();
+    return;
+  }
+
   const buyButton = event.target.closest('[data-buy]');
   if (buyButton) {
     const id = buyButton.dataset.buy;
@@ -394,8 +418,7 @@ async function handleClick(event) {
 
   const shopTabButton = event.target.closest('[data-shop-tab]');
   if (shopTabButton) {
-    game.shopTab = shopTabButton.dataset.shopTab;
-    openPopup('shop');
+    setShopTab(shopTabButton.dataset.shopTab);
     shopTabButton.blur();
     return;
   }
@@ -506,8 +529,7 @@ popupContent.addEventListener('keydown', (event) => {
     event.key === 'ArrowRight'
       ? (index + 1) % tabs.length
       : (index - 1 + tabs.length) % tabs.length;
-  game.shopTab = tabs[nextIndex].dataset.shopTab;
-  openPopup('shop');
+  setShopTab(tabs[nextIndex].dataset.shopTab);
   requestAnimationFrame(() => {
     const nextTab = popupContent.querySelector(`[data-shop-tab="${game.shopTab}"]`);
     if (nextTab) nextTab.focus();
@@ -576,6 +598,7 @@ function setCharacter(next) {
 }
 
 function setActiveMusic(id) {
+  stopMusicPreview();
   game.activeMusic = id || null;
   saveActiveMusic(game.activeMusic);
   setMusicTrack(game.activeMusic);

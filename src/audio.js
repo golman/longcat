@@ -4,8 +4,36 @@
 
 import { BOSS_VOICES } from './config.js';
 
+// Ноты для партитур: «E5», «F#4», «A#4»; точка — пауза.
+const NOTE_SEMITONES = {
+  C: 0,
+  'C#': 1,
+  D: 2,
+  'D#': 3,
+  E: 4,
+  F: 5,
+  'F#': 6,
+  G: 7,
+  'G#': 8,
+  A: 9,
+  'A#': 10,
+  B: 11,
+};
+
+function noteFreq(token) {
+  const match = /^([A-G]#?)(\d)$/.exec(token);
+  if (!match) return 0;
+  const semitones = (Number(match[2]) - 4) * 12 + NOTE_SEMITONES[match[1]] - 9;
+  return Number((440 * 2 ** (semitones / 12)).toFixed(2));
+}
+
+function parseNotes(text) {
+  return text.trim().split(/\s+/).map(noteFreq);
+}
+
 // Мелодии для музыкальных товаров магазина. stepMs — шаг сетки,
-// melody и bass — частоты в герцах через шаг (0 — пауза).
+// melody и bass — ноты через шаг (0 — пауза). bass звучит на каждом
+// втором шаге. sparkleVol добавляет звонкий голос октавой выше.
 const MUSIC_TRACKS = {
   default: {
     stepMs: 0.24,
@@ -24,72 +52,107 @@ const MUSIC_TRACKS = {
       0, 130.81, 0, 87.31, 0, 110, 0, 98, 0, 82.41, 0,
     ],
   },
+  // Быстрый аркадный забег в ля миноре: тема, ответ, светлый мост и финал.
   music_chip_chase: {
-    stepMs: 0.14,
+    stepMs: 0.135,
     melodyWave: 'square',
     bassWave: 'triangle',
     melodyVol: 0.032,
     bassVol: 0.06,
-    melody: [
-      440, 0, 523.25, 0, 659.25, 0, 523.25, 440, 392, 0, 493.88, 0, 587.33, 0, 493.88, 392, 349.23,
-      0, 440, 0, 523.25, 0, 440, 349.23, 329.63, 0, 392, 0, 493.88, 0, 392, 329.63,
-    ],
-    bass: [
-      110, 110, 110, 110, 98, 98, 98, 98, 87.31, 87.31, 87.31, 87.31, 82.41, 82.41, 82.41, 82.41,
-    ],
+    melody: parseNotes(`
+      E5 . A4 E5 . C5 . A4   C5 . E5 . D5 C5 B4 .
+      E5 . A4 E5 . C5 . A4   G4 . B4 . D5 . B4 .
+      E5 . A4 E5 . C5 . A4   C5 . E5 . D5 C5 B4 .
+      F5 . A4 C5 . F5 . A5   G5 . F5 . E5 . C5 .
+      A5 . E5 . C5 . E5 .    G5 . D5 . B4 . D5 .
+      F5 . C5 . A4 . C5 .    E5 . B4 . G4 . B4 .
+      C6 . B5 . A5 . E5 .    F5 . A5 . C6 . A5 .
+      G5 . E5 . C5 . E5 .    D5 . B4 . G4 . A4 .
+    `),
+    bass: parseNotes(`
+      A2 A2 E3 A2  A2 A2 E3 A2  F2 F2 C3 F2  G2 G2 D3 G2
+      A2 A2 E3 A2  C3 C3 G3 C3  F2 F2 C3 F2  C3 C3 G3 C3
+      C3 C3 G3 C3  G2 G2 D3 G2  F2 F2 C3 F2  E2 E2 B2 E2
+      A2 A2 E3 A2  F2 F2 C3 F2  C3 C3 G3 C3  G2 G2 D3 G2
+    `),
   },
+  // Спокойный полёт в ми миноре, в духе аркадных космических стрелялок.
   music_chip_flight: {
-    stepMs: 0.19,
+    stepMs: 0.185,
     melodyWave: 'square',
     bassWave: 'triangle',
     melodyVol: 0.03,
     bassVol: 0.055,
-    melody: [
-      659.25, 0, 493.88, 0, 392, 0, 493.88, 659.25, 587.33, 0, 440, 0, 369.99, 0, 440, 587.33,
-      523.25, 0, 392, 0, 329.63, 0, 392, 523.25, 493.88, 0, 369.99, 0, 293.66, 0, 369.99, 493.88,
-    ],
-    bass: [
-      82.41, 82.41, 98, 98, 73.42, 73.42, 92.5, 92.5, 65.41, 65.41, 82.41, 82.41, 123.47, 123.47,
-      73.42, 73.42,
-    ],
+    melody: parseNotes(`
+      B4 . E5 . D5 . B4 .    G4 . B4 . A4 . G4 .
+      F#4 . A4 . G4 . F#4 .  E4 . G4 . B4 . E5 .
+      B4 . E5 . D5 . B4 .    G4 . B4 . A4 . G4 .
+      A4 . C5 . B4 . A4 .    B4 . D5 . E5 . . .
+      E5 . G5 . F#5 . E5 .   D5 . F#5 . A5 . F#5 .
+      E5 . G5 . B5 . G5 .    D5 . A4 . B4 . D5 .
+      C5 . E5 . G5 . E5 .    B4 . D5 . G5 . D5 .
+      A4 . C5 . E5 . C5 .    B4 . A4 . G4 . F#4 .
+    `),
+    bass: parseNotes(`
+      E2 E2 B2 E2  E2 E2 B2 E2  D2 D2 A2 D2  E2 E2 B2 E2
+      E2 E2 B2 E2  E2 E2 B2 E2  A2 A2 E3 A2  B2 B2 E3 B2
+      E2 E2 B2 E2  D2 D2 A2 D2  E2 E2 B2 E2  D2 D2 A2 D2
+      C3 C3 G3 C3  G2 G2 D3 G2  A2 A2 E3 A2  B2 B2 F#3 B2
+    `),
   },
+  // «В лесу родилась ёлочка»: два куплета, светлый проигрыш и звон.
   music_new_year_tree: {
-    stepMs: 0.27,
+    stepMs: 0.26,
     melodyWave: 'triangle',
     bassWave: 'sine',
     melodyVol: 0.055,
     bassVol: 0.065,
-    melody: [
-      329.63, 329.63, 392, 329.63, 329.63, 392, 440, 392, 349.23, 329.63, 329.63, 349.23, 293.66,
-      329.63, 329.63, 329.63, 392, 329.63, 329.63, 392, 440, 392, 349.23, 329.63, 329.63, 349.23,
-      293.66, 329.63,
-    ],
-    bass: [
-      130.81, 130.81, 98, 98, 146.83, 146.83, 98, 98, 174.61, 174.61, 146.83, 146.83, 196, 196,
-    ],
+    sparkleVol: 0.018,
+    melody: parseNotes(`
+      E4 E4 G4 E4 E4 G4 A4 G4 F4 E4 E4 F4 D4 E4
+      E4 E4 G4 E4 E4 G4 A4 G4 F4 E4 E4 F4 D4 E4
+      C5 C5 B4 A4 G4 G4 A4 B4 C5 . B4 A4 G4 .
+      E4 E4 G4 E4 E4 G4 A4 G4 F4 E4 E4 F4 D4 E4
+      E4 E4 G4 E4 E4 G4 A4 G4 F4 E4 E4 D4 C4 .
+      D4 E4 F4 G4 A4 B4 C5 . C5 B4 A4 G4 F4 E4
+    `),
+    bass: parseNotes(`
+      C3 G2 C3 G2 F2 G2 C3  C3 G2 C3 G2 F2 G2 C3
+      C3 C3 G2 G2 F2 F2 G2  C3 G2 C3 G2 F2 G2 C3
+      C3 G2 C3 G2 F2 G2 C3  D3 D3 G2 G2 C3 G2 C3
+    `),
   },
+  // «Маленькой ёлочке холодно зимой»: полная песня с переливом и звоном.
   music_new_year_bells: {
     stepMs: 0.2,
     melodyWave: 'square',
     bassWave: 'sine',
     melodyVol: 0.03,
     bassVol: 0.055,
-    melody: [
-      329.63, 329.63, 329.63, 0, 329.63, 329.63, 329.63, 0, 329.63, 392, 261.63, 293.66, 329.63, 0,
-      0, 0, 349.23, 349.23, 349.23, 349.23, 349.23, 329.63, 329.63, 329.63, 329.63, 293.66, 293.66,
-      329.63, 293.66, 392, 0, 0, 329.63, 329.63, 329.63, 0, 329.63, 329.63, 329.63, 0, 329.63, 392,
-      261.63, 293.66, 329.63, 0, 0, 0, 349.23, 349.23, 349.23, 349.23, 349.23, 329.63, 329.63,
-      329.63, 392, 392, 349.23, 293.66, 261.63, 0, 0,
-    ],
-    bass: [
-      130.81, 130.81, 130.81, 98, 98, 98, 98, 98, 146.83, 146.83, 98, 98, 130.81, 130.81, 98, 98,
-    ],
+    sparkleVol: 0.02,
+    melody: parseNotes(`
+      E4 E4 E4 . E4 E4 E4 . E4 G4 C4 D4 E4 . . .
+      F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4 . .
+      E4 E4 E4 . E4 E4 E4 . E4 G4 C4 D4 E4 . . .
+      F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 E4 D4 C4 . .
+      C5 . B4 A4 G4 . A4 B4 C5 . B4 A4 G4 . . .
+      F4 A4 G4 F4 E4 . F4 G4 A4 F4 E4 D4 C4 . . .
+      E4 E4 E4 . E4 E4 E4 . E4 G4 C4 D4 E4 . . .
+      F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 E4 D4 C4 . .
+    `),
+    bass: parseNotes(`
+      C3 C3 C3 C3 G2 G2 G2 G2  F2 F2 F2 F2 C3 C3 G2 G2
+      C3 C3 C3 C3 G2 G2 G2 G2  F2 F2 F2 F2 C3 C3 G2 G2
+      C3 C3 C3 C3 G2 G2 G2 G2  F2 F2 F2 F2 C3 C3 G2 G2
+      C3 C3 C3 C3 G2 G2 G2 G2  F2 F2 F2 F2 C3 C3 G2 G2
+    `),
   },
 };
 
 export const MUSIC_TRACK_IDS = Object.keys(MUSIC_TRACKS);
 
 let musicTrackId = 'default';
+let previewTrackId = null;
 
 let audioCtx = null;
 let masterGain = null;
@@ -181,8 +244,30 @@ export function getMusicTrack() {
 }
 
 export function setMusicTrack(id) {
+  stopPreviewMusic();
   musicTrackId = MUSIC_TRACKS[id] ? id : 'default';
   musicStep = 0;
+}
+
+/** Включает или останавливает пробное прослушивание трека в магазине. */
+export function previewMusic(id) {
+  const target = MUSIC_TRACKS[id] ? id : 'default';
+  const wasPlaying = previewTrackId === target;
+  stopPreviewMusic();
+  if (wasPlaying || runningCheck() || !musicOn || !soundOn || !getAudioCtx()) return null;
+  previewTrackId = target;
+  musicStep = 0;
+  musicDucked = false;
+  applyVolumes();
+  startMusic();
+  return target;
+}
+
+export function stopPreviewMusic() {
+  if (!previewTrackId) return;
+  previewTrackId = null;
+  musicStep = 0;
+  stopMusic();
 }
 
 function clamp01(value) {
@@ -221,30 +306,38 @@ function musicNote(freq, start, duration, type, volume) {
   osc.stop(start + duration + 0.03);
 }
 
+function playStep(track, step, at) {
+  const stepMs = track.stepMs;
+  const melody = track.melody[step % track.melody.length];
+  if (melody) {
+    musicNote(melody, at, stepMs * 0.9, track.melodyWave, track.melodyVol);
+    if (track.sparkleVol) {
+      musicNote(melody * 2, at, stepMs * 0.55, 'sine', track.sparkleVol);
+    }
+  }
+  if (step % 2 === 0) {
+    const bass = track.bass[Math.floor(step / 2) % track.bass.length];
+    if (bass) musicNote(bass, at, stepMs * 1.8, track.bassWave, track.bassVol);
+  }
+}
+
 export function startMusic() {
-  if (!musicOn || !soundOn || musicTimer) return;
+  if (!musicOn || !soundOn) return;
+  if (runningCheck() && previewTrackId) stopPreviewMusic();
+  if (musicTimer) return;
   const context = getAudioCtx();
   if (!context) return;
   musicNextTime = Math.max(musicNextTime, context.currentTime + 0.06);
   musicTimer = setInterval(() => {
-    if (!runningCheck() || !musicOn || !soundOn) {
+    if (!musicOn || !soundOn || (!previewTrackId && !runningCheck())) {
       stopMusic();
       return;
     }
-    const track = MUSIC_TRACKS[musicTrackId];
-    const stepMs = track.stepMs;
+    const track = MUSIC_TRACKS[previewTrackId || musicTrackId];
     const now = context.currentTime;
     while (musicNextTime < now + 0.3) {
-      const i = musicStep % track.melody.length;
-      const melody = track.melody[i];
-      if (melody) {
-        musicNote(melody, musicNextTime, stepMs * 0.9, track.melodyWave, track.melodyVol);
-      }
-      if (i % 2 === 0) {
-        const bass = track.bass[Math.floor(i / 2) % track.bass.length];
-        if (bass) musicNote(bass, musicNextTime, stepMs * 1.8, track.bassWave, track.bassVol);
-      }
-      musicNextTime += stepMs;
+      playStep(track, musicStep, musicNextTime);
+      musicNextTime += track.stepMs;
       musicStep += 1;
     }
   }, 60);
