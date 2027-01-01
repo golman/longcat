@@ -192,9 +192,13 @@ function shopHTML(g) {
     const owned = g.owned.includes(item.id);
     const active = isItemActive(g, item);
     const selectedCharacter = item.character && g.character === item.id;
+    const missing = owned ? 0 : Math.max(0, item.cost - g.coins);
+    const hint = missing
+      ? `<span class="shop-hint" id="shopHint-${item.id}">${escapeHtml(t('buyNotEnough', { coins: missing }))}</span>`
+      : '';
     let action;
     if (!owned) {
-      action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" ${g.coins < item.cost ? 'disabled' : ''}>${escapeHtml(t('buyFor', { cost: item.cost }))}</button>`;
+      action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" ${missing ? `aria-disabled="true" aria-describedby="shopHint-${item.id}"` : ''}>${escapeHtml(t('buyFor', { cost: item.cost }))}</button>`;
     } else if (item.character) {
       action = selectedCharacter
         ? `<span class="shop-owned">${escapeHtml(t('selected'))}</span>`
@@ -218,6 +222,7 @@ function shopHTML(g) {
         <div class="shop-item__info">
           <div class="shop-item__head"><strong>${escapeHtml(loc(item, 'name'))}</strong>${preview}</div>
           <span>${escapeHtml(loc(item, 'desc'))}</span>
+          ${hint}
         </div>
         ${controls}
       </div>`;
@@ -298,6 +303,7 @@ function shopHTML(g) {
     <p class="overlay-text">${t('shopIntro', { coins: g.coins, season: seasonText })}</p>
     <div class="shop-tabs" role="tablist">${tabButtons}</div>
     <div class="shop-list">${activeTab.html}</div>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" id="shopLiveStatus"></div>
     <button class="btn btn--ghost" type="button" data-action="close-popup">${escapeHtml(t('close'))}</button>
     <p class="overlay-hint">${escapeHtml(t('escClose'))}</p>`;
 }

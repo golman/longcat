@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 globalThis.localStorage = {
   getItem() {
@@ -188,4 +189,59 @@ test('overlay: после победы над боссом итоги показ
   // Повторный значок уже в коллекции.
   const already = overlayTemplate({ ...g, bossMedalNew: false, bossMedalUpgrade: false }, 'over');
   assert.match(already, /Значок «Корона короля» \(золото\) уже в коллекции\./);
+});
+
+test('overlay: недоступная покупка имеет aria-disabled и подсказку о нехватке монет', () => {
+  const g = {
+    coins: 10,
+    owned: [],
+    activeCosmetic: null,
+    activeFrame: null,
+    character: 'cat',
+    bow: false,
+    shopTab: 'cosmetics',
+  };
+  const html = popupTemplate(g, 'shop');
+  assert.match(
+    html,
+    /data-buy="trail_gold" aria-disabled="true" aria-describedby="shopHint-trail_gold"/,
+  );
+  assert.match(html, /<span class="shop-hint" id="shopHint-trail_gold">Не хватает \d+ монет<\/span>/);
+
+  const affordable = popupTemplate({ ...g, coins: 10000 }, 'shop');
+  assert.match(affordable, /data-buy="trail_gold"/);
+  assert.doesNotMatch(
+    affordable,
+    /data-buy="trail_gold" aria-disabled="true"/,
+  );
+});
+
+test('overlay: магазин содержит скрытую область aria-live для объявлений', () => {
+  const g = {
+    coins: 100,
+    owned: [],
+    activeCosmetic: null,
+    activeFrame: null,
+    character: 'cat',
+    bow: false,
+    shopTab: 'characters',
+  };
+  const html = popupTemplate(g, 'shop');
+  assert.match(
+    html,
+    /<div class="sr-only" aria-live="polite" aria-atomic="true" id="shopLiveStatus"><\/div>/,
+  );
+});
+
+test('main.js: объявления aria-live вызываются после действий в магазине', () => {
+  const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /announceShopStatus\(t\('bought'\)\)/);
+  assert.ok(
+    (main.match(/announceShopStatus\(t\('chosen'\)\)/g) || []).length >= 3,
+    'выбор персонажа, экипировка и мелодия должны объявлять «Выбрано»',
+  );
+  assert.match(
+    main,
+    /announceShopStatus\(t\('buyNotEnough', \{ coins: item\.cost - game\.coins \}\)\)/,
+  );
 });

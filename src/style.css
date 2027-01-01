@@ -2324,6 +2324,28 @@ body.control-buttons .touch-hint {
   color: rgba(var(--paper-light-rgb), 0.7);
 }
 
+.shop-item__info .shop-hint {
+  font-size: 0.68rem;
+  color: var(--mustard);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.shop-item .btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .shop-item__head {
   display: flex;
   align-items: center;

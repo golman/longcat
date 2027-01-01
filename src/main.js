@@ -206,15 +206,22 @@ function restoreShopFocus(event, target) {
   const item = [...popupContent.querySelectorAll('[data-shop-item]')].find(
     (el) => el.dataset.shopItem === target.item,
   );
-  const button =
-    item?.querySelector(`${target.selector}:not([disabled])`) ||
-    item?.querySelector('button:not([disabled])');
+  const button = item?.querySelector(target.selector) || item?.querySelector('button');
   if (button) button.focus();
   else focusShopTab(game.shopTab);
 }
 
 function focusShopTab(tab) {
   popupContent.querySelector(`[data-shop-tab="${tab}"]`)?.focus();
+}
+
+function announceShopStatus(message) {
+  const region = popupContent.querySelector('#shopLiveStatus');
+  if (!region) return;
+  region.textContent = '';
+  requestAnimationFrame(() => {
+    region.textContent = message;
+  });
 }
 
 function openPopup(type) {
@@ -376,30 +383,35 @@ async function handleClick(event) {
     const focusTarget = shopFocusTarget(buyButton);
     const id = buyButton.dataset.buy;
     const item = SHOP_ITEMS.find((i) => i.id === id);
-    if (item && !game.owned.includes(id) && game.coins >= item.cost) {
-      game.coins -= item.cost;
-      game.owned.push(id);
-      saveCoins(game.coins);
-      saveOwned(game.owned);
-      if (item.character) {
-        game.character = id;
-        game.bow = id === 'cat_bow';
-        saveCharacter(id);
-        saveBow(game.bow);
-      } else if (item.frame) {
-        game.activeFrame = id;
-        saveActiveFrame(id);
-      } else if (item.music) {
-        setActiveMusic(id);
+    if (item && !game.owned.includes(id)) {
+      if (game.coins >= item.cost) {
+        game.coins -= item.cost;
+        game.owned.push(id);
+        saveCoins(game.coins);
+        saveOwned(game.owned);
+        if (item.character) {
+          game.character = id;
+          game.bow = id === 'cat_bow';
+          saveCharacter(id);
+          saveBow(game.bow);
+        } else if (item.frame) {
+          game.activeFrame = id;
+          saveActiveFrame(id);
+        } else if (item.music) {
+          setActiveMusic(id);
+        } else {
+          game.activeCosmetic = id;
+          saveActiveCosmetic(id);
+        }
+        recordEvent('purchase', { id });
+        checkShopAchievements();
+        updateUI();
+        openPopup('shop');
+        restoreShopFocus(event, focusTarget);
+        announceShopStatus(t('bought'));
       } else {
-        game.activeCosmetic = id;
-        saveActiveCosmetic(id);
+        announceShopStatus(t('buyNotEnough', { coins: item.cost - game.coins }));
       }
-      recordEvent('purchase', { id });
-      checkShopAchievements();
-      updateUI();
-      openPopup('shop');
-      restoreShopFocus(event, focusTarget);
     }
     return;
   }
@@ -415,6 +427,7 @@ async function handleClick(event) {
       saveBow(game.bow);
       openPopup('shop');
       restoreShopFocus(event, focusTarget);
+      announceShopStatus(t('chosen'));
     }
     return;
   }
@@ -437,6 +450,7 @@ async function handleClick(event) {
       updateUI();
       openPopup('shop');
       restoreShopFocus(event, focusTarget);
+      announceShopStatus(t('chosen'));
     }
     return;
   }
@@ -449,6 +463,7 @@ async function handleClick(event) {
       updateUI();
       openPopup('shop');
       restoreShopFocus(event, focusTarget);
+      announceShopStatus(t('chosen'));
     }
     return;
   }
