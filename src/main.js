@@ -206,8 +206,8 @@ function restoreShopFocus(event, target) {
   const item = [...popupContent.querySelectorAll('[data-shop-item]')].find(
     (el) => el.dataset.shopItem === target.item,
   );
-  const button = item?.querySelector(target.selector) || item?.querySelector('button');
-  if (button) button.focus();
+  const focusable = item?.querySelector(target.selector) || item?.querySelector('.shop-owned');
+  if (focusable) focusable.focus();
   else focusShopTab(game.shopTab);
 }
 
@@ -380,96 +380,92 @@ async function handleClick(event) {
 
   const buyButton = event.target.closest('[data-buy]');
   if (buyButton) {
-    const focusTarget = shopFocusTarget(buyButton);
     const id = buyButton.dataset.buy;
     const item = SHOP_ITEMS.find((i) => i.id === id);
-    if (item && !game.owned.includes(id)) {
-      if (game.coins >= item.cost) {
-        game.coins -= item.cost;
-        game.owned.push(id);
-        saveCoins(game.coins);
-        saveOwned(game.owned);
-        if (item.character) {
-          game.character = id;
-          game.bow = id === 'cat_bow';
-          saveCharacter(id);
-          saveBow(game.bow);
-        } else if (item.frame) {
-          game.activeFrame = id;
-          saveActiveFrame(id);
-        } else if (item.music) {
-          setActiveMusic(id);
-        } else {
-          game.activeCosmetic = id;
-          saveActiveCosmetic(id);
-        }
-        recordEvent('purchase', { id });
-        checkShopAchievements();
-        updateUI();
-        openPopup('shop');
-        restoreShopFocus(event, focusTarget);
-        announceShopStatus(t('bought'));
-      } else {
-        announceShopStatus(t('buyNotEnough', { coins: item.cost - game.coins }));
-      }
+    if (!item || game.owned.includes(id)) return;
+    const focusTarget = shopFocusTarget(buyButton);
+    if (game.coins < item.cost) {
+      announceShopStatus(t('buyNotEnough', { coins: item.cost - game.coins }));
+      return;
     }
+    game.coins -= item.cost;
+    game.owned.push(id);
+    saveCoins(game.coins);
+    saveOwned(game.owned);
+    if (item.character) {
+      game.character = id;
+      game.bow = id === 'cat_bow';
+      saveCharacter(id);
+      saveBow(game.bow);
+    } else if (item.frame) {
+      game.activeFrame = id;
+      saveActiveFrame(id);
+    } else if (item.music) {
+      setActiveMusic(id);
+    } else {
+      game.activeCosmetic = id;
+      saveActiveCosmetic(id);
+    }
+    recordEvent('purchase', { id });
+    checkShopAchievements();
+    updateUI();
+    openPopup('shop');
+    restoreShopFocus(event, focusTarget);
+    announceShopStatus(t('boughtCoins', { coins: game.coins }));
     return;
   }
 
   const selectCharacterButton = event.target.closest('[data-select-character]');
   if (selectCharacterButton) {
-    const focusTarget = shopFocusTarget(selectCharacterButton);
     const id = selectCharacterButton.dataset.selectCharacter;
-    if ((id === 'cat' || game.owned.includes(id)) && CHARACTERS[id]) {
-      game.character = id;
-      game.bow = id === 'cat_bow';
-      saveCharacter(id);
-      saveBow(game.bow);
-      openPopup('shop');
-      restoreShopFocus(event, focusTarget);
-      announceShopStatus(t('chosen'));
-    }
+    if (!((id === 'cat' || game.owned.includes(id)) && CHARACTERS[id])) return;
+    const focusTarget = shopFocusTarget(selectCharacterButton);
+    game.character = id;
+    game.bow = id === 'cat_bow';
+    saveCharacter(id);
+    saveBow(game.bow);
+    openPopup('shop');
+    restoreShopFocus(event, focusTarget);
+    announceShopStatus(t('chosen'));
     return;
   }
 
   const equipButton = event.target.closest('[data-equip]');
   if (equipButton) {
-    const focusTarget = shopFocusTarget(equipButton);
     const id = equipButton.dataset.equip;
-    if (game.owned.includes(id)) {
-      const item = SHOP_ITEMS.find((i) => i.id === id);
-      if (!item) return;
-      let equipped;
-      if (item.frame) {
-        game.activeFrame = game.activeFrame === id ? null : id;
-        saveActiveFrame(game.activeFrame);
-        equipped = game.activeFrame === id;
-      } else if (item.music) {
-        setActiveMusic(game.activeMusic === id ? null : id);
-        equipped = game.activeMusic === id;
-      } else {
-        game.activeCosmetic = game.activeCosmetic === id ? null : id;
-        saveActiveCosmetic(game.activeCosmetic);
-        equipped = game.activeCosmetic === id;
-      }
-      updateUI();
-      openPopup('shop');
-      restoreShopFocus(event, focusTarget);
-      announceShopStatus(t(equipped ? 'equipped' : 'unequipped'));
+    if (!game.owned.includes(id)) return;
+    const focusTarget = shopFocusTarget(equipButton);
+    const item = SHOP_ITEMS.find((i) => i.id === id);
+    if (!item) return;
+    let equipped;
+    if (item.frame) {
+      game.activeFrame = game.activeFrame === id ? null : id;
+      saveActiveFrame(game.activeFrame);
+      equipped = game.activeFrame === id;
+    } else if (item.music) {
+      setActiveMusic(game.activeMusic === id ? null : id);
+      equipped = game.activeMusic === id;
+    } else {
+      game.activeCosmetic = game.activeCosmetic === id ? null : id;
+      saveActiveCosmetic(game.activeCosmetic);
+      equipped = game.activeCosmetic === id;
     }
+    updateUI();
+    openPopup('shop');
+    restoreShopFocus(event, focusTarget);
+    announceShopStatus(t(equipped ? 'equipped' : 'unequipped'));
     return;
   }
 
   const selectMusicButton = event.target.closest('[data-select-music]');
   if (selectMusicButton) {
+    if (selectMusicButton.dataset.selectMusic !== 'default') return;
     const focusTarget = shopFocusTarget(selectMusicButton);
-    if (selectMusicButton.dataset.selectMusic === 'default') {
-      setActiveMusic(null);
-      updateUI();
-      openPopup('shop');
-      restoreShopFocus(event, focusTarget);
-      announceShopStatus(t('chosen'));
-    }
+    setActiveMusic(null);
+    updateUI();
+    openPopup('shop');
+    restoreShopFocus(event, focusTarget);
+    announceShopStatus(t('chosen'));
     return;
   }
 

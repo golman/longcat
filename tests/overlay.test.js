@@ -235,7 +235,7 @@ test('overlay: магазин содержит скрытую область ari
 
 test('main.js: объявления aria-live вызываются после действий в магазине', () => {
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /announceShopStatus\(t\('bought'\)\)/);
+  assert.match(main, /announceShopStatus\(t\('boughtCoins', \{ coins: game\.coins \}\)\)/);
   assert.ok(
     (main.match(/announceShopStatus\(t\('chosen'\)\)/g) || []).length >= 2,
     'выбор персонажа и мелодии по умолчанию должны объявлять «Выбрано»',
