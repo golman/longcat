@@ -184,11 +184,13 @@ function isItemActive(g, item) {
 }
 
 function shopHTML(g) {
-  const listenButton = (id) => {
+  const listenButton = (id, name) => {
     const playing = g.musicPreview === id;
-    return `<button class="btn btn--ghost btn--compact" type="button" data-preview-music="${id}" aria-pressed="${playing}">${escapeHtml(t(playing ? 'musicStop' : 'musicListen'))}</button>`;
+    const label = t(playing ? 'stopNamed' : 'listenNamed', { name });
+    return `<button class="btn btn--ghost btn--compact" type="button" data-preview-music="${id}" aria-label="${escapeHtml(label)}" aria-pressed="${playing}">${escapeHtml(t(playing ? 'musicStop' : 'musicListen'))}</button>`;
   };
   const renderItem = (item) => {
+    const name = loc(item, 'name');
     const owned = g.owned.includes(item.id);
     const active = isItemActive(g, item);
     const selectedCharacter = item.character && g.character === item.id;
@@ -198,24 +200,24 @@ function shopHTML(g) {
       : '';
     let action;
     if (!owned) {
-      action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" ${missing ? `aria-disabled="true" aria-describedby="shopHint-${item.id}"` : ''}>${escapeHtml(t('buyFor', { cost: item.cost }))}</button>`;
+      action = `<button class="btn btn--primary" type="button" data-buy="${item.id}" aria-label="${escapeHtml(t('buyNamed', { name, cost: item.cost }))}" ${missing ? `aria-disabled="true" aria-describedby="shopHint-${item.id}"` : ''}>${escapeHtml(t('buyFor', { cost: item.cost }))}</button>`;
     } else if (item.character) {
       action = selectedCharacter
         ? `<span class="shop-owned" tabindex="-1">${escapeHtml(t('selected'))}</span>`
-        : `<button class="btn btn--primary" type="button" data-select-character="${item.id}">${escapeHtml(t('choose'))}</button>`;
+        : `<button class="btn btn--primary" type="button" data-select-character="${item.id}" aria-label="${escapeHtml(t('chooseNamed', { name }))}">${escapeHtml(t('choose'))}</button>`;
     } else if (item.perk) {
       action = `<span class="shop-owned" tabindex="-1">${escapeHtml(t('owned'))}</span>`;
     } else if (active) {
-      action = `<button class="btn btn--ghost" type="button" data-equip="${item.id}">${escapeHtml(t('active'))}</button>`;
+      action = `<button class="btn btn--ghost" type="button" data-equip="${item.id}" aria-label="${escapeHtml(t('activeNamed', { name }))}">${escapeHtml(t('active'))}</button>`;
     } else {
-      action = `<button class="btn btn--primary" type="button" data-equip="${item.id}">${escapeHtml(t('equip'))}</button>`;
+      action = `<button class="btn btn--primary" type="button" data-equip="${item.id}" aria-label="${escapeHtml(t('equipNamed', { name }))}">${escapeHtml(t('equip'))}</button>`;
     }
     const preview =
       item.character || item.perk || item.music
         ? ''
         : `<span class="shop-preview shop-preview--${item.preview || 'default'}" aria-hidden="true"></span>`;
     const controls = item.music
-      ? `<div class="shop-item__actions">${listenButton(item.id)}${action}</div>`
+      ? `<div class="shop-item__actions">${listenButton(item.id, name)}${action}</div>`
       : action;
     return `
       <div class="shop-item${active ? ' is-active' : ''}" data-shop-item="${item.id}">
@@ -233,7 +235,7 @@ function shopHTML(g) {
         <div class="shop-item__head"><strong>${escapeHtml(t('defaultCatName'))}</strong></div>
         <span>${escapeHtml(t('defaultCatDesc'))}</span>
       </div>
-      ${g.character === 'cat' ? `<span class="shop-owned" tabindex="-1">${escapeHtml(t('selected'))}</span>` : `<button class="btn btn--primary" type="button" data-select-character="cat">${escapeHtml(t('choose'))}</button>`}
+      ${g.character === 'cat' ? `<span class="shop-owned" tabindex="-1">${escapeHtml(t('selected'))}</span>` : `<button class="btn btn--primary" type="button" data-select-character="cat" aria-label="${escapeHtml(t('chooseNamed', { name: t('defaultCatName') }))}">${escapeHtml(t('choose'))}</button>`}
     </div>`;
   const defaultMusic = `
     <div class="shop-item${g.activeMusic ? '' : ' is-active'}" data-shop-item="default">
@@ -242,8 +244,8 @@ function shopHTML(g) {
         <span>${escapeHtml(t('defaultMusicDesc'))}</span>
       </div>
       <div class="shop-item__actions">
-        ${listenButton('default')}
-        ${g.activeMusic ? `<button class="btn btn--primary" type="button" data-select-music="default">${escapeHtml(t('choose'))}</button>` : `<span class="shop-owned" tabindex="-1">${escapeHtml(t('selected'))}</span>`}
+        ${listenButton('default', t('defaultMusicName'))}
+        ${g.activeMusic ? `<button class="btn btn--primary" type="button" data-select-music="default" aria-label="${escapeHtml(t('chooseNamed', { name: t('defaultMusicName') }))}">${escapeHtml(t('choose'))}</button>` : `<span class="shop-owned" tabindex="-1">${escapeHtml(t('selected'))}</span>`}
       </div>
     </div>`;
   const tabs = [

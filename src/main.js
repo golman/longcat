@@ -121,7 +121,7 @@ import { draw } from './render.js';
 import { initRender } from './render-context.js';
 import { updateEffects } from './render-effects.js';
 import { popupTemplate, syncModePicker } from './overlay.js';
-import { getLang, setLang, loadLang, saveLang, t, translatePage } from './i18n.js';
+import { getLang, setLang, loadLang, saveLang, t, loc, translatePage } from './i18n.js';
 import { loadTelemetry, recordEvent, telemetryExport } from './telemetry.js';
 /* ---------- DOM ---------- */
 
@@ -420,13 +420,14 @@ async function handleClick(event) {
     const id = selectCharacterButton.dataset.selectCharacter;
     if (!((id === 'cat' || game.owned.includes(id)) && CHARACTERS[id])) return;
     const focusTarget = shopFocusTarget(selectCharacterButton);
+    const name = id === 'cat' ? t('defaultCatName') : loc(CHARACTERS[id], 'name');
     game.character = id;
     game.bow = id === 'cat_bow';
     saveCharacter(id);
     saveBow(game.bow);
     openPopup('shop');
     restoreShopFocus(event, focusTarget);
-    announceShopStatus(t('chosen'));
+    announceShopStatus(t('chosenNamed', { name }));
     return;
   }
 
@@ -437,6 +438,7 @@ async function handleClick(event) {
     const focusTarget = shopFocusTarget(equipButton);
     const item = SHOP_ITEMS.find((i) => i.id === id);
     if (!item) return;
+    const name = loc(item, 'name');
     let equipped;
     if (item.frame) {
       game.activeFrame = game.activeFrame === id ? null : id;
@@ -453,7 +455,7 @@ async function handleClick(event) {
     updateUI();
     openPopup('shop');
     restoreShopFocus(event, focusTarget);
-    announceShopStatus(t(equipped ? 'equipped' : 'unequipped'));
+    announceShopStatus(t(equipped ? 'equippedNamed' : 'unequippedNamed', { name }));
     return;
   }
 
@@ -465,7 +467,7 @@ async function handleClick(event) {
     updateUI();
     openPopup('shop');
     restoreShopFocus(event, focusTarget);
-    announceShopStatus(t('chosen'));
+    announceShopStatus(t('chosenNamed', { name: t('defaultMusicName') }));
     return;
   }
 

@@ -97,7 +97,10 @@ test('overlay: во вкладке «Музыка» есть классика и
   assert.match(active, /shop-item is-active/);
 
   const previewing = popupTemplate({ ...g, musicPreview: 'music_chip_chase' }, 'shop');
-  assert.match(previewing, /data-preview-music="music_chip_chase" aria-pressed="true"/);
+  assert.match(
+    previewing,
+    /data-preview-music="music_chip_chase" aria-label="[^"]*" aria-pressed="true"/,
+  );
   assert.match(previewing, /Стоп/);
 });
 
@@ -204,7 +207,7 @@ test('overlay: недоступная покупка имеет aria-disabled и
   const html = popupTemplate(g, 'shop');
   assert.match(
     html,
-    /data-buy="trail_gold" aria-disabled="true" aria-describedby="shopHint-trail_gold"/,
+    /data-buy="trail_gold" aria-label="Купить: Золотой след за 600 монет" aria-disabled="true" aria-describedby="shopHint-trail_gold"/,
   );
   assert.match(
     html,
@@ -233,14 +236,49 @@ test('overlay: магазин содержит скрытую область ari
   );
 });
 
+test('overlay: кнопки магазина содержат название товара в доступном имени', () => {
+  const g = {
+    coins: 5000,
+    owned: [],
+    activeCosmetic: null,
+    activeFrame: null,
+    character: 'cat',
+    bow: false,
+    shopTab: 'characters',
+  };
+  const characters = popupTemplate(g, 'shop');
+  assert.match(characters, /data-buy="cat_bow" aria-label="Купить: Кот с бантом за 900 монет"/);
+
+  const chooseHtml = popupTemplate({ ...g, owned: ['cat_bow'] }, 'shop');
+  assert.match(chooseHtml, /data-select-character="cat_bow" aria-label="Выбрать: Кот с бантом"/);
+
+  const cosmetics = popupTemplate(
+    {
+      ...g,
+      owned: ['trail_gold', 'hat_crown'],
+      activeCosmetic: 'trail_gold',
+      shopTab: 'cosmetics',
+    },
+    'shop',
+  );
+  assert.match(cosmetics, /data-equip="trail_gold" aria-label="Активно: Золотой след"/);
+  assert.match(cosmetics, /data-equip="hat_crown" aria-label="Надеть: Корона"/);
+
+  const music = popupTemplate({ ...g, shopTab: 'music' }, 'shop');
+  assert.match(music, /data-preview-music="default" aria-label="Слушать: Классическая"/);
+});
+
 test('main.js: объявления aria-live вызываются после действий в магазине', () => {
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /announceShopStatus\(t\('boughtCoins', \{ coins: game\.coins \}\)\)/);
   assert.ok(
-    (main.match(/announceShopStatus\(t\('chosen'\)\)/g) || []).length >= 2,
-    'выбор персонажа и мелодии по умолчанию должны объявлять «Выбрано»',
+    (main.match(/announceShopStatus\(t\('chosenNamed', \{ name[^}]*\}\)\)/g) || []).length >= 2,
+    'выбор персонажа и мелодии по умолчанию должны объявлять «Выбрано» с названием',
   );
-  assert.match(main, /announceShopStatus\(t\(equipped \? 'equipped' : 'unequipped'\)\)/);
+  assert.match(
+    main,
+    /announceShopStatus\(t\(equipped \? 'equippedNamed' : 'unequippedNamed', \{ name \}\)\)/,
+  );
   assert.match(
     main,
     /announceShopStatus\(t\('buyNotEnough', \{ coins: item\.cost - game\.coins \}\)\)/,
